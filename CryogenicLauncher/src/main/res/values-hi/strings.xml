@@ -3023,4 +3023,15 @@
     <string name="hude_show_bar">टूलबार दिखाएँ</string>
     <string name="cryo_hud_import_sub">फ़ाइल .json या .zip (चित्रों के साथ)</string>
     <string name="cryo_hud_convert_sub">अपने आप Cryogenic फ़ॉर्मेट में बदल जाता है</string>
+    <string name="cryo_cf_key_title">CurseForge API कुंजी</string>
+    <string name="cryo_cf_key_summary">अपनी कुंजी से CurseForge पेज सीधे CurseForge से लोड होता है (तेज़, ताज़ा डाउनलोड गिनती) और हर डाउनलोड लेखक के लिए गिना जाता है। इसके बिना धीमा मिरर इस्तेमाल होता है।</string>
+    <string name="cryo_cf_key_testing">कुंजी जाँची जा रही है…</string>
+    <string name="cryo_cf_key_valid">मान्य कुंजी: आधिकारिक CurseForge API इस्तेमाल हो रहा है</string>
+    <string name="cryo_cf_key_invalid">CurseForge ने कुंजी अस्वीकार की</string>
+    <string name="cryo_cf_key_network">CurseForge से संपर्क नहीं हो सका, फिर कोशिश करें</string>
+    <string name="cryo_cf_key_missing">कोई कुंजी नहीं: धीमा मिरर, डाउनलोड लेखकों के लिए नहीं गिने जाते</string>
+    <string name="cryo_cf_key_untested">कुंजी सहेजी गई (अभी जाँची नहीं)</string>
+    <string name="cryo_cf_key_test">जाँचें</string>
+    <string name="cryo_cf_key_get">कुंजी पाएँ</string>
+    <string name="cryo_cf_key_banner">CurseForge API कुंजी नहीं है: धीमा मिरर इस्तेमाल हो रहा है और डाउनलोड लेखकों के लिए नहीं गिने जाते। सेटिंग्स → लॉन्चर में अपनी कुंजी जोड़ें।</string>
 </resources>

@@ -3023,4 +3023,15 @@
     <string name="hude_show_bar">도구 모음 표시</string>
     <string name="cryo_hud_import_sub">파일 .json 또는 .zip (이미지 포함)</string>
     <string name="cryo_hud_convert_sub">Cryogenic 형식으로 자동 변환됩니다</string>
+    <string name="cryo_cf_key_title">CurseForge API 키</string>
+    <string name="cryo_cf_key_summary">자신의 키를 쓰면 CurseForge 페이지가 CurseForge에서 바로 불러와지고(빠름, 최신 다운로드 수) 모든 다운로드가 제작자에게 집계됩니다. 키가 없으면 느린 미러를 사용합니다.</string>
+    <string name="cryo_cf_key_testing">키 테스트 중…</string>
+    <string name="cryo_cf_key_valid">유효한 키: 공식 CurseForge API 사용 중</string>
+    <string name="cryo_cf_key_invalid">CurseForge가 키를 거부했습니다</string>
+    <string name="cryo_cf_key_network">CurseForge에 연결할 수 없습니다. 다시 시도하세요</string>
+    <string name="cryo_cf_key_missing">키 없음: 느린 미러 사용 중, 다운로드가 제작자에게 집계되지 않습니다</string>
+    <string name="cryo_cf_key_untested">키 저장됨 (아직 테스트 안 함)</string>
+    <string name="cryo_cf_key_test">테스트</string>
+    <string name="cryo_cf_key_get">키 받기</string>
+    <string name="cryo_cf_key_banner">CurseForge API 키가 없습니다: 느린 미러를 사용 중이며 다운로드가 제작자에게 집계되지 않습니다. 설정 → 런처에서 키를 추가하세요.</string>
 </resources>

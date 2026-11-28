@@ -242,7 +242,8 @@ buildKeys {
     string("LAUNCHER_IDENTIFIER", launcherName, true)
     string("LAUNCHER_SHORT_NAME", launcherShortName, true)
     string("URL_HOME", launcherUrl, true)
-    string("CURSEFORGE_API", "", true)
+    //chave da API do CurseForge: variável CURSEFORGE_API_KEY ou arquivo .curseforge_api.txt (fora do git)
+    string("CURSEFORGE_API", getKeyFromLocal("CURSEFORGE_API_KEY", ".curseforge_api.txt", "").trim(), true)
     string("BUILD_ARCH", projectArch)
     string("STORAGE_MODE", if (storageIS) "is" else "")
 }

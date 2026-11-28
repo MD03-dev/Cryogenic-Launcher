@@ -3023,4 +3023,15 @@
     <string name="hude_show_bar">Werkbalk tonen</string>
     <string name="cryo_hud_import_sub">Bestand .json of .zip (met afbeeldingen)</string>
     <string name="cryo_hud_convert_sub">Wordt automatisch omgezet naar het Cryogenic-formaat</string>
+    <string name="cryo_cf_key_title">CurseForge API-sleutel</string>
+    <string name="cryo_cf_key_summary">Met je eigen sleutel laadt de CurseForge-pagina direct van CurseForge (snel, actuele downloadaantallen) en telt elke download voor de maker. Zonder sleutel wordt een tragere mirror gebruikt.</string>
+    <string name="cryo_cf_key_testing">Sleutel testen…</string>
+    <string name="cryo_cf_key_valid">Geldige sleutel: officiële CurseForge API in gebruik</string>
+    <string name="cryo_cf_key_invalid">Sleutel geweigerd door CurseForge</string>
+    <string name="cryo_cf_key_network">Kon CurseForge niet bereiken, probeer opnieuw</string>
+    <string name="cryo_cf_key_missing">Geen sleutel: tragere mirror, downloads tellen niet voor makers</string>
+    <string name="cryo_cf_key_untested">Sleutel opgeslagen (nog niet getest)</string>
+    <string name="cryo_cf_key_test">Testen</string>
+    <string name="cryo_cf_key_get">Sleutel aanvragen</string>
+    <string name="cryo_cf_key_banner">Geen CurseForge API-sleutel: er wordt een tragere mirror gebruikt en downloads tellen niet voor de makers. Voeg je sleutel toe in Instellingen → Launcher.</string>
 </resources>

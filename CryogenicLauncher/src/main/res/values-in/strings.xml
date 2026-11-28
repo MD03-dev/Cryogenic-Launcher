@@ -3022,4 +3022,15 @@
     <string name="hude_show_bar">Tampilkan bilah</string>
     <string name="cryo_hud_import_sub">File .json atau .zip (dengan gambar)</string>
     <string name="cryo_hud_convert_sub">Dikonversi otomatis ke format Cryogenic</string>
+    <string name="cryo_cf_key_title">Kunci API CurseForge</string>
+    <string name="cryo_cf_key_summary">Dengan kunci sendiri halaman CurseForge dimuat langsung dari CurseForge (cepat, jumlah unduhan terbaru) dan setiap unduhan dihitung untuk pembuat. Tanpa kunci dipakai mirror yang lebih lambat.</string>
+    <string name="cryo_cf_key_testing">Menguji kunci…</string>
+    <string name="cryo_cf_key_valid">Kunci valid: memakai API resmi CurseForge</string>
+    <string name="cryo_cf_key_invalid">Kunci ditolak oleh CurseForge</string>
+    <string name="cryo_cf_key_network">Tidak bisa terhubung ke CurseForge, coba lagi</string>
+    <string name="cryo_cf_key_missing">Tanpa kunci: mirror lebih lambat, unduhan tidak dihitung untuk pembuat</string>
+    <string name="cryo_cf_key_untested">Kunci disimpan (belum diuji)</string>
+    <string name="cryo_cf_key_test">Uji</string>
+    <string name="cryo_cf_key_get">Dapatkan kunci</string>
+    <string name="cryo_cf_key_banner">Tidak ada kunci API CurseForge: memakai mirror lebih lambat dan unduhan tidak dihitung untuk pembuat. Tambahkan kunci di Pengaturan → Launcher.</string>
 </resources>

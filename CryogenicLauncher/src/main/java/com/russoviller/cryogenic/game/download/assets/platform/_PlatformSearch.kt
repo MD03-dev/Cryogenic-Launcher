@@ -118,7 +118,8 @@ fun mirroredCurseForgeSource(
     val source = resolveMirrorPriority(AllSettings.assetPlatformSource.getValue(), mainland = enabledMirror)
     val mirrorSource = mirrorCurseForgeSearcher.takeIf { enabledMirror }
     return when (source) {
-        MirrorPriority.OFFICIAL -> listOf(curseForgeSearcher)
+        //se a chave for recusada (ou a API oficial falhar), o espelho ainda mostra os resultados
+        MirrorPriority.OFFICIAL -> listOf(curseForgeSearcher, mirrorCurseForgeSearcher)
         MirrorPriority.MIRROR_FIRST ->
             listOfNotNull(mirrorSource, curseForgeSearcher)
     }

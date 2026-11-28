@@ -3022,4 +3022,15 @@
     <string name="hude_show_bar">Leiste anzeigen</string>
     <string name="cryo_hud_import_sub">Datei .json oder .zip (mit Bildern)</string>
     <string name="cryo_hud_convert_sub">Wird automatisch ins Cryogenic-Format umgewandelt</string>
+    <string name="cryo_cf_key_title">CurseForge-API-Schlüssel</string>
+    <string name="cryo_cf_key_summary">Mit eigenem Schlüssel lädt die CurseForge-Seite direkt von CurseForge (schnell, aktuelle Downloadzahlen) und jeder Download zählt für den Autor. Ohne Schlüssel wird ein langsamerer Mirror genutzt.</string>
+    <string name="cryo_cf_key_testing">Schlüssel wird getestet…</string>
+    <string name="cryo_cf_key_valid">Gültiger Schlüssel: offizielle CurseForge-API wird genutzt</string>
+    <string name="cryo_cf_key_invalid">Schlüssel von CurseForge abgelehnt</string>
+    <string name="cryo_cf_key_network">CurseForge nicht erreichbar, versuche es erneut</string>
+    <string name="cryo_cf_key_missing">Kein Schlüssel: langsamer Mirror, Downloads zählen nicht für die Autoren</string>
+    <string name="cryo_cf_key_untested">Schlüssel gespeichert (noch nicht getestet)</string>
+    <string name="cryo_cf_key_test">Testen</string>
+    <string name="cryo_cf_key_get">Schlüssel holen</string>
+    <string name="cryo_cf_key_banner">Kein CurseForge-API-Schlüssel: langsamer Mirror und Downloads zählen nicht für die Autoren. Füge deinen Schlüssel unter Einstellungen → Launcher hinzu.</string>
 </resources>

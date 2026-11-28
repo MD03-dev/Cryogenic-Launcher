@@ -3023,4 +3023,15 @@
     <string name="hude_show_bar">Afficher la barre</string>
     <string name="cryo_hud_import_sub">Fichier .json ou .zip (avec images)</string>
     <string name="cryo_hud_convert_sub">Converti automatiquement au format Cryogenic</string>
+    <string name="cryo_cf_key_title">Clé API CurseForge</string>
+    <string name="cryo_cf_key_summary">Avec votre propre clé, la page CurseForge charge directement depuis CurseForge (rapide, téléchargements à jour) et chaque téléchargement compte pour l\'auteur. Sans clé, un miroir plus lent est utilisé.</string>
+    <string name="cryo_cf_key_testing">Test de la clé…</string>
+    <string name="cryo_cf_key_valid">Clé valide : API officielle de CurseForge utilisée</string>
+    <string name="cryo_cf_key_invalid">Clé refusée par CurseForge</string>
+    <string name="cryo_cf_key_network">Impossible de joindre CurseForge, réessayez</string>
+    <string name="cryo_cf_key_missing">Sans clé : miroir plus lent, les téléchargements ne comptent pas pour les auteurs</string>
+    <string name="cryo_cf_key_untested">Clé enregistrée (pas encore testée)</string>
+    <string name="cryo_cf_key_test">Tester</string>
+    <string name="cryo_cf_key_get">Obtenir une clé</string>
+    <string name="cryo_cf_key_banner">Pas de clé API CurseForge : miroir plus lent et les téléchargements ne comptent pas pour les auteurs. Ajoutez votre clé dans Paramètres → Launcher.</string>
 </resources>

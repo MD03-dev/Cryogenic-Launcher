@@ -3023,4 +3023,15 @@
     <string name="hude_show_bar">Mostra barra</string>
     <string name="cryo_hud_import_sub">File .json o .zip (con immagini)</string>
     <string name="cryo_hud_convert_sub">Convertito automaticamente nel formato Cryogenic</string>
+    <string name="cryo_cf_key_title">Chiave API di CurseForge</string>
+    <string name="cryo_cf_key_summary">Con la tua chiave la pagina di CurseForge carica direttamente da CurseForge (veloce, download aggiornati) e ogni download conta per l\'autore. Senza chiave si usa un mirror più lento.</string>
+    <string name="cryo_cf_key_testing">Verifica della chiave…</string>
+    <string name="cryo_cf_key_valid">Chiave valida: uso l\'API ufficiale di CurseForge</string>
+    <string name="cryo_cf_key_invalid">Chiave rifiutata da CurseForge</string>
+    <string name="cryo_cf_key_network">Impossibile contattare CurseForge, riprova</string>
+    <string name="cryo_cf_key_missing">Nessuna chiave: mirror più lento, i download non contano per gli autori</string>
+    <string name="cryo_cf_key_untested">Chiave salvata (non ancora verificata)</string>
+    <string name="cryo_cf_key_test">Verifica</string>
+    <string name="cryo_cf_key_get">Ottieni una chiave</string>
+    <string name="cryo_cf_key_banner">Nessuna chiave API di CurseForge: mirror più lento e i download non contano per gli autori. Aggiungi la chiave in Impostazioni → Launcher.</string>
 </resources>

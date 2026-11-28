@@ -257,10 +257,15 @@ fun LauncherSettingsScreen(
                     //境外不需要这些镜像源，反而可能拖慢境外的下载速度
                     //所以不应该向中国境外开放这些选项
                     val isChinaMainland = remember { isChinaMainland() }
+                    //chave da API do CurseForge (página rápida e downloads que contam para o autor)
+                    CurseForgeKeyCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Top
+                    )
                     if (isChinaMainland) {
                         ListSettingsCard(
                             modifier = Modifier.fillMaxWidth(),
-                            position = CardPosition.Top,
+                            position = CardPosition.Middle,
                             unit = AllSettings.gameDownloadSource,
                             items = MirrorSourceType.entries,
                             title = stringResource(R.string.settings_launcher_mirror_game_source_title),
@@ -279,11 +284,7 @@ fun LauncherSettingsScreen(
 
                     IntSliderSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
-                        position = if (isChinaMainland) {
-                            CardPosition.Middle
-                        } else {
-                            CardPosition.Top
-                        },
+                        position = CardPosition.Middle,
                         unit = AllSettings.launcherLogRetentionDays,
                         title = stringResource(R.string.settings_launcher_log_retention_days_title),
                         summary = stringResource(R.string.settings_launcher_log_retention_days_summary),

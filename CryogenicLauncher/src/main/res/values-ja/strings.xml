@@ -3022,4 +3022,15 @@
     <string name="hude_show_bar">ツールバーを表示</string>
     <string name="cryo_hud_import_sub">ファイル .json または .zip（画像付き）</string>
     <string name="cryo_hud_convert_sub">Cryogenic 形式に自動で変換されます</string>
+    <string name="cryo_cf_key_title">CurseForge API キー</string>
+    <string name="cryo_cf_key_summary">自分のキーを使うと CurseForge のページが CurseForge から直接読み込まれ（高速・最新のダウンロード数）、ダウンロードは作者のカウントになります。キーがないと遅いミラーを使います。</string>
+    <string name="cryo_cf_key_testing">キーをテスト中…</string>
+    <string name="cryo_cf_key_valid">有効なキー：公式 CurseForge API を使用中</string>
+    <string name="cryo_cf_key_invalid">CurseForge にキーが拒否されました</string>
+    <string name="cryo_cf_key_network">CurseForge に接続できません。もう一度お試しください</string>
+    <string name="cryo_cf_key_missing">キーなし：遅いミラーを使用中、ダウンロードは作者にカウントされません</string>
+    <string name="cryo_cf_key_untested">キーを保存しました（未テスト）</string>
+    <string name="cryo_cf_key_test">テスト</string>
+    <string name="cryo_cf_key_get">キーを取得</string>
+    <string name="cryo_cf_key_banner">CurseForge API キーがありません：遅いミラーを使用中で、ダウンロードは作者にカウントされません。設定 → ランチャー でキーを追加してください。</string>
 </resources>

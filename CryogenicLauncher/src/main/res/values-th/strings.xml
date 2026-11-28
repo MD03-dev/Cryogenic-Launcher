@@ -3022,4 +3022,15 @@
     <string name="hude_show_bar">แสดงแถบเครื่องมือ</string>
     <string name="cryo_hud_import_sub">ไฟล์ .json หรือ .zip (พร้อมรูปภาพ)</string>
     <string name="cryo_hud_convert_sub">แปลงเป็นรูปแบบ Cryogenic โดยอัตโนมัติ</string>
+    <string name="cryo_cf_key_title">คีย์ API ของ CurseForge</string>
+    <string name="cryo_cf_key_summary">เมื่อใช้คีย์ของคุณเอง หน้า CurseForge จะโหลดจาก CurseForge โดยตรง (เร็ว ยอดดาวน์โหลดล่าสุด) และทุกการดาวน์โหลดจะนับให้ผู้สร้าง หากไม่มีคีย์จะใช้มิเรอร์ที่ช้ากว่า</string>
+    <string name="cryo_cf_key_testing">กำลังทดสอบคีย์…</string>
+    <string name="cryo_cf_key_valid">คีย์ใช้ได้: กำลังใช้ API ทางการของ CurseForge</string>
+    <string name="cryo_cf_key_invalid">CurseForge ปฏิเสธคีย์</string>
+    <string name="cryo_cf_key_network">ติดต่อ CurseForge ไม่ได้ ลองอีกครั้ง</string>
+    <string name="cryo_cf_key_missing">ไม่มีคีย์: ใช้มิเรอร์ที่ช้ากว่า การดาวน์โหลดไม่นับให้ผู้สร้าง</string>
+    <string name="cryo_cf_key_untested">บันทึกคีย์แล้ว (ยังไม่ได้ทดสอบ)</string>
+    <string name="cryo_cf_key_test">ทดสอบ</string>
+    <string name="cryo_cf_key_get">รับคีย์</string>
+    <string name="cryo_cf_key_banner">ไม่มีคีย์ API ของ CurseForge: กำลังใช้มิเรอร์ที่ช้ากว่าและการดาวน์โหลดไม่นับให้ผู้สร้าง เพิ่มคีย์ได้ที่ การตั้งค่า → ตัวเปิดเกม</string>
 </resources>

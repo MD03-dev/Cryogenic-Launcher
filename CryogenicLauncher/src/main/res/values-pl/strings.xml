@@ -3023,4 +3023,15 @@
     <string name="hude_show_bar">Pokaż pasek</string>
     <string name="cryo_hud_import_sub">Plik .json lub .zip (z obrazami)</string>
     <string name="cryo_hud_convert_sub">Automatycznie konwertowany do formatu Cryogenic</string>
+    <string name="cryo_cf_key_title">Klucz API CurseForge</string>
+    <string name="cryo_cf_key_summary">Z własnym kluczem strona CurseForge ładuje się bezpośrednio z CurseForge (szybko, aktualne liczby pobrań), a każde pobranie liczy się autorowi. Bez klucza używany jest wolniejszy mirror.</string>
+    <string name="cryo_cf_key_testing">Testowanie klucza…</string>
+    <string name="cryo_cf_key_valid">Prawidłowy klucz: używane jest oficjalne API CurseForge</string>
+    <string name="cryo_cf_key_invalid">CurseForge odrzucił klucz</string>
+    <string name="cryo_cf_key_network">Nie udało się połączyć z CurseForge, spróbuj ponownie</string>
+    <string name="cryo_cf_key_missing">Brak klucza: wolniejszy mirror, pobrania nie liczą się autorom</string>
+    <string name="cryo_cf_key_untested">Klucz zapisany (jeszcze nie przetestowany)</string>
+    <string name="cryo_cf_key_test">Testuj</string>
+    <string name="cryo_cf_key_get">Zdobądź klucz</string>
+    <string name="cryo_cf_key_banner">Brak klucza API CurseForge: używany jest wolniejszy mirror, a pobrania nie liczą się autorom. Dodaj klucz w Ustawienia → Launcher.</string>
 </resources>

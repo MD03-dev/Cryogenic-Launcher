@@ -323,9 +323,13 @@ fun MousePointer(
 ) {
     val context = LocalContext.current
 
-    val fileExists by produceState(initialValue = false, triggerRefresh, mouseFile) {
-        value = withContext(Dispatchers.IO) { mouseFile?.exists() == true }
+    //"assinatura" do arquivo: muda quando a imagem é trocada, para não reaproveitar a imagem antiga do cache
+    val fileStamp by produceState<String?>(initialValue = null, triggerRefresh, mouseFile) {
+        value = withContext(Dispatchers.IO) {
+            mouseFile?.takeIf { it.exists() }?.let { "${it.absolutePath}:${it.lastModified()}:${it.length()}" }
+        }
     }
+    val fileExists = fileStamp != null
     val defaultRes = when (cursorShape) {
         CursorShape.Arrow -> R.drawable.img_mouse_pointer_arrow
         CursorShape.IBeam -> R.drawable.img_mouse_pointer_ibeam
@@ -337,9 +341,15 @@ fun MousePointer(
         CursorShape.NotAllowed -> R.drawable.img_mouse_pointer_not_allowed
     }
 
-    val model = remember(fileExists, triggerRefresh, cursorShape, crossfade) {
+    val model = remember(fileStamp, triggerRefresh, cursorShape, crossfade) {
         ImageRequest.Builder(context)
             .data(if (fileExists && mouseFile != null) mouseFile else defaultRes)
+            .apply {
+                fileStamp?.let { stamp ->
+                    memoryCacheKey(stamp)
+                    diskCachePolicy(coil3.request.CachePolicy.DISABLED)
+                }
+            }
             .crossfade(crossfade)
             .build()
     }

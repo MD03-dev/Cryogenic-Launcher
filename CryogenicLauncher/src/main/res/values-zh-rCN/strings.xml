@@ -3022,4 +3022,15 @@
     <string name="hude_show_bar">显示工具栏</string>
     <string name="cryo_hud_import_sub">文件 .json 或 .zip（含图片）</string>
     <string name="cryo_hud_convert_sub">自动转换为 Cryogenic 格式</string>
+    <string name="cryo_cf_key_title">CurseForge API 密钥</string>
+    <string name="cryo_cf_key_summary">使用自己的密钥时，CurseForge 页面直接从 CurseForge 加载（更快，下载数实时），每次下载都会计入作者。没有密钥时使用较慢的镜像。</string>
+    <string name="cryo_cf_key_testing">正在测试密钥…</string>
+    <string name="cryo_cf_key_valid">密钥有效：正在使用官方 CurseForge API</string>
+    <string name="cryo_cf_key_invalid">CurseForge 拒绝了该密钥</string>
+    <string name="cryo_cf_key_network">无法连接 CurseForge，请重试</string>
+    <string name="cryo_cf_key_missing">没有密钥：使用较慢的镜像，下载不会计入作者</string>
+    <string name="cryo_cf_key_untested">密钥已保存（尚未测试）</string>
+    <string name="cryo_cf_key_test">测试</string>
+    <string name="cryo_cf_key_get">获取密钥</string>
+    <string name="cryo_cf_key_banner">没有 CurseForge API 密钥：正在使用较慢的镜像，下载不会计入作者。请在 设置 → 启动器 中添加密钥。</string>
 </resources>

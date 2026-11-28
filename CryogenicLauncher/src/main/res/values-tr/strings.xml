@@ -3022,4 +3022,15 @@
     <string name="hude_show_bar">Araç çubuğunu göster</string>
     <string name="cryo_hud_import_sub">Dosya .json veya .zip (görsellerle)</string>
     <string name="cryo_hud_convert_sub">Otomatik olarak Cryogenic biçimine dönüştürülür</string>
+    <string name="cryo_cf_key_title">CurseForge API anahtarı</string>
+    <string name="cryo_cf_key_summary">Kendi anahtarınızla CurseForge sayfası doğrudan CurseForge\'dan yüklenir (hızlı, güncel indirme sayıları) ve her indirme yazara sayılır. Anahtar yoksa daha yavaş bir ayna kullanılır.</string>
+    <string name="cryo_cf_key_testing">Anahtar test ediliyor…</string>
+    <string name="cryo_cf_key_valid">Geçerli anahtar: resmi CurseForge API kullanılıyor</string>
+    <string name="cryo_cf_key_invalid">CurseForge anahtarı reddetti</string>
+    <string name="cryo_cf_key_network">CurseForge\'a ulaşılamadı, tekrar deneyin</string>
+    <string name="cryo_cf_key_missing">Anahtar yok: yavaş ayna, indirmeler yazarlara sayılmaz</string>
+    <string name="cryo_cf_key_untested">Anahtar kaydedildi (henüz test edilmedi)</string>
+    <string name="cryo_cf_key_test">Test et</string>
+    <string name="cryo_cf_key_get">Anahtar al</string>
+    <string name="cryo_cf_key_banner">CurseForge API anahtarı yok: daha yavaş bir ayna kullanılıyor ve indirmeler yazarlara sayılmıyor. Anahtarınızı Ayarlar → Başlatıcı bölümüne ekleyin.</string>
 </resources>

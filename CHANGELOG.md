@@ -13,6 +13,7 @@ Updates:
   - CryoMods page
 - Settings:
   - Launcher tab
+  - CurseForge API key
 - HUDs:
   - HUD system choice (Cryogenic, FCL, PojaRush)
   - FCL and PojaRush HUDs with their own editors
@@ -47,6 +48,13 @@ Adjustments:
   - Missing translations completed in all languages
 - Interface:
   - New design for option menus
+- Downloads:
+  - Faster CurseForge page with an API key
+  - CurseForge downloads count for the authors with an API key
+
+Fixes:
+- Virtual mouse:
+  - New cursor images now show right after importing
 
 # ❄️ Cryogenic Launcher — r1.7.3
 

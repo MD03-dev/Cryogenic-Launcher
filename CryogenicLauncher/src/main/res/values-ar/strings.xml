@@ -3023,4 +3023,15 @@
     <string name="hude_show_bar">إظهار الشريط</string>
     <string name="cryo_hud_import_sub">ملف .json أو .zip (مع الصور)</string>
     <string name="cryo_hud_convert_sub">يُحوَّل تلقائيًا إلى تنسيق Cryogenic</string>
+    <string name="cryo_cf_key_title">مفتاح واجهة CurseForge</string>
+    <string name="cryo_cf_key_summary">بمفتاحك الخاص تُحمَّل صفحة CurseForge مباشرة من CurseForge (سريعة وبأعداد تنزيل محدّثة) ويُحتسب كل تنزيل للمؤلف. بدونه يُستخدم خادم مرآة أبطأ.</string>
+    <string name="cryo_cf_key_testing">جارٍ اختبار المفتاح…</string>
+    <string name="cryo_cf_key_valid">مفتاح صالح: يتم استخدام واجهة CurseForge الرسمية</string>
+    <string name="cryo_cf_key_invalid">رفض CurseForge المفتاح</string>
+    <string name="cryo_cf_key_network">تعذّر الاتصال بـ CurseForge، حاول مجددًا</string>
+    <string name="cryo_cf_key_missing">لا يوجد مفتاح: مرآة أبطأ، والتنزيلات لا تُحتسب للمؤلفين</string>
+    <string name="cryo_cf_key_untested">تم حفظ المفتاح (لم يُختبر بعد)</string>
+    <string name="cryo_cf_key_test">اختبار</string>
+    <string name="cryo_cf_key_get">الحصول على مفتاح</string>
+    <string name="cryo_cf_key_banner">لا يوجد مفتاح واجهة CurseForge: يتم استخدام مرآة أبطأ والتنزيلات لا تُحتسب للمؤلفين. أضف مفتاحك في الإعدادات ← المشغّل.</string>
 </resources>

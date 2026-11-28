@@ -3023,4 +3023,15 @@
     <string name="hude_show_bar">Vis verktøylinje</string>
     <string name="cryo_hud_import_sub">Fil .json eller .zip (med bilder)</string>
     <string name="cryo_hud_convert_sub">Konverteres automatisk til Cryogenic-format</string>
+    <string name="cryo_cf_key_title">CurseForge API-nøkkel</string>
+    <string name="cryo_cf_key_summary">Med egen nøkkel lastes CurseForge-siden direkte fra CurseForge (raskt, oppdaterte nedlastingstall) og hver nedlasting teller for forfatteren. Uten nøkkel brukes et tregere speil.</string>
+    <string name="cryo_cf_key_testing">Tester nøkkelen…</string>
+    <string name="cryo_cf_key_valid">Gyldig nøkkel: bruker CurseForges offisielle API</string>
+    <string name="cryo_cf_key_invalid">CurseForge avviste nøkkelen</string>
+    <string name="cryo_cf_key_network">Fikk ikke kontakt med CurseForge, prøv igjen</string>
+    <string name="cryo_cf_key_missing">Ingen nøkkel: tregere speil, nedlastinger teller ikke for forfatterne</string>
+    <string name="cryo_cf_key_untested">Nøkkel lagret (ikke testet ennå)</string>
+    <string name="cryo_cf_key_test">Test</string>
+    <string name="cryo_cf_key_get">Skaff en nøkkel</string>
+    <string name="cryo_cf_key_banner">Ingen CurseForge API-nøkkel: bruker et tregere speil og nedlastinger teller ikke for forfatterne. Legg til nøkkelen under Innstillinger → Launcher.</string>
 </resources>

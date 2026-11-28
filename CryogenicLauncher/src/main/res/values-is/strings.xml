@@ -3023,4 +3023,15 @@
     <string name="hude_show_bar">Sýna stiku</string>
     <string name="cryo_hud_import_sub">Skrá .json eða .zip (með myndum)</string>
     <string name="cryo_hud_convert_sub">Umbreytt sjálfkrafa í Cryogenic snið</string>
+    <string name="cryo_cf_key_title">API-lykill CurseForge</string>
+    <string name="cryo_cf_key_summary">Með eigin lykli hleðst CurseForge síðan beint frá CurseForge (hratt, nýjar niðurhalstölur) og hvert niðurhal telst höfundinum. Án lykils er hægari spegill notaður.</string>
+    <string name="cryo_cf_key_testing">Prófa lykil…</string>
+    <string name="cryo_cf_key_valid">Gildur lykill: opinbert CurseForge API notað</string>
+    <string name="cryo_cf_key_invalid">CurseForge hafnaði lyklinum</string>
+    <string name="cryo_cf_key_network">Náði ekki sambandi við CurseForge, reyndu aftur</string>
+    <string name="cryo_cf_key_missing">Enginn lykill: hægari spegill, niðurhöl teljast ekki höfundum</string>
+    <string name="cryo_cf_key_untested">Lykill vistaður (ekki prófaður)</string>
+    <string name="cryo_cf_key_test">Prófa</string>
+    <string name="cryo_cf_key_get">Fá lykil</string>
+    <string name="cryo_cf_key_banner">Enginn API-lykill fyrir CurseForge: hægari spegill notaður og niðurhöl teljast ekki höfundum. Bættu lyklinum við í Stillingar → Ræsir.</string>
 </resources>

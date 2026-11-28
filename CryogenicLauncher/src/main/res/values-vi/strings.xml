@@ -3022,4 +3022,15 @@
     <string name="hude_show_bar">Hiện thanh công cụ</string>
     <string name="cryo_hud_import_sub">Tệp .json hoặc .zip (kèm hình ảnh)</string>
     <string name="cryo_hud_convert_sub">Tự động chuyển sang định dạng Cryogenic</string>
+    <string name="cryo_cf_key_title">Khóa API CurseForge</string>
+    <string name="cryo_cf_key_summary">Với khóa riêng, trang CurseForge tải trực tiếp từ CurseForge (nhanh, số lượt tải mới nhất) và mỗi lượt tải đều được tính cho tác giả. Không có khóa sẽ dùng máy nhân bản chậm hơn.</string>
+    <string name="cryo_cf_key_testing">Đang kiểm tra khóa…</string>
+    <string name="cryo_cf_key_valid">Khóa hợp lệ: đang dùng API chính thức của CurseForge</string>
+    <string name="cryo_cf_key_invalid">CurseForge từ chối khóa</string>
+    <string name="cryo_cf_key_network">Không kết nối được CurseForge, hãy thử lại</string>
+    <string name="cryo_cf_key_missing">Không có khóa: dùng máy nhân bản chậm hơn, lượt tải không tính cho tác giả</string>
+    <string name="cryo_cf_key_untested">Đã lưu khóa (chưa kiểm tra)</string>
+    <string name="cryo_cf_key_test">Kiểm tra</string>
+    <string name="cryo_cf_key_get">Lấy khóa</string>
+    <string name="cryo_cf_key_banner">Không có khóa API CurseForge: đang dùng máy nhân bản chậm hơn và lượt tải không được tính cho tác giả. Thêm khóa trong Cài đặt → Launcher.</string>
 </resources>

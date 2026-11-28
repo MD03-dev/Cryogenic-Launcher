@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -352,6 +353,22 @@ fun SearchAssetsScreen(
                         color = CryoGlassColors.Ice
                     )
                 }
+            //sem chave da API o CurseForge passa pelo espelho: avisa o motivo da lentidão
+            if (viewModel.searchPlatform == Platform.CURSEFORGE &&
+                !com.russoviller.cryogenic.game.download.assets.platform.curseforge.CurseForgeKeyCheck.hasKey()
+            ) {
+                Text(
+                    text = stringResource(R.string.cryo_cf_key_banner),
+                    modifier = Modifier
+                        .padding(start = 12.dp, end = 24.dp, top = 8.dp)
+                        .fillMaxWidth()
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                        .background(androidx.compose.ui.graphics.Color(0x33FFB347))
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = androidx.compose.ui.graphics.Color(0xFFFFD08A)
+                )
+            }
             SearchFilter(
                 modifier = Modifier
                     .fillMaxWidth()

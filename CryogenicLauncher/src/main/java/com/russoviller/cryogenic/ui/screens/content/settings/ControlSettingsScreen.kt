@@ -658,7 +658,7 @@ private fun MousePointerCard(
                     task = {
                         context.copyLocalFile(result[0], mousePointerFile)
                         if (!mousePointerFile.isImageFile()) error("The selected file is not an image!")
-                        triggerState++
+                        withContext(Dispatchers.Main) { triggerState++ }
                         changeOperation(MousePointerOperation.None)
                     },
                     onError = { th ->
@@ -899,7 +899,7 @@ private fun MouseStyleStudioDialog(
                     task = {
                         context.copyLocalFile(result[0], target)
                         if (!target.isImageFile()) error("The selected file is not an image!")
-                        refresh++
+                        withContext(Dispatchers.Main) { refresh++ }
                     },
                     onError = { th ->
                         FileUtils.deleteQuietly(target)

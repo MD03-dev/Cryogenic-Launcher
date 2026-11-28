@@ -3023,4 +3023,15 @@
     <string name="hude_show_bar">Näytä työkalurivi</string>
     <string name="cryo_hud_import_sub">Tiedosto .json tai .zip (kuvineen)</string>
     <string name="cryo_hud_convert_sub">Muunnetaan automaattisesti Cryogenic-muotoon</string>
+    <string name="cryo_cf_key_title">CurseForge API -avain</string>
+    <string name="cryo_cf_key_summary">Omalla avaimella CurseForge-sivu latautuu suoraan CurseForgesta (nopea, ajantasaiset latausmäärät) ja jokainen lataus lasketaan tekijälle. Ilman avainta käytetään hitaampaa peilipalvelinta.</string>
+    <string name="cryo_cf_key_testing">Testataan avainta…</string>
+    <string name="cryo_cf_key_valid">Avain kelpaa: käytetään CurseForgen virallista APIa</string>
+    <string name="cryo_cf_key_invalid">CurseForge hylkäsi avaimen</string>
+    <string name="cryo_cf_key_network">CurseForgeen ei saatu yhteyttä, yritä uudelleen</string>
+    <string name="cryo_cf_key_missing">Ei avainta: hitaampi peili, latauksia ei lasketa tekijöille</string>
+    <string name="cryo_cf_key_untested">Avain tallennettu (ei vielä testattu)</string>
+    <string name="cryo_cf_key_test">Testaa</string>
+    <string name="cryo_cf_key_get">Hanki avain</string>
+    <string name="cryo_cf_key_banner">Ei CurseForge API -avainta: käytetään hitaampaa peiliä eikä latauksia lasketa tekijöille. Lisää avain kohdassa Asetukset → Käynnistin.</string>
 </resources>

@@ -3022,4 +3022,15 @@
     <string name="hude_show_bar">Показать панель</string>
     <string name="cryo_hud_import_sub">Файл .json или .zip (с изображениями)</string>
     <string name="cryo_hud_convert_sub">Автоматически конвертируется в формат Cryogenic</string>
+    <string name="cryo_cf_key_title">Ключ API CurseForge</string>
+    <string name="cryo_cf_key_summary">С собственным ключом страница CurseForge загружается напрямую с CurseForge (быстро, актуальные загрузки), и каждое скачивание засчитывается автору. Без ключа используется более медленное зеркало.</string>
+    <string name="cryo_cf_key_testing">Проверка ключа…</string>
+    <string name="cryo_cf_key_valid">Ключ действителен: используется официальный API CurseForge</string>
+    <string name="cryo_cf_key_invalid">CurseForge отклонил ключ</string>
+    <string name="cryo_cf_key_network">Не удалось связаться с CurseForge, попробуйте ещё раз</string>
+    <string name="cryo_cf_key_missing">Нет ключа: медленное зеркало, скачивания не засчитываются авторам</string>
+    <string name="cryo_cf_key_untested">Ключ сохранён (ещё не проверен)</string>
+    <string name="cryo_cf_key_test">Проверить</string>
+    <string name="cryo_cf_key_get">Получить ключ</string>
+    <string name="cryo_cf_key_banner">Нет ключа API CurseForge: используется медленное зеркало, и скачивания не засчитываются авторам. Добавьте ключ в Настройки → Лаунчер.</string>
 </resources>

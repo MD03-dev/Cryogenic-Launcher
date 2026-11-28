@@ -3022,4 +3022,15 @@
     <string name="hude_show_bar">Mostrar barra</string>
     <string name="cryo_hud_import_sub">Arquivo .json ou .zip (com imagens)</string>
     <string name="cryo_hud_convert_sub">Convertido automaticamente para o formato do Cryogenic</string>
+    <string name="cryo_cf_key_title">Chave da API do CurseForge</string>
+    <string name="cryo_cf_key_summary">Com sua própria chave a página do CurseForge carrega direto do CurseForge (rápida e com downloads atualizados) e cada download conta para o autor. Sem ela é usado um espelho mais lento.</string>
+    <string name="cryo_cf_key_testing">Testando a chave…</string>
+    <string name="cryo_cf_key_valid">Chave válida: usando a API oficial do CurseForge</string>
+    <string name="cryo_cf_key_invalid">Chave recusada pelo CurseForge</string>
+    <string name="cryo_cf_key_network">Não foi possível falar com o CurseForge, tente de novo</string>
+    <string name="cryo_cf_key_missing">Sem chave: usando o espelho mais lento, os downloads não contam para os autores</string>
+    <string name="cryo_cf_key_untested">Chave salva (ainda não testada)</string>
+    <string name="cryo_cf_key_test">Testar</string>
+    <string name="cryo_cf_key_get">Pegar uma chave</string>
+    <string name="cryo_cf_key_banner">Sem chave da API do CurseForge: usando um espelho mais lento e os downloads não contam para os autores. Coloque sua chave em Configurações → Launcher.</string>
 </resources>

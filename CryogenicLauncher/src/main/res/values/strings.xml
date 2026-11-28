@@ -3051,4 +3051,15 @@
     <string name="hude_show_bar">Show toolbar</string>
     <string name="cryo_hud_import_sub">File .json or .zip (with images)</string>
     <string name="cryo_hud_convert_sub">Converted automatically to the Cryogenic format</string>
+    <string name="cryo_cf_key_title">CurseForge API key</string>
+    <string name="cryo_cf_key_summary">With your own key the CurseForge page loads straight from CurseForge (fast, live download counts) and every download counts for the author. Without it, a slower mirror is used.</string>
+    <string name="cryo_cf_key_testing">Testing the key…</string>
+    <string name="cryo_cf_key_valid">Valid key: using the official CurseForge API</string>
+    <string name="cryo_cf_key_invalid">Key refused by CurseForge</string>
+    <string name="cryo_cf_key_network">Could not reach CurseForge, try again</string>
+    <string name="cryo_cf_key_missing">No key: using the slower mirror, downloads do not count for authors</string>
+    <string name="cryo_cf_key_untested">Key saved (not tested yet)</string>
+    <string name="cryo_cf_key_test">Test</string>
+    <string name="cryo_cf_key_get">Get a key</string>
+    <string name="cryo_cf_key_banner">No CurseForge API key: using a slower mirror and downloads do not count for the authors. Add your key in Settings → Launcher.</string>
 </resources>

@@ -3023,4 +3023,15 @@
     <string name="hude_show_bar">Visa verktygsfält</string>
     <string name="cryo_hud_import_sub">Fil .json eller .zip (med bilder)</string>
     <string name="cryo_hud_convert_sub">Konverteras automatiskt till Cryogenic-format</string>
+    <string name="cryo_cf_key_title">CurseForge API-nyckel</string>
+    <string name="cryo_cf_key_summary">Med egen nyckel laddas CurseForge-sidan direkt från CurseForge (snabbt, aktuella nedladdningssiffror) och varje nedladdning räknas för skaparen. Utan nyckel används en långsammare spegel.</string>
+    <string name="cryo_cf_key_testing">Testar nyckeln…</string>
+    <string name="cryo_cf_key_valid">Giltig nyckel: använder CurseForges officiella API</string>
+    <string name="cryo_cf_key_invalid">CurseForge avvisade nyckeln</string>
+    <string name="cryo_cf_key_network">Kunde inte nå CurseForge, försök igen</string>
+    <string name="cryo_cf_key_missing">Ingen nyckel: långsammare spegel, nedladdningar räknas inte för skaparna</string>
+    <string name="cryo_cf_key_untested">Nyckel sparad (inte testad än)</string>
+    <string name="cryo_cf_key_test">Testa</string>
+    <string name="cryo_cf_key_get">Skaffa en nyckel</string>
+    <string name="cryo_cf_key_banner">Ingen CurseForge API-nyckel: en långsammare spegel används och nedladdningar räknas inte för skaparna. Lägg till din nyckel i Inställningar → Launcher.</string>
 </resources>
