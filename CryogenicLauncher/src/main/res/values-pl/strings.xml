@@ -3034,4 +3034,11 @@
     <string name="cryo_cf_key_test">Testuj</string>
     <string name="cryo_cf_key_get">Zdobądź klucz</string>
     <string name="cryo_cf_key_banner">Brak klucza API CurseForge: używany jest wolniejszy mirror, a pobrania nie liczą się autorom. Dodaj klucz w Ustawienia → Launcher.</string>
+    <string name="cryo_configs_huds_title">HUD-y do zapisania</string>
+    <string name="cryo_configs_huds_summary">Zaznaczone HUD-y (z obrazami przycisków) zapisują się razem z tymi ustawieniami i trafiają do eksportowanego pliku. Odznacz wszystkie, aby zapisać tylko ustawienia.</string>
+    <string name="cryo_configs_huds_all">Wszystkie</string>
+    <string name="cryo_configs_huds_none">Żaden</string>
+    <string name="cryo_configs_huds_empty">Nie znaleziono HUD-ów.</string>
+    <string name="cryo_configs_huds_label">HUD-y</string>
+    <string name="cryo_configs_huds_applied">Zainstalowano HUD-y: %1$d.</string>
 </resources>

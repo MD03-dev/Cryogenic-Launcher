@@ -3034,4 +3034,11 @@
     <string name="cryo_cf_key_test">Prófa</string>
     <string name="cryo_cf_key_get">Fá lykil</string>
     <string name="cryo_cf_key_banner">Enginn API-lykill fyrir CurseForge: hægari spegill notaður og niðurhöl teljast ekki höfundum. Bættu lyklinum við í Stillingar → Ræsir.</string>
+    <string name="cryo_configs_huds_title">HUD til að vista</string>
+    <string name="cryo_configs_huds_summary">Valin HUD (með myndum hnappanna) vistast með þessum stillingum og fylgja útfluttu skránni. Taktu hakið af öllum til að vista bara stillingarnar.</string>
+    <string name="cryo_configs_huds_all">Öll</string>
+    <string name="cryo_configs_huds_none">Ekkert</string>
+    <string name="cryo_configs_huds_empty">Engin HUD fundust.</string>
+    <string name="cryo_configs_huds_label">HUD</string>
+    <string name="cryo_configs_huds_applied">%1$d HUD sett upp.</string>
 </resources>

@@ -3033,4 +3033,11 @@
     <string name="cryo_cf_key_test">Uji</string>
     <string name="cryo_cf_key_get">Dapatkan kunci</string>
     <string name="cryo_cf_key_banner">Tidak ada kunci API CurseForge: memakai mirror lebih lambat dan unduhan tidak dihitung untuk pembuat. Tambahkan kunci di Pengaturan → Launcher.</string>
+    <string name="cryo_configs_huds_title">HUD yang disimpan</string>
+    <string name="cryo_configs_huds_summary">HUD yang dicentang (beserta gambar tombolnya) disimpan bersama pengaturan ini dan ikut dalam file ekspor. Hapus semua centang untuk menyimpan pengaturan saja.</string>
+    <string name="cryo_configs_huds_all">Semua</string>
+    <string name="cryo_configs_huds_none">Tidak ada</string>
+    <string name="cryo_configs_huds_empty">Tidak ada HUD ditemukan.</string>
+    <string name="cryo_configs_huds_label">HUD</string>
+    <string name="cryo_configs_huds_applied">%1$d HUD terpasang.</string>
 </resources>

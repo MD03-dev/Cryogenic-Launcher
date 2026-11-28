@@ -3033,4 +3033,11 @@
     <string name="cryo_cf_key_test">測試</string>
     <string name="cryo_cf_key_get">取得金鑰</string>
     <string name="cryo_cf_key_banner">沒有 CurseForge API 金鑰：正在使用較慢的鏡像，下載不會計入作者。請在 設定 → 啟動器 中新增金鑰。</string>
+    <string name="cryo_configs_huds_title">要儲存的 HUD</string>
+    <string name="cryo_configs_huds_summary">勾選的 HUD(包括按鈕圖片)會和這些設定一起儲存，並包含在匯出的檔案中。全部取消勾選則只儲存設定。</string>
+    <string name="cryo_configs_huds_all">全部</string>
+    <string name="cryo_configs_huds_none">無</string>
+    <string name="cryo_configs_huds_empty">找不到 HUD。</string>
+    <string name="cryo_configs_huds_label">HUD</string>
+    <string name="cryo_configs_huds_applied">已安裝 %1$d 個 HUD。</string>
 </resources>

@@ -3034,4 +3034,11 @@
     <string name="cryo_cf_key_test">Testaa</string>
     <string name="cryo_cf_key_get">Hanki avain</string>
     <string name="cryo_cf_key_banner">Ei CurseForge API -avainta: käytetään hitaampaa peiliä eikä latauksia lasketa tekijöille. Lisää avain kohdassa Asetukset → Käynnistin.</string>
+    <string name="cryo_configs_huds_title">Tallennettavat HUDit</string>
+    <string name="cryo_configs_huds_summary">Valitut HUDit (painikkeiden kuvineen) tallennetaan näiden asetusten mukana ja ne menevät viedyn tiedoston mukana. Poista kaikki valinnat, jos haluat tallentaa vain asetukset.</string>
+    <string name="cryo_configs_huds_all">Kaikki</string>
+    <string name="cryo_configs_huds_none">Ei mitään</string>
+    <string name="cryo_configs_huds_empty">HUDeja ei löytynyt.</string>
+    <string name="cryo_configs_huds_label">HUDit</string>
+    <string name="cryo_configs_huds_applied">%1$d HUD(ia) asennettu.</string>
 </resources>

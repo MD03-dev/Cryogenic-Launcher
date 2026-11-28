@@ -3034,4 +3034,11 @@
     <string name="cryo_cf_key_test">Testa</string>
     <string name="cryo_cf_key_get">Skaffa en nyckel</string>
     <string name="cryo_cf_key_banner">Ingen CurseForge API-nyckel: en långsammare spegel används och nedladdningar räknas inte för skaparna. Lägg till din nyckel i Inställningar → Launcher.</string>
+    <string name="cryo_configs_huds_title">HUD:ar att spara</string>
+    <string name="cryo_configs_huds_summary">Markerade HUD:ar (med knapparnas bilder) sparas med dessa inställningar och följer med i den exporterade filen. Avmarkera alla för att bara spara inställningarna.</string>
+    <string name="cryo_configs_huds_all">Alla</string>
+    <string name="cryo_configs_huds_none">Ingen</string>
+    <string name="cryo_configs_huds_empty">Inga HUD:ar hittades.</string>
+    <string name="cryo_configs_huds_label">HUD:ar</string>
+    <string name="cryo_configs_huds_applied">%1$d HUD:ar installerade.</string>
 </resources>

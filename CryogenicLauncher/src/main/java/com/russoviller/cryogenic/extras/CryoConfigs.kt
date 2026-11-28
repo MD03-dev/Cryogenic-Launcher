@@ -19,6 +19,12 @@ import com.russoviller.cryogenic.setting.unit.OffsetSettingUnit
 import com.russoviller.cryogenic.setting.unit.ParcelableSettingUnit
 import com.russoviller.cryogenic.setting.unit.StringListSettingUnit
 import com.russoviller.cryogenic.setting.unit.StringSettingUnit
+import android.util.Base64
+import com.russoviller.cryogenic.hud.HudDetector
+import com.russoviller.cryogenic.hud.HudFormat
+import com.russoviller.cryogenic.hud.HudImages
+import com.russoviller.cryogenic.hud.HudScheme
+import com.russoviller.cryogenic.hud.HudStore
 import com.russoviller.cryogenic.path.PathManager
 import com.russoviller.cryogenic.ui.control.mouse.CursorHotspot
 import kotlinx.coroutines.Dispatchers
@@ -53,7 +59,25 @@ data class CryoConfig(
     val name: String,
     val createdAt: Long,
     /** chave da configuração -> valor */
-    val values: Map<String, JsonElement> = emptyMap()
+    val values: Map<String, JsonElement> = emptyMap(),
+    /** HUDs salvos junto (escolhidos na hora de salvar). */
+    val huds: List<CryoHud> = emptyList()
+)
+
+/**
+ * Um HUD guardado na configuração: o arquivo do HUD e as imagens PNG que os botões usam
+ * (em Base64), para ir junto ao exportar para outro Cryogenic.
+ */
+@Serializable
+data class CryoHud(
+    /** id do esquema (cryogenic, fcl, pojarush) */
+    val scheme: String,
+    /** nome do arquivo .json do HUD */
+    val file: String,
+    val name: String = "",
+    val content: String,
+    /** nome do arquivo da imagem -> bytes em Base64 */
+    val images: Map<String, String> = emptyMap()
 )
 
 @Serializable
@@ -108,7 +132,9 @@ object CryoConfigs {
     class WrongExtension : Exception("Not a .cryoconf file")
 
     private val MAGIC = "CRYOCFG1".toByteArray(Charsets.US_ASCII)
-    private const val IMPORT_MAX_BYTES = 2L * 1024 * 1024
+    //HUDs com imagens deixam o arquivo bem maior
+    private const val IMPORT_MAX_BYTES = 48L * 1024 * 1024
+    private const val HUD_IMAGE_MAX_BYTES = 4L * 1024 * 1024
 
     suspend fun load() = lock.withLock {
         if (loaded) return@withLock
@@ -184,13 +210,43 @@ object CryoConfigs {
 
     // ------------------------------------------------------------------ salvar / aplicar
 
-    suspend fun saveCurrent(name: String): CryoConfig = lock.withLock {
+    /** HUD que pode ir junto na configuração. */
+    class HudChoice(val scheme: HudScheme, val file: File, val name: String) {
+        val key: String get() = "${scheme.id}/${file.name}"
+    }
+
+    /** Todos os HUDs que funcionam, de todos os esquemas. */
+    suspend fun availableHuds(): List<HudChoice> {
+        HudScheme.entries.forEach { runCatching { HudStore.refreshNow(it) } }
+        return HudScheme.entries.flatMap { scheme ->
+            HudStore.entries(scheme).value.filter { it.layout != null }.map { HudChoice(scheme, it.file, it.name) }
+        }
+    }
+
+    /** Lê o HUD e as imagens que ele usa. */
+    private fun packHud(choice: HudChoice): CryoHud? = runCatching {
+        val content = choice.file.readText()
+        val images = LinkedHashMap<String, String>()
+        runCatching { HudStore.load(choice.scheme, choice.file) }.getOrNull()?.let { layout ->
+            HudImages.refs(layout).forEach { ref ->
+                val img = HudImages.file(choice.scheme, ref) ?: return@forEach
+                if (img.length() in 1..HUD_IMAGE_MAX_BYTES && img.name !in images) {
+                    images[img.name] = Base64.encodeToString(img.readBytes(), Base64.NO_WRAP)
+                }
+            }
+        }
+        CryoHud(choice.scheme.id, choice.file.name, choice.name, content, images)
+    }.getOrNull()
+
+    suspend fun saveCurrent(name: String, huds: List<HudChoice> = emptyList()): CryoConfig = lock.withLock {
         val values = withContext(Dispatchers.Main) { snapshot() }
+        val packed = withContext(Dispatchers.IO) { huds.mapNotNull { packHud(it) } }
         val config = CryoConfig(
             id = UUID.randomUUID().toString(),
             name = name.trim().take(NAME_MAX).ifEmpty { "Config" },
             createdAt = System.currentTimeMillis(),
-            values = values
+            values = values,
+            huds = packed
         )
         val updated = listOf(config) + configs
         persist(updated)
@@ -198,18 +254,77 @@ object CryoConfigs {
         config
     }
 
-    /** Aplica: grava cada configuração salva. Retorna quantas foram aplicadas. */
-    suspend fun apply(config: CryoConfig): Int = withContext(Dispatchers.Main) {
-        val byKey = units().associateBy { it.key }
-        var applied = 0
-        config.values.forEach { (key, value) ->
-            if (key in EXCLUDED_KEYS) return@forEach
-            val unit = byKey[key] ?: return@forEach
-            if (decodeAndSave(unit, value)) applied++
+    class ApplyResult(val values: Int, val huds: Int)
+
+    /** Aplica: grava cada configuração salva e instala os HUDs que vieram junto. */
+    suspend fun apply(config: CryoConfig): ApplyResult {
+        val applied = withContext(Dispatchers.Main) {
+            val byKey = units().associateBy { it.key }
+            var applied = 0
+            config.values.forEach { (key, value) ->
+                if (key in EXCLUDED_KEYS) return@forEach
+                val unit = byKey[key] ?: return@forEach
+                if (decodeAndSave(unit, value)) applied++
+            }
+            //Mods do Launcher ativos fazem parte das configurações
+            runCatching { com.russoviller.cryogenic.cmod.CmodManager.syncEnabled() }
+            applied
         }
-        //Mods do Launcher ativos fazem parte das configurações
-        runCatching { com.russoviller.cryogenic.cmod.CmodManager.syncEnabled() }
-        applied
+        val huds = installHuds(config.huds)
+        return ApplyResult(applied, huds)
+    }
+
+    internal fun safeName(raw: String): String =
+        raw.substringAfterLast('/').substringAfterLast('\\').replace(Regex("[\\\\/:*?\"<>|\\u0000-\\u001f]"), "_").trim().trim('.')
+
+    /**
+     * Instala os HUDs da configuração na pasta de cada esquema. Um HUD igual já instalado é
+     * reaproveitado; com o mesmo nome e conteúdo diferente, entra com outro nome (o HUD da pessoa
+     * não é sobrescrito) e, se era o HUD selecionado na configuração, a seleção passa para ele.
+     * Imagens que já existem com o mesmo nome são mantidas.
+     */
+    private suspend fun installHuds(huds: List<CryoHud>): Int {
+        if (huds.isEmpty()) return 0
+        val touched = LinkedHashSet<HudScheme>()
+        val reselect = ArrayList<Pair<HudScheme, File>>()
+        var count = 0
+        withContext(Dispatchers.IO) {
+            huds.forEach { hud ->
+                val scheme = HudScheme.entries.firstOrNull { it.id == hud.scheme } ?: return@forEach
+                val format = HudDetector.detect(hud.content)
+                if (format == HudFormat.POJAV || format.scheme != scheme) return@forEach
+                val fileName = safeName(hud.file).let { if (it.lowercase().endsWith(".json")) it else "$it.json" }
+                if (fileName.length <= 5) return@forEach
+                val dir = HudStore.dir(scheme).apply { mkdirs() }
+                var target = File(dir, fileName)
+                if (target.isFile && runCatching { target.readText() }.getOrNull() != hud.content) {
+                    val base = fileName.removeSuffix(".json").removeSuffix(".JSON")
+                    var n = 2
+                    while (target.exists()) target = File(dir, "${base}_${n++}.json")
+                    if (HudStore.selectedName(scheme) == fileName) reselect += scheme to target
+                }
+                if (!target.isFile) target.writeText(hud.content)
+                val imgDir = HudImages.dir(scheme)
+                hud.images.forEach { (raw, data) ->
+                    val name = safeName(raw)
+                    val ext = name.substringAfterLast('.', "").lowercase()
+                    if (name.isEmpty() || ext !in setOf("png", "webp", "jpg", "jpeg")) return@forEach
+                    val img = File(imgDir.apply { mkdirs() }, name)
+                    if (img.exists()) return@forEach
+                    runCatching { Base64.decode(data, Base64.NO_WRAP) }.getOrNull()
+                        ?.takeIf { it.size in 1..HUD_IMAGE_MAX_BYTES }
+                        ?.let { img.writeBytes(it) }
+                }
+                touched += scheme
+                count++
+            }
+        }
+        touched.forEach { runCatching { HudStore.refreshNow(it) } }
+        withContext(Dispatchers.Main) {
+            reselect.forEach { (scheme, file) -> runCatching { HudStore.select(scheme, file) } }
+            if (HudScheme.CRYOGENIC in touched) runCatching { com.russoviller.cryogenic.game.control.ControlManager.refresh() }
+        }
+        return count
     }
 
     suspend fun rename(id: String, name: String) = lock.withLock {

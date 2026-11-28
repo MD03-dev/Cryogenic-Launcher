@@ -3034,4 +3034,11 @@
     <string name="cryo_cf_key_test">Verifica</string>
     <string name="cryo_cf_key_get">Ottieni una chiave</string>
     <string name="cryo_cf_key_banner">Nessuna chiave API di CurseForge: mirror più lento e i download non contano per gli autori. Aggiungi la chiave in Impostazioni → Launcher.</string>
+    <string name="cryo_configs_huds_title">HUD da salvare</string>
+    <string name="cryo_configs_huds_summary">Gli HUD selezionati (con le immagini dei pulsanti) vengono salvati con queste impostazioni e finiscono nel file esportato. Deseleziona tutto per salvare solo le impostazioni.</string>
+    <string name="cryo_configs_huds_all">Tutti</string>
+    <string name="cryo_configs_huds_none">Nessuno</string>
+    <string name="cryo_configs_huds_empty">Nessun HUD trovato.</string>
+    <string name="cryo_configs_huds_label">HUD</string>
+    <string name="cryo_configs_huds_applied">%1$d HUD installati.</string>
 </resources>

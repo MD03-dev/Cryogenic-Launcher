@@ -64,4 +64,22 @@ class CryoConfigsTest {
         assertFalse(CryoConfigs.isCurrent(config, current + ("resolutionRatio" to JsonPrimitive(100))))
         assertFalse(CryoConfigs.isCurrent(config, emptyMap()))
     }
+
+    @Test
+    fun hudsGoWithExport() {
+        val hud = CryoHud("fcl", "Meu HUD.json", "Meu HUD", "{\"viewGroups\":[]}", mapOf("pulo.png" to "iVBORw0KGgo="))
+        val back = CryoConfigs.parseExport(CryoConfigs.encodeExport(config.copy(huds = listOf(hud))))
+        assertEquals(listOf(hud), back.huds)
+        //arquivo antigo (sem HUDs) continua abrindo
+        val old = "CRYOCFG1{\"format\":\"cryoconf\",\"version\":1,\"config\":{\"id\":\"\",\"name\":\"x\",\"createdAt\":0}}".toByteArray()
+        assertTrue(CryoConfigs.parseExport(old).huds.isEmpty())
+    }
+
+    @Test
+    fun hudFileNamesAreSafe() {
+        assertEquals("evil.json", CryoConfigs.safeName("../../evil.json"))
+        assertEquals("a.png", CryoConfigs.safeName("..\\a.png"))
+        assertEquals("", CryoConfigs.safeName(".."))
+        assertEquals("x_y.json", CryoConfigs.safeName("x:y.json"))
+    }
 }

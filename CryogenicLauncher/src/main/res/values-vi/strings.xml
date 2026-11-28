@@ -3033,4 +3033,11 @@
     <string name="cryo_cf_key_test">Kiểm tra</string>
     <string name="cryo_cf_key_get">Lấy khóa</string>
     <string name="cryo_cf_key_banner">Không có khóa API CurseForge: đang dùng máy nhân bản chậm hơn và lượt tải không được tính cho tác giả. Thêm khóa trong Cài đặt → Launcher.</string>
+    <string name="cryo_configs_huds_title">HUD cần lưu</string>
+    <string name="cryo_configs_huds_summary">Các HUD được chọn (kèm hình ảnh nút) được lưu cùng cài đặt này và đi kèm tệp xuất. Bỏ chọn tất cả để chỉ lưu cài đặt.</string>
+    <string name="cryo_configs_huds_all">Tất cả</string>
+    <string name="cryo_configs_huds_none">Không</string>
+    <string name="cryo_configs_huds_empty">Không tìm thấy HUD nào.</string>
+    <string name="cryo_configs_huds_label">HUD</string>
+    <string name="cryo_configs_huds_applied">Đã cài %1$d HUD.</string>
 </resources>

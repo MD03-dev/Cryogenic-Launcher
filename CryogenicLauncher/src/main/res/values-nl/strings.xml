@@ -3034,4 +3034,11 @@
     <string name="cryo_cf_key_test">Testen</string>
     <string name="cryo_cf_key_get">Sleutel aanvragen</string>
     <string name="cryo_cf_key_banner">Geen CurseForge API-sleutel: er wordt een tragere mirror gebruikt en downloads tellen niet voor de makers. Voeg je sleutel toe in Instellingen → Launcher.</string>
+    <string name="cryo_configs_huds_title">HUD\'s om op te slaan</string>
+    <string name="cryo_configs_huds_summary">De aangevinkte HUD\'s (met de afbeeldingen van de knoppen) worden met deze instellingen opgeslagen en gaan mee in het geëxporteerde bestand. Vink alles uit om alleen de instellingen op te slaan.</string>
+    <string name="cryo_configs_huds_all">Alle</string>
+    <string name="cryo_configs_huds_none">Geen</string>
+    <string name="cryo_configs_huds_empty">Geen HUD\'s gevonden.</string>
+    <string name="cryo_configs_huds_label">HUD\'s</string>
+    <string name="cryo_configs_huds_applied">%1$d HUD(\'s) geïnstalleerd.</string>
 </resources>

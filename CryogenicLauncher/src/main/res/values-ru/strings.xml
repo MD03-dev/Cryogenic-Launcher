@@ -3033,4 +3033,11 @@
     <string name="cryo_cf_key_test">Проверить</string>
     <string name="cryo_cf_key_get">Получить ключ</string>
     <string name="cryo_cf_key_banner">Нет ключа API CurseForge: используется медленное зеркало, и скачивания не засчитываются авторам. Добавьте ключ в Настройки → Лаунчер.</string>
+    <string name="cryo_configs_huds_title">HUD для сохранения</string>
+    <string name="cryo_configs_huds_summary">Отмеченные HUD (с картинками кнопок) сохраняются вместе с этими настройками и попадают в экспортируемый файл. Снимите все отметки, чтобы сохранить только настройки.</string>
+    <string name="cryo_configs_huds_all">Все</string>
+    <string name="cryo_configs_huds_none">Ничего</string>
+    <string name="cryo_configs_huds_empty">HUD не найдены.</string>
+    <string name="cryo_configs_huds_label">HUD</string>
+    <string name="cryo_configs_huds_applied">Установлено HUD: %1$d.</string>
 </resources>

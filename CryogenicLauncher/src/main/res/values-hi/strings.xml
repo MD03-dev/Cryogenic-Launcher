@@ -3034,4 +3034,11 @@
     <string name="cryo_cf_key_test">जाँचें</string>
     <string name="cryo_cf_key_get">कुंजी पाएँ</string>
     <string name="cryo_cf_key_banner">CurseForge API कुंजी नहीं है: धीमा मिरर इस्तेमाल हो रहा है और डाउनलोड लेखकों के लिए नहीं गिने जाते। सेटिंग्स → लॉन्चर में अपनी कुंजी जोड़ें।</string>
+    <string name="cryo_configs_huds_title">सेव करने के लिए HUD</string>
+    <string name="cryo_configs_huds_summary">चुने गए HUD (बटनों की तस्वीरों के साथ) इन सेटिंग्स के साथ सेव होते हैं और एक्सपोर्ट की गई फ़ाइल में जाते हैं। सिर्फ़ सेटिंग्स सेव करने के लिए सब अनचेक करें।</string>
+    <string name="cryo_configs_huds_all">सभी</string>
+    <string name="cryo_configs_huds_none">कोई नहीं</string>
+    <string name="cryo_configs_huds_empty">कोई HUD नहीं मिला।</string>
+    <string name="cryo_configs_huds_label">HUD</string>
+    <string name="cryo_configs_huds_applied">%1$d HUD इंस्टॉल हुए।</string>
 </resources>

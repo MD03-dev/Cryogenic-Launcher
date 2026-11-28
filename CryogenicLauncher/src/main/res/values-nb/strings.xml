@@ -3034,4 +3034,11 @@
     <string name="cryo_cf_key_test">Test</string>
     <string name="cryo_cf_key_get">Skaff en nøkkel</string>
     <string name="cryo_cf_key_banner">Ingen CurseForge API-nøkkel: bruker et tregere speil og nedlastinger teller ikke for forfatterne. Legg til nøkkelen under Innstillinger → Launcher.</string>
+    <string name="cryo_configs_huds_title">HUD-er som skal lagres</string>
+    <string name="cryo_configs_huds_summary">Valgte HUD-er (med bildene på knappene) lagres med disse innstillingene og følger med i den eksporterte filen. Fjern alle markeringer for å lagre bare innstillingene.</string>
+    <string name="cryo_configs_huds_all">Alle</string>
+    <string name="cryo_configs_huds_none">Ingen</string>
+    <string name="cryo_configs_huds_empty">Fant ingen HUD-er.</string>
+    <string name="cryo_configs_huds_label">HUD-er</string>
+    <string name="cryo_configs_huds_applied">%1$d HUD-er installert.</string>
 </resources>

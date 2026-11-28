@@ -5,6 +5,7 @@ import com.russoviller.cryogenic.ui.components.cryoBackground
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.rememberScrollState
 import kotlinx.coroutines.launch
@@ -1097,6 +1098,13 @@ private fun ExtrasCard(modifier: Modifier = Modifier) {
             title = stringResource(R.string.cryo_extras_title)
         )
         Spacer(Modifier.height(10.dp))
+        //lista rolável: com o cartão baixo, as opções não ficam cortadas
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState())
+        ) {
         ExtrasRow(
             iconRes = R.drawable.ic_style_outlined,
             title = stringResource(R.string.cryo_presets_title),
@@ -1115,6 +1123,7 @@ private fun ExtrasCard(modifier: Modifier = Modifier) {
             accent = CryoGlassColors.Aurora,
             onClick = { showConfigs = true }
         )
+        }
     }
     if (showPresets) {
         PresetsDialog(onDismiss = { showPresets = false })
@@ -1303,7 +1312,11 @@ private fun QuickSettingsCard(actions: CryoHomeActions, modifier: Modifier = Mod
                 )
             }
         } else {
-            val columns = if (shown.size > 4) 3 else 2
+            val columns = when {
+                shown.size > 6 -> 4
+                shown.size > 4 -> 3
+                else -> 2
+            }
             val rows = shown.chunked(columns)
             Column(
                 modifier = Modifier
@@ -1484,7 +1497,7 @@ private fun FeatureCardPicker(
 
 private class QuickShortcut(val id: String, val iconRes: Int, val labelRes: Int, val action: () -> Unit)
 
-private const val MAX_QUICK_SHORTCUTS = 6
+private const val MAX_QUICK_SHORTCUTS = 8
 
 /** Janelas abertas pelos atalhos rápidos. */
 @Composable
@@ -1834,12 +1847,15 @@ private fun RowScope.QuickTile(iconRes: Int, label: String, onClick: () -> Unit)
             tint = CryoGlassColors.Ice
         )
         Text(
+            //nome longo desliza em vez de cortar (4 colunas com 7-8 atalhos)
+            modifier = Modifier
+                .padding(horizontal = 4.dp)
+                .basicMarquee(iterations = Int.MAX_VALUE),
             text = label,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
             color = Color.White,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            maxLines = 1
         )
     }
 }

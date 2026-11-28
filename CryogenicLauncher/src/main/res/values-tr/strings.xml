@@ -3033,4 +3033,11 @@
     <string name="cryo_cf_key_test">Test et</string>
     <string name="cryo_cf_key_get">Anahtar al</string>
     <string name="cryo_cf_key_banner">CurseForge API anahtarı yok: daha yavaş bir ayna kullanılıyor ve indirmeler yazarlara sayılmıyor. Anahtarınızı Ayarlar → Başlatıcı bölümüne ekleyin.</string>
+    <string name="cryo_configs_huds_title">Kaydedilecek HUD\'lar</string>
+    <string name="cryo_configs_huds_summary">İşaretli HUD\'lar (düğme görselleriyle) bu ayarlarla birlikte kaydedilir ve dışa aktarılan dosyaya eklenir. Yalnızca ayarları kaydetmek için hiçbirini seçmeyin.</string>
+    <string name="cryo_configs_huds_all">Tümü</string>
+    <string name="cryo_configs_huds_none">Hiçbiri</string>
+    <string name="cryo_configs_huds_empty">HUD bulunamadı.</string>
+    <string name="cryo_configs_huds_label">HUD\'lar</string>
+    <string name="cryo_configs_huds_applied">%1$d HUD yüklendi.</string>
 </resources>

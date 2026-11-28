@@ -49,6 +49,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.russoviller.cryogenic.R
 import com.russoviller.cryogenic.extras.CryoConfig
 import com.russoviller.cryogenic.extras.CryoConfigs
+import com.russoviller.cryogenic.hud.HudScheme
 import com.russoviller.cryogenic.ui.components.CryoButton
 import com.russoviller.cryogenic.ui.components.CryoGlassColors
 import com.russoviller.cryogenic.ui.components.CryoOutlinedButton
@@ -246,11 +247,11 @@ internal fun ConfigsDialogContent(modifier: Modifier, onDismiss: () -> Unit) {
                     CurrentConfigPanel(
                         values = current,
                         busy = busy,
-                        onSave = { name ->
+                        onSave = { name, huds ->
                             busy = true
                             message = null
                             scope.launch {
-                                val result = runCatching { CryoConfigs.saveCurrent(name) }
+                                val result = runCatching { CryoConfigs.saveCurrent(name, huds) }
                                 busy = false
                                 refresh++
                                 result.onSuccess { selectedId = it.id; message = savedText }
@@ -271,7 +272,10 @@ internal fun ConfigsDialogContent(modifier: Modifier, onDismiss: () -> Unit) {
                                 busy = false
                                 refresh++
                                 message = result.fold(
-                                    onSuccess = { context.getString(R.string.cryo_configs_applied, it) },
+                                    onSuccess = {
+                                        context.getString(R.string.cryo_configs_applied, it.values) +
+                                            if (it.huds > 0) "\n" + context.getString(R.string.cryo_configs_huds_applied, it.huds) else ""
+                                    },
                                     onFailure = { errorText }
                                 )
                             }
@@ -395,7 +399,7 @@ private fun ConfigTile(title: String, subtitle: String, selected: Boolean, badge
 
 /** Cabeçalho com nome, situação e os destaques (renderizador, driver, Liquid Glass...). */
 @Composable
-private fun ConfigHeader(title: String, status: String, statusColor: Color, values: Map<String, JsonElement>) {
+private fun ConfigHeader(title: String, status: String, statusColor: Color, values: Map<String, JsonElement>, hudCount: Int? = null) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -432,6 +436,7 @@ private fun ConfigHeader(title: String, status: String, statusColor: Color, valu
         HighlightRow(stringResource(R.string.cryo_configs_resolution), text("resolutionRatio").let { if (it == default) it else "$it%" })
         HighlightRow(stringResource(R.string.cryo_configs_ram), text("ramAllocation").let { if (it == default) it else "$it MB" })
         HighlightRow(stringResource(R.string.cryo_configs_theme), text("launcherColorTheme"))
+        hudCount?.let { HighlightRow(stringResource(R.string.cryo_configs_huds_label), it.toString()) }
         Text(
             text = stringResource(R.string.cryo_configs_items, values.size),
             style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
@@ -476,9 +481,21 @@ private fun HighlightRow(label: String, value: String) {
 }
 
 @Composable
-private fun CurrentConfigPanel(values: Map<String, JsonElement>, busy: Boolean, onSave: (String) -> Unit) {
+private fun CurrentConfigPanel(
+    values: Map<String, JsonElement>,
+    busy: Boolean,
+    onSave: (String, List<CryoConfigs.HudChoice>) -> Unit
+) {
     val base = stringResource(R.string.cryo_configs_default_name)
     var name by remember(CryoConfigs.configs.size) { mutableStateOf(CryoConfigs.suggestedName(base)) }
+    //HUDs que vão junto: todos marcados de início; a pessoa pode desmarcar (ou não levar nenhum)
+    var huds by remember { mutableStateOf<List<CryoConfigs.HudChoice>?>(null) }
+    var chosen by remember { mutableStateOf<Set<String>>(emptySet()) }
+    LaunchedEffect(Unit) {
+        val list = runCatching { CryoConfigs.availableHuds() }.getOrDefault(emptyList())
+        huds = list
+        chosen = list.map { it.key }.toSet()
+    }
     ConfigHeader(
         title = stringResource(R.string.cryo_configs_current),
         status = stringResource(R.string.cryo_presets_current_status),
@@ -507,8 +524,8 @@ private fun CurrentConfigPanel(values: Map<String, JsonElement>, busy: Boolean, 
         )
         CryoButton(
             modifier = Modifier.fillMaxWidth(),
-            enabled = !busy && name.isNotBlank(),
-            onClick = { onSave(name) }
+            enabled = !busy && name.isNotBlank() && huds != null,
+            onClick = { onSave(name, huds.orEmpty().filter { it.key in chosen }) }
         ) {
             Icon(
                 modifier = Modifier.size(18.dp),
@@ -523,6 +540,120 @@ private fun CurrentConfigPanel(values: Map<String, JsonElement>, busy: Boolean, 
             color = CryoGlassColors.Frost.copy(alpha = 0.75f)
         )
     }
+    HudChooser(
+        huds = huds,
+        chosen = chosen,
+        onChange = { chosen = it }
+    )
+}
+
+/** Escolha dos HUDs que vão junto com a configuração salva. */
+@Composable
+private fun HudChooser(
+    huds: List<CryoConfigs.HudChoice>?,
+    chosen: Set<String>,
+    onChange: (Set<String>) -> Unit
+) {
+    ConfigSection(stringResource(R.string.cryo_configs_huds_title)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                modifier = Modifier.weight(1f),
+                text = "${chosen.count { k -> huds.orEmpty().any { it.key == k } }}/${huds?.size ?: 0}",
+                style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
+                fontWeight = FontWeight.Black,
+                color = CryoGlassColors.Ice
+            )
+            HudChipButton(stringResource(R.string.cryo_configs_huds_all)) { onChange(huds.orEmpty().map { it.key }.toSet()) }
+            HudChipButton(stringResource(R.string.cryo_configs_huds_none)) { onChange(emptySet()) }
+        }
+        when {
+            huds == null -> Text(
+                text = "…",
+                style = MaterialTheme.typography.labelMedium,
+                color = CryoGlassColors.Frost
+            )
+            huds.isEmpty() -> Text(
+                text = stringResource(R.string.cryo_configs_huds_empty),
+                style = MaterialTheme.typography.labelMedium,
+                color = CryoGlassColors.Frost.copy(alpha = 0.8f)
+            )
+            else -> huds.forEach { hud ->
+                val on = hud.key in chosen
+                val shape = RoundedCornerShape(12.dp)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(shape)
+                        .background(if (on) CryoGlassColors.Ice.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.04f))
+                        .border(1.dp, CryoGlassColors.Ice.copy(alpha = if (on) 0.6f else 0.2f), shape)
+                        .clickable { onChange(if (on) chosen - hud.key else chosen + hud.key) }
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(20.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(if (on) CryoGlassColors.Ice else Color.Transparent)
+                            .border(1.5.dp, CryoGlassColors.Ice, RoundedCornerShape(6.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (on) Icon(
+                            modifier = Modifier.size(14.dp),
+                            painter = painterResource(R.drawable.ic_check),
+                            contentDescription = null,
+                            tint = CryoGlassColors.Deep
+                        )
+                    }
+                    Text(
+                        modifier = Modifier.weight(1f),
+                        text = hud.name,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(CryoGlassColors.Deep.copy(alpha = 0.7f))
+                            .border(1.dp, CryoGlassColors.Aurora.copy(alpha = 0.6f), RoundedCornerShape(50))
+                            .padding(horizontal = 8.dp, vertical = 2.dp),
+                        text = when (hud.scheme) {
+                            HudScheme.CRYOGENIC -> "Cryogenic"
+                            HudScheme.FCL -> "FCL"
+                            HudScheme.POJARUSH -> "PojaRush"
+                        },
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                        fontWeight = FontWeight.Bold,
+                        color = CryoGlassColors.Aurora
+                    )
+                }
+            }
+        }
+        Text(
+            text = stringResource(R.string.cryo_configs_huds_summary),
+            style = MaterialTheme.typography.labelSmall,
+            color = CryoGlassColors.Frost.copy(alpha = 0.75f)
+        )
+    }
+}
+
+@Composable
+private fun HudChipButton(text: String, onClick: () -> Unit) {
+    Text(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.6f), RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 5.dp),
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        color = CryoGlassColors.Ice
+    )
 }
 
 @Composable
@@ -543,7 +674,8 @@ private fun ConfigPanel(
         title = config.name,
         status = stringResource(if (inUse) R.string.cryo_configs_in_use else R.string.cryo_configs_not_in_use),
         statusColor = if (inUse) CryoGlassColors.Aurora else CryoGlassColors.Ice,
-        values = config.values
+        values = config.values,
+        hudCount = config.huds.size
     )
 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

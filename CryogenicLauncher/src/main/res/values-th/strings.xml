@@ -3033,4 +3033,11 @@
     <string name="cryo_cf_key_test">ทดสอบ</string>
     <string name="cryo_cf_key_get">รับคีย์</string>
     <string name="cryo_cf_key_banner">ไม่มีคีย์ API ของ CurseForge: กำลังใช้มิเรอร์ที่ช้ากว่าและการดาวน์โหลดไม่นับให้ผู้สร้าง เพิ่มคีย์ได้ที่ การตั้งค่า → ตัวเปิดเกม</string>
+    <string name="cryo_configs_huds_title">HUD ที่จะบันทึก</string>
+    <string name="cryo_configs_huds_summary">HUD ที่เลือก (พร้อมรูปภาพปุ่ม) จะถูกบันทึกไปกับการตั้งค่านี้และอยู่ในไฟล์ที่ส่งออก ยกเลิกการเลือกทั้งหมดเพื่อบันทึกเฉพาะการตั้งค่า</string>
+    <string name="cryo_configs_huds_all">ทั้งหมด</string>
+    <string name="cryo_configs_huds_none">ไม่มี</string>
+    <string name="cryo_configs_huds_empty">ไม่พบ HUD</string>
+    <string name="cryo_configs_huds_label">HUD</string>
+    <string name="cryo_configs_huds_applied">ติดตั้ง HUD แล้ว %1$d รายการ</string>
 </resources>

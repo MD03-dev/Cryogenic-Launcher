@@ -3033,4 +3033,11 @@
     <string name="cryo_cf_key_test">テスト</string>
     <string name="cryo_cf_key_get">キーを取得</string>
     <string name="cryo_cf_key_banner">CurseForge API キーがありません：遅いミラーを使用中で、ダウンロードは作者にカウントされません。設定 → ランチャー でキーを追加してください。</string>
+    <string name="cryo_configs_huds_title">保存するHUD</string>
+    <string name="cryo_configs_huds_summary">チェックしたHUD(ボタンの画像付き)はこの設定と一緒に保存され、エクスポートしたファイルにも含まれます。設定だけ保存する場合はすべてのチェックを外してください。</string>
+    <string name="cryo_configs_huds_all">すべて</string>
+    <string name="cryo_configs_huds_none">なし</string>
+    <string name="cryo_configs_huds_empty">HUDが見つかりません。</string>
+    <string name="cryo_configs_huds_label">HUD</string>
+    <string name="cryo_configs_huds_applied">%1$d 個のHUDをインストールしました。</string>
 </resources>

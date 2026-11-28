@@ -3034,4 +3034,11 @@
     <string name="cryo_cf_key_test">اختبار</string>
     <string name="cryo_cf_key_get">الحصول على مفتاح</string>
     <string name="cryo_cf_key_banner">لا يوجد مفتاح واجهة CurseForge: يتم استخدام مرآة أبطأ والتنزيلات لا تُحتسب للمؤلفين. أضف مفتاحك في الإعدادات ← المشغّل.</string>
+    <string name="cryo_configs_huds_title">واجهات HUD للحفظ</string>
+    <string name="cryo_configs_huds_summary">تُحفظ واجهات HUD المحددة (مع صور الأزرار) مع هذه الإعدادات وتُضاف إلى الملف المُصدَّر. ألغِ تحديد الكل لحفظ الإعدادات فقط.</string>
+    <string name="cryo_configs_huds_all">الكل</string>
+    <string name="cryo_configs_huds_none">لا شيء</string>
+    <string name="cryo_configs_huds_empty">لم يتم العثور على واجهات HUD.</string>
+    <string name="cryo_configs_huds_label">واجهات HUD</string>
+    <string name="cryo_configs_huds_applied">تم تثبيت %1$d من واجهات HUD.</string>
 </resources>
