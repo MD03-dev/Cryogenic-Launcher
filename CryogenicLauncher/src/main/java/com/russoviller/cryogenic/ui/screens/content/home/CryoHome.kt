@@ -1099,11 +1099,28 @@ private fun ExtrasCard(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(10.dp))
         //lista rolável: com o cartão baixo, as opções não ficam cortadas
+        val extrasScroll = rememberScrollState()
+        //no fim da lista o resto do arrasto/fling é consumido aqui, para não rolar a página inteira
+        val stopAtEdge = remember(extrasScroll) {
+            object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+                override fun onPostScroll(
+                    consumed: androidx.compose.ui.geometry.Offset,
+                    available: androidx.compose.ui.geometry.Offset,
+                    source: androidx.compose.ui.input.nestedscroll.NestedScrollSource
+                ) = if (extrasScroll.maxValue > 0) available.copy(x = 0f) else androidx.compose.ui.geometry.Offset.Zero
+
+                override suspend fun onPostFling(
+                    consumed: androidx.compose.ui.unit.Velocity,
+                    available: androidx.compose.ui.unit.Velocity
+                ) = if (extrasScroll.maxValue > 0) available.copy(x = 0f) else androidx.compose.ui.unit.Velocity.Zero
+            }
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState())
+                .nestedScroll(stopAtEdge)
+                .verticalScroll(extrasScroll)
         ) {
         ExtrasRow(
             iconRes = R.drawable.ic_style_outlined,
