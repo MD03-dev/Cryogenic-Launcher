@@ -45,6 +45,8 @@ final class PetLibNative {
 
     static native void nativeSetOuterLayer(long ptr, boolean enabled);
 
+    static native void nativeSetThreadCap(long ptr, int cap);
+
     static native void nativeSetTau(long ptr, float gaze, float yaw, float anim, float recenter);
 
     static native void nativeSetHeadRange(long ptr, float x, float y);

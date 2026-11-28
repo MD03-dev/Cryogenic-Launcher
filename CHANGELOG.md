@@ -58,6 +58,8 @@ Adjustments:
 Fixes:
 - Virtual mouse:
   - New cursor images now show right after importing
+- Skins:
+  - FPS drop on the wardrobe screen
 
 # ❄️ Cryogenic Launcher — r1.7.3
 

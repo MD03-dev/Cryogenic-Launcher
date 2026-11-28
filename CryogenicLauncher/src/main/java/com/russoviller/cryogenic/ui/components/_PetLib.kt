@@ -87,6 +87,14 @@ fun PetModelView(
     tapReaction: PetTapReaction = PetTapReaction.Squash,
     dragYaw: Boolean = true,
     gazeEnabled: Boolean = true,
+    /** Limite de FPS da prévia (menos FPS = menos CPU/aquecimento). */
+    maxFps: Int = 60,
+    /** Supersampling (null = padrão do renderizador, 2.0). */
+    superSample: Float? = null,
+    /** Limite de threads do rasterizador (0 = automático). */
+    threadCap: Int = 0,
+    /** Pausa a renderização (ex.: outra janela aberta por cima). */
+    paused: Boolean = false,
 ) {
     val context = LocalContext.current
     val petController = remember {
@@ -96,6 +104,14 @@ fun PetModelView(
         onDispose { petController.close() }
     }
 
+    LaunchedEffect(petController, maxFps, superSample, threadCap) {
+        petController.setMaxFps(maxFps)
+        superSample?.let { petController.setSuperSample(it) }
+        petController.setThreadCap(threadCap)
+    }
+    LaunchedEffect(petController, paused) {
+        petController.setRenderingPaused(paused)
+    }
     LaunchedEffect(petController, skin, arm) {
         petController.setSkinDefaultable(context, skin, arm)
     }

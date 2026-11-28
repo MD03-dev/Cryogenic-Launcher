@@ -37,6 +37,8 @@ pub struct PetModel {
     frame: Frame,
     outer_layer: bool,
     super_sample: f32,
+    /// Limite de threads do rasterizador (0 = automático).
+    thread_cap: usize,
 }
 
 impl PetModel {
@@ -51,6 +53,7 @@ impl PetModel {
             frame: Frame::new(1, 1),
             outer_layer: true,
             super_sample: 2.,
+            thread_cap: 0,
         })
     }
 
@@ -81,6 +84,11 @@ impl PetModel {
     /// 超采样系数（0.5..=2.0，默认 2.0）。1.0 以下为最近邻放大，无抗锯齿。
     pub fn set_super_sample(&mut self, value: f32) {
         self.super_sample = value.clamp(0.5, 2.);
+    }
+
+    /// Limite de threads do rasterizador (0 = automático, pelos núcleos grandes).
+    pub fn set_thread_cap(&mut self, cap: usize) {
+        self.thread_cap = cap.min(8);
     }
 
     pub fn set_outer_layer(&mut self, enabled: bool) {
@@ -162,6 +170,7 @@ impl PetModel {
         if width == 0 || height == 0 {
             return Ok(());
         }
+        render::set_thread_cap(self.thread_cap);
         self.skeleton
             .update(Vec2::new(width as f32, height as f32), now, dt);
         self.lighting.prepare(&self.lighting_params);
@@ -271,6 +280,27 @@ mod tests {
         let alpha = a.iter().skip(3).step_by(4).filter(|&&v| v > 0).count();
         assert!(alpha > 1000, "first frame is nearly empty");
         assert_eq!(a, b, "identical frame streams must be byte-identical");
+    }
+
+    #[test]
+    fn thread_cap_keeps_output_identical() {
+        // limitar as threads (tela de skins mais leve) não pode mudar a imagem
+        let (w, h) = (480usize, 640usize);
+        let frame = |cap: usize, ss: f32| {
+            let mut model = test_model();
+            model.set_thread_cap(cap);
+            model.set_super_sample(ss);
+            model.play_animation(AnimationId::Walking, 0.8, true);
+            let mut buf = vec![0u8; w * h * 4];
+            for i in 0..10 {
+                model.render(w, h, i as f32 / 30., 1. / 30., &mut buf).unwrap();
+            }
+            buf
+        };
+        assert_eq!(frame(0, 2.), frame(1, 2.));
+        assert_eq!(frame(0, 1.), frame(2, 1.));
+        let alpha = frame(2, 1.).iter().skip(3).step_by(4).filter(|&&v| v > 0).count();
+        assert!(alpha > 1000);
     }
 
     #[test]

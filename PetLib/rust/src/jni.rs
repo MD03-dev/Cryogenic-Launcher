@@ -274,6 +274,21 @@ pub extern "system" fn Java_com_russoviller_petlib_PetLibNative_nativeSetSuperSa
 }
 
 #[no_mangle]
+pub extern "system" fn Java_com_russoviller_petlib_PetLibNative_nativeSetThreadCap(
+    _env: JNIEnv,
+    _class: JClass,
+    ptr: jlong,
+    cap: jint,
+) {
+    guard(|| {
+        // SAFETY: 句柄由宿主渲染线程独占使用。
+        if let Some(model) = unsafe { model_from(ptr) } {
+            model.set_thread_cap(cap.max(0) as usize);
+        }
+    })
+}
+
+#[no_mangle]
 pub extern "system" fn Java_com_russoviller_petlib_PetLibNative_nativeSetOuterLayer(
     _env: JNIEnv,
     _class: JClass,

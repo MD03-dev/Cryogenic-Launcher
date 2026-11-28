@@ -1562,7 +1562,12 @@ fun ChangeSkinDialog(
                     arm = previewArm,
                     animation = if (AllSettings.cryoWardrobeFrozen.state) null else PetAnimation.Walking,
                     animationSpeed = 0.8f,
-                    gazeEnabled = false
+                    gazeEnabled = false,
+                    //prévia grande: 30 FPS, sem supersampling e 2 threads para não esquentar o celular
+                    maxFps = 30,
+                    superSample = 1f,
+                    threadCap = 2,
+                    paused = showMcSkins || showOfflineCapes || showCapeSelector || showMsCapes
                 )
                 val frozen = AllSettings.cryoWardrobeFrozen.state
                 Row(

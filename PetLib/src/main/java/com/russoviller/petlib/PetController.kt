@@ -43,7 +43,10 @@ private const val SURFACE_FAILURE_LIMIT = 10
 /**
  * 帧间隔下限
  */
-private const val MIN_FRAME_INTERVAL_NANOS = 1_000_000_000L / 60L * 9L / 10L
+private fun frameIntervalNanos(fps: Int): Long = 1_000_000_000L / fps.coerceIn(1, 120) * 9L / 10L
+
+/** Sem animação e sem nenhuma mudança por este tempo, o modelo está parado: para de renderizar. */
+private const val IDLE_STOP_NANOS = 3_000_000_000L
 
 /** 归一化到 (-π, π]，供最短路径回正 */
 private fun wrapPi(angle: Float): Float {
@@ -97,7 +100,17 @@ class PetController(
         xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC)
     }
     private var surfaceFailures = 0
+    @Volatile
     private var lastRenderNanos = 0L
+    @Volatile
+    private var minFrameIntervalNanos = frameIntervalNanos(60)
+    // Parada quando ocioso: com o modelo parado o último quadro fica na tela e a CPU descansa
+    @Volatile
+    private var lastActivityNanos = System.nanoTime()
+    @Volatile
+    private var animating = false
+    @Volatile
+    private var paused = false
     private var lastSlowLogNanos = 0L
     private var attachedSurface: Surface? = null
     private val surfaceRef = AtomicReference<Surface?>(null)
@@ -167,6 +180,23 @@ class PetController(
      */
     fun setSuperSample(@FloatRange(0.5, 2.0) value: Float) {
         post { PetLibNative.nativeSetSuperSample(ptr, value) }
+    }
+
+    /** Limite de quadros por segundo da prévia. */
+    fun setMaxFps(fps: Int) {
+        minFrameIntervalNanos = frameIntervalNanos(fps)
+    }
+
+    /** Limite de threads do rasterizador (0 = automático). */
+    fun setThreadCap(cap: Int) {
+        post { PetLibNative.nativeSetThreadCap(ptr, cap) }
+    }
+
+    /** Pausa a renderização (ex.: outra janela por cima); o último quadro continua na tela. */
+    fun setRenderingPaused(value: Boolean) {
+        if (paused == value) return
+        paused = value
+        if (!value) post { }
     }
 
     /**
@@ -260,11 +290,13 @@ class PetController(
      * @param headFollow 播放期间头部是否追随注视输入
      */
     fun playAnimation(animation: PetAnimation, speed: Float = 1f, headFollow: Boolean = true) {
+        animating = true
         post { PetLibNative.nativePlayAnimation(ptr, animation.id, speed, headFollow) }
     }
 
     /** 停止动画 */
     fun stopAnimation() {
+        animating = false
         post { PetLibNative.nativeStopAnimation(ptr) }
     }
 
@@ -326,6 +358,7 @@ class PetController(
     internal fun updateSurfaceSize(width: Int, height: Int) {
         widthHint.set(width)
         heightHint.set(height)
+        post { }
     }
 
     internal fun detachSurface() {
@@ -358,6 +391,9 @@ class PetController(
 
     private fun post(block: () -> Unit) {
         if (released) return
+        //toda mudança (skin, capa, pose, toque, olhar...) acorda o laço de quadros
+        lastActivityNanos = System.nanoTime()
+        if (surfaceRef.get() != null) startFrameLoop()
 
         handler.post {
             if (!released && ptr != 0L) block()
@@ -371,6 +407,11 @@ class PetController(
             val callback = object : Choreographer.FrameCallback {
                 override fun doFrame(nanos: Long) {
                     if (frameCallback !== this || released) return
+                    if (shouldSleep()) {
+                        //parado: o laço desliga sozinho e volta na próxima mudança
+                        frameCallback = null
+                        return
+                    }
                     if (frameInFlight.compareAndSet(false, true)) {
                         handler.post {
                             try {
@@ -386,6 +427,13 @@ class PetController(
             frameCallback = callback
             choreographer.postFrameCallback(callback)
         }
+    }
+
+    private fun shouldSleep(): Boolean {
+        if (paused) return true
+        if (animating) return false
+        val last = lastActivityNanos
+        return lastRenderNanos > last && System.nanoTime() - last > IDLE_STOP_NANOS
     }
 
     private fun stopFrameLoop() {
@@ -416,7 +464,7 @@ class PetController(
 
         // 帧率上限：跳过的帧不推进计时基准，帧间隔随之累积，动画按真实时间推进不受采样率影响
         val startedNanos = System.nanoTime()
-        if (lastRenderNanos != 0L && startedNanos - lastRenderNanos < MIN_FRAME_INTERVAL_NANOS) {
+        if (lastRenderNanos != 0L && startedNanos - lastRenderNanos < minFrameIntervalNanos) {
             return
         }
 

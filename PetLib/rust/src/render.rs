@@ -2,6 +2,7 @@
 //! 末端经盒式降采样输出预乘 RGBA（Android Bitmap 原生格式）。
 
 use glam::{Mat4, Vec2, Vec3};
+use std::cell::Cell;
 use std::sync::OnceLock;
 
 use crate::lighting::Lighting;
@@ -397,7 +398,24 @@ static TEST_THREADS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicU
 
 /// 光栅线程数：小帧不值得分片开销；条带轮转下最慢的核心决定整帧
 /// 尾延迟，大小核异构设备只用大核，避免小核拖尾。
+thread_local! {
+    /// Limite de threads do modelo que está renderizando nesta thread (0 = automático).
+    static THREAD_CAP: Cell<usize> = const { Cell::new(0) };
+}
+
+pub(crate) fn set_thread_cap(cap: usize) {
+    THREAD_CAP.with(|c| c.set(cap));
+}
+
 fn raster_threads(width: usize, height: usize) -> usize {
+    let auto = raster_threads_auto(width, height);
+    match THREAD_CAP.with(|c| c.get()) {
+        0 => auto,
+        cap => auto.min(cap).max(1),
+    }
+}
+
+fn raster_threads_auto(width: usize, height: usize) -> usize {
     #[cfg(test)]
     {
         let forced = TEST_THREADS.load(std::sync::atomic::Ordering::Relaxed);
