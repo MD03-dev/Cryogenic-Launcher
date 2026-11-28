@@ -51,6 +51,7 @@ Adjustments:
 - Downloads:
   - Faster CurseForge page with an API key
   - CurseForge downloads count for the authors with an API key
+  - New Favorites screen design
 
 Fixes:
 - Virtual mouse:

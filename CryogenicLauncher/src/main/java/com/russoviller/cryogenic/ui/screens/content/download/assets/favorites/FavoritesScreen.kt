@@ -14,11 +14,38 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
+ *
+ * Modified by RussoViller for Cryogenic Launcher (unofficial modified version):
+ * favorites vault layout, original Cryogenic design.
  */
 
 package com.russoviller.cryogenic.ui.screens.content.download.assets.favorites
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.russoviller.cryogenic.ui.components.CryoGlassColors
+import com.russoviller.cryogenic.ui.components.CryoTagFont
+import com.russoviller.cryogenic.ui.components.cryoFillFactor
+import com.russoviller.cryogenic.ui.components.cryoGlass
+import com.russoviller.cryogenic.ui.components.cryoTacticalBackdrop
+import com.russoviller.cryogenic.ui.components.cryoTacticalPanelShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,8 +58,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -244,96 +269,33 @@ private fun FavoritesContent(
         onRefresh = viewModel::reload,
     ) {
         if (!repositoryLoaded) {
-            //收藏数据装载中
+            //dados dos favoritos carregando
         } else if (repositoryEmpty) {
-            //暂无任何收藏
-            Column(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = 24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Icon(
-                    modifier = Modifier.size(68.dp),
-                    painter = painterResource(R.drawable.ic_box),
-                    contentDescription = null
-                )
-                Text(
-                    text = stringResource(R.string.favorites_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center
-                )
-            }
+            FavoritesEmpty(modifier = Modifier.align(Alignment.Center))
         } else {
-            //分类操作栏滚动吸附
-            val density = LocalDensity.current
-            val topAppBarState = rememberTopAppBarState()
-            val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(topAppBarState)
-            val headerTopPaddingPx = with(density) { 12.dp.toPx() }
-            var headerHeightPx by remember { mutableIntStateOf(0) }
-
-            //操作栏阴影跟随滚动线性过渡
-            val listState = rememberLazyListState()
-            val listScrolledFraction = remember(listState, headerTopPaddingPx) {
-                derivedStateOf {
-                    if (listState.firstVisibleItemIndex > 0) 1f
-                    else {
-                        val rampPx = headerTopPaddingPx + (listState.layoutInfo.visibleItemsInfo.firstOrNull()?.size ?: 0)
-                        (listState.firstVisibleItemScrollOffset / rampPx.coerceAtLeast(1f)).coerceIn(0f, 1f)
-                    }
-                }
-            }
-            val barShownFraction = remember(topAppBarState) {
-                derivedStateOf { 1f - topAppBarState.collapsedFraction }
-            }
-            //背景可见时不使用阴影，因为卡片会半透明化
-            val withShadow = !backgroundVisible()
-
-            //悬浮分类操作栏的阴影在图层块内读取滚动比例，滚动时只更新图层不重组
-            val barShape = MaterialTheme.shapes.large
-            val barShadowModifier = Modifier.graphicsLayer {
-                if (withShadow) {
-                    shadowElevation = 5.dp.toPx() * listScrolledFraction.value * barShownFraction.value
-                }
-                shape = barShape
-            }
-
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .nestedScroll(scrollBehavior.nestedScrollConnection)
-                    .topBarWheelFallback(topAppBarState)
-                    .clipToBounds()
-                    .topFade {
-                        (headerHeightPx + headerTopPaddingPx + 80f) *
-                                listScrolledFraction.value *
-                                barShownFraction.value
-                    },
-                state = listState,
-                contentPadding = PaddingValues(
-                    start = 12.dp,
-                    end = 12.dp,
-                    bottom = 12.dp,
-                    top = with(density) {
-                        (headerHeightPx + topAppBarState.heightOffset).coerceAtLeast(0f).toDp()
-                    }
-                ),
+            val entries = viewModel.items
+            LazyVerticalGrid(
+                modifier = Modifier.fillMaxSize(),
+                columns = GridCells.Adaptive(minSize = 210.dp),
+                contentPadding = PaddingValues(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                val entries = viewModel.items
+                item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
+                    FavoritesHeader(viewModel = viewModel)
+                }
                 if (entries.isEmpty()) {
-                    //过滤后无结果
-                    item {
+                    item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(top = 80.dp),
+                                .padding(top = 48.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = stringResource(R.string.favorites_empty_filtered),
-                                style = MaterialTheme.typography.bodyMedium
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = CryoGlassColors.Frost.copy(alpha = 0.8f)
                             )
                         }
                     }
@@ -358,86 +320,201 @@ private fun FavoritesContent(
                     )
                 }
             }
+        }
+    }
+}
 
-            //悬浮分类操作栏
+/**
+ * Cabeçalho do cofre de favoritos: coração com brilho, título, total e as categorias
+ * como cristais com contador.
+ */
+@Composable
+private fun FavoritesHeader(viewModel: FavoritesScreenViewModel) {
+    val ice = CryoGlassColors.Ice
+    val aurora = CryoGlassColors.Aurora
+    val frost = CryoGlassColors.Frost
+    val all = FavoriteProjectsRepository.projects.values
+    val counts = remember(all.size, all.toList()) { all.groupingBy { it.project.classes }.eachCount() }
+    val shape = RoundedCornerShape(topStart = 22.dp, topEnd = 8.dp, bottomEnd = 22.dp, bottomStart = 8.dp)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .cryoGlass(shape = shape, cornerRadius = 22.dp)
+            .drawBehind {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(FavoriteHeart.copy(alpha = 0.28f), Color.Transparent),
+                        center = Offset(size.width, 0f),
+                        radius = size.height * 1.4f
+                    ),
+                    radius = size.height * 1.4f,
+                    center = Offset(size.width, 0f)
+                )
+            }
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .zIndex(1f)
-                    .onSizeChanged {
-                        headerHeightPx = it.height
-                        topAppBarState.heightOffsetLimit = -it.height.toFloat()
-                    }
-                    .offset { IntOffset(x = 0, y = topAppBarState.heightOffset.roundToInt()) }
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(Brush.linearGradient(listOf(FavoriteHeart, Color(0xFFB57BFF))))
+                    .border(1.5.dp, Color.White.copy(alpha = 0.35f), CircleShape),
+                contentAlignment = Alignment.Center
             ) {
-                val blur = AllSettings.backgroundBlur.state
-                val barColor = cardColor()
-                Surface(
+                Icon(
+                    modifier = Modifier.size(24.dp),
+                    painter = painterResource(R.drawable.ic_favorite_filled),
+                    contentDescription = null,
+                    tint = Color.White
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.download_category_favorites),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black),
+                    color = frost
+                )
+                Box(
                     modifier = Modifier
-                        .padding(all = 12.dp)
-                        .then(barShadowModifier),
-                    color = barColor,
-                    contentColor = onCardColor(),
-                    shape = MaterialTheme.shapes.large
-                ) {
-                    val scrollState = rememberScrollState()
-                    Row(
-                        modifier = Modifier
-                            .backgroundGlass(blur, barColor)
-                            .fadeEdge(
-                                state = scrollState,
-                                length = 32.dp,
-                                direction = EdgeDirection.Horizontal
-                            )
-                            .horizontalScroll(state = scrollState)
-                            .padding(all = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        FavoriteCategoryItem(
-                            text = stringResource(R.string.generic_all),
-                            selected = viewModel.category == null,
-                            onClick = { viewModel.onCategoryChange(null) }
-                        )
-                        PlatformClasses.entries.forEach { classes ->
-                            FavoriteCategoryItem(
-                                text = stringResource(classes.categoryText()),
-                                selected = viewModel.category == classes,
-                                onClick = { viewModel.onCategoryChange(classes) }
-                            )
-                        }
-                    }
-                }
+                        .padding(top = 4.dp)
+                        .width(56.dp)
+                        .height(2.dp)
+                        .background(Brush.horizontalGradient(listOf(ice, aurora, Color.Transparent)))
+                )
+            }
+            Text(
+                text = all.size.toString().padStart(2, '0'),
+                style = TextStyle(
+                    fontFamily = CryoTagFont,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 30.sp,
+                    letterSpacing = 1.sp,
+                    brush = Brush.verticalGradient(listOf(ice, aurora))
+                )
+            )
+        }
+
+        val scrollState = rememberScrollState()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fadeEdge(state = scrollState, length = 24.dp, direction = EdgeDirection.Horizontal)
+                .horizontalScroll(scrollState),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FavoriteCategoryChip(
+                icon = R.drawable.ic_favorite_outlined,
+                text = stringResource(R.string.generic_all),
+                count = all.size,
+                selected = viewModel.category == null,
+                onClick = { viewModel.onCategoryChange(null) }
+            )
+            PlatformClasses.entries.forEach { classes ->
+                FavoriteCategoryChip(
+                    icon = classes.categoryIcon(),
+                    text = stringResource(classes.categoryText()),
+                    count = counts[classes] ?: 0,
+                    selected = viewModel.category == classes,
+                    onClick = { viewModel.onCategoryChange(classes) }
+                )
             }
         }
     }
 }
 
-private fun PlatformClasses.categoryText(): Int = when (this) {
-    PlatformClasses.MOD -> R.string.download_category_mod
-    PlatformClasses.MOD_PACK -> R.string.download_category_modpack
-    PlatformClasses.RESOURCE_PACK -> R.string.download_category_resource_pack
-    PlatformClasses.SAVES -> R.string.download_category_saves
-    PlatformClasses.SHADERS -> R.string.download_category_shaders
-}
-
 @Composable
-private fun FavoriteCategoryItem(
+private fun FavoriteCategoryChip(
+    icon: Int,
     text: String,
+    count: Int,
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    TextRailItem(
-        text = {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelMedium
+    val ice = CryoGlassColors.Ice
+    val aurora = CryoGlassColors.Aurora
+    val frost = CryoGlassColors.Frost
+    val shape = RoundedCornerShape(topStart = 12.dp, topEnd = 4.dp, bottomEnd = 12.dp, bottomStart = 4.dp)
+    val fg = if (selected) CryoGlassColors.Deep else frost
+    Row(
+        modifier = Modifier
+            .clip(shape)
+            .then(
+                if (selected) Modifier.background(Brush.horizontalGradient(listOf(ice, aurora)))
+                else Modifier
+                    .background(CryoGlassColors.Deep.copy(alpha = 0.45f))
+                    .border(1.dp, ice.copy(alpha = 0.35f), shape)
             )
-        },
-        onClick = onClick,
-        selected = selected,
-        shape = MaterialTheme.shapes.large
-    )
+            .clickable(onClick = onClick)
+            .alpha(if (count == 0 && !selected) 0.55f else 1f)
+            .padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(
+            modifier = Modifier.size(16.dp),
+            painter = painterResource(icon),
+            contentDescription = null,
+            tint = if (selected) fg else ice
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+            color = fg,
+            maxLines = 1
+        )
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(50))
+                .background(if (selected) CryoGlassColors.Deep.copy(alpha = 0.85f) else ice.copy(alpha = 0.16f))
+                .padding(horizontal = 6.dp, vertical = 1.dp)
+        ) {
+            Text(
+                text = count.toString(),
+                style = TextStyle(fontFamily = CryoTagFont, fontWeight = FontWeight.Bold, fontSize = 10.sp),
+                color = if (selected) ice else frost
+            )
+        }
+    }
+}
+
+@Composable
+private fun FavoritesEmpty(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.padding(horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(88.dp)
+                .clip(CircleShape)
+                .background(
+                    Brush.radialGradient(listOf(FavoriteHeart.copy(alpha = 0.35f), Color.Transparent))
+                )
+                .border(1.5.dp, Brush.linearGradient(listOf(CryoGlassColors.Ice, FavoriteHeart)), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                modifier = Modifier.size(42.dp),
+                painter = painterResource(R.drawable.ic_favorite_outlined),
+                contentDescription = null,
+                tint = FavoriteHeart
+            )
+        }
+        Text(
+            text = stringResource(R.string.favorites_empty),
+            style = MaterialTheme.typography.bodyMedium,
+            color = CryoGlassColors.Frost,
+            textAlign = TextAlign.Center
+        )
+    }
 }
 
 @Composable
@@ -445,9 +522,16 @@ private fun FavoritesFilter(
     modifier: Modifier = Modifier,
     viewModel: FavoritesScreenViewModel
 ) {
+    val density = LocalDensity.current
+    val panelShape = remember(density) {
+        with(density) { cryoTacticalPanelShape(false, 20.dp.toPx(), 10.dp.toPx()) }
+    }
     LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(top = 12.dp, end = 12.dp, bottom = 12.dp),
+        modifier = modifier
+            .padding(top = 12.dp, end = 12.dp, bottom = 12.dp)
+            .clip(panelShape)
+            .cryoTacticalBackdrop(panelShape, false, 0.5f + 0.5f * cryoFillFactor().coerceAtMost(1f), corner = 20.dp),
+        contentPadding = PaddingValues(start = 12.dp, top = 14.dp, end = 12.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         //名称搜索，直接从数据池过滤，无需主动触发
@@ -538,28 +622,3 @@ private fun FavoritesFilter(
         }
     }
 }
-
-/**
- * 在组件顶部绘制指定像素高度的线性渐隐
- */
-private fun Modifier.topFade(heightPx: () -> Float): Modifier = this
-    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-    .drawWithContent {
-        drawContent()
-        val height = heightPx()
-        if (height <= 0f) return@drawWithContent
-        inset(
-            left = 0f,
-            top = 0f,
-            right = 0f,
-            bottom = (size.height - height).coerceAtLeast(0f)
-        ) {
-            drawRect(
-                brush = TopFadeBrush,
-                blendMode = BlendMode.DstOut
-            )
-        }
-    }
-
-/** 顶部渐隐使用的固定渐变 */
-private val TopFadeBrush = Brush.verticalGradient(0f to Color.Black, 1f to Color.Transparent)
