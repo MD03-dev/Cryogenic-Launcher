@@ -3000,7 +3000,7 @@
     <string name="hude_visibility">الظهور</string>
     <string name="hude_width">العرض</string>
     <string name="cryo_hud_images_imported">تم استيراد %1$d صور</string>
-    <string name="cryo_hud_images_missing">لم يتم العثور على %1$d صور على هذا الجهاز (%2$s). استخدم استيراد ← استيراد الصور (PNG أو ZIP).</string>
+    <string name="cryo_hud_images_missing">لم يتم العثور على %1$d صور على هذا الجهاز (%2$s). استورد الـ HUD كملف .zip مع الصور أو اختر صورة PNG لكل زر في المحرر.</string>
     <string name="cryo_hud_images_missing_title">صور مفقودة</string>
     <string name="cryo_hud_import_images">استيراد الصور (PNG / ZIP)</string>
     <string name="cryo_hud_list_scheme">HUDs %1$s</string>
@@ -3021,4 +3021,6 @@
     <string name="hude_image_stick_knob">صورة المقبض</string>
     <string name="hude_move_bar">نقل</string>
     <string name="hude_show_bar">إظهار الشريط</string>
+    <string name="cryo_hud_import_sub">ملف .json أو .zip (مع الصور)</string>
+    <string name="cryo_hud_convert_sub">يُحوَّل تلقائيًا إلى تنسيق Cryogenic</string>
 </resources>

@@ -2999,7 +2999,7 @@
     <string name="hude_visibility">การแสดงผล</string>
     <string name="hude_width">ความกว้าง</string>
     <string name="cryo_hud_images_imported">นำเข้ารูปภาพแล้ว %1$d รูป</string>
-    <string name="cryo_hud_images_missing">ไม่พบรูปภาพ %1$d รูปในเครื่องนี้ (%2$s) ใช้ นำเข้า → นำเข้ารูปภาพ (PNG หรือ ZIP)</string>
+    <string name="cryo_hud_images_missing">ไม่พบรูปภาพ %1$d รูปในเครื่องนี้ (%2$s) นำเข้า HUD เป็น .zip พร้อมรูปภาพ หรือเลือก PNG ของแต่ละปุ่มในตัวแก้ไข</string>
     <string name="cryo_hud_images_missing_title">รูปภาพที่ขาดหายไป</string>
     <string name="cryo_hud_import_images">นำเข้ารูปภาพ (PNG / ZIP)</string>
     <string name="cryo_hud_list_scheme">HUD ของ %1$s</string>
@@ -3020,4 +3020,6 @@
     <string name="hude_image_stick_knob">รูปก้านจอย</string>
     <string name="hude_move_bar">ย้าย</string>
     <string name="hude_show_bar">แสดงแถบเครื่องมือ</string>
+    <string name="cryo_hud_import_sub">ไฟล์ .json หรือ .zip (พร้อมรูปภาพ)</string>
+    <string name="cryo_hud_convert_sub">แปลงเป็นรูปแบบ Cryogenic โดยอัตโนมัติ</string>
 </resources>

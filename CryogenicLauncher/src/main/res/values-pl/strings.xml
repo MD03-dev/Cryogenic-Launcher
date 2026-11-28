@@ -3000,7 +3000,7 @@
     <string name="hude_visibility">Widoczność</string>
     <string name="hude_width">Szerokość</string>
     <string name="cryo_hud_images_imported">Zaimportowano obrazy: %1$d</string>
-    <string name="cryo_hud_images_missing">Nie znaleziono obrazów na tym urządzeniu: %1$d (%2$s). Użyj Importuj → Importuj obrazy (PNG lub ZIP).</string>
+    <string name="cryo_hud_images_missing">Nie znaleziono obrazów na tym urządzeniu: %1$d (%2$s). Zaimportuj HUD jako .zip z obrazami lub wybierz PNG dla każdego przycisku w edytorze.</string>
     <string name="cryo_hud_images_missing_title">Brakujące obrazy</string>
     <string name="cryo_hud_import_images">Importuj obrazy (PNG / ZIP)</string>
     <string name="cryo_hud_list_scheme">HUD-y %1$s</string>
@@ -3021,4 +3021,6 @@
     <string name="hude_image_stick_knob">Obraz gałki</string>
     <string name="hude_move_bar">Przesuń</string>
     <string name="hude_show_bar">Pokaż pasek</string>
+    <string name="cryo_hud_import_sub">Plik .json lub .zip (z obrazami)</string>
+    <string name="cryo_hud_convert_sub">Automatycznie konwertowany do formatu Cryogenic</string>
 </resources>

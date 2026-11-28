@@ -7,3 +7,7 @@ fcl_default.json
 
 The FCL and PojaRush HUD file formats are read and written by Cryogenic Launcher's own,
 independent implementation (com.russoviller.cryogenic.hud). No PojaRush code or layout is included.
+
+res/drawable-nodpi/img_hud_pojarush.webp
+  PojaRush launcher icon (WandersTest3/Pojarush_Test3), used with the author's permission
+  only to identify the PojaRush HUD system.

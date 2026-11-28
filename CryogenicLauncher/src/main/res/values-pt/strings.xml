@@ -2999,7 +2999,7 @@
     <string name="hude_visibility">Visibilidade</string>
     <string name="hude_width">Largura</string>
     <string name="cryo_hud_images_imported">%1$d imagens importadas</string>
-    <string name="cryo_hud_images_missing">%1$d imagens não encontradas neste aparelho (%2$s). Use Importar → Importar imagens (PNG ou ZIP).</string>
+    <string name="cryo_hud_images_missing">%1$d imagens não encontradas neste aparelho (%2$s). Importe o HUD em .zip com as imagens ou escolha o PNG de cada botão no editor.</string>
     <string name="cryo_hud_images_missing_title">Imagens faltando</string>
     <string name="cryo_hud_import_images">Importar imagens (PNG / ZIP)</string>
     <string name="cryo_hud_list_scheme">HUDs %1$s</string>
@@ -3020,4 +3020,6 @@
     <string name="hude_image_stick_knob">Imagem da alavanca</string>
     <string name="hude_move_bar">Mover</string>
     <string name="hude_show_bar">Mostrar barra</string>
+    <string name="cryo_hud_import_sub">Arquivo .json ou .zip (com imagens)</string>
+    <string name="cryo_hud_convert_sub">Convertido automaticamente para o formato do Cryogenic</string>
 </resources>

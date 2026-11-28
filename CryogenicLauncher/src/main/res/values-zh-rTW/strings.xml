@@ -2999,7 +2999,7 @@
     <string name="hude_visibility">可見性</string>
     <string name="hude_width">寬度</string>
     <string name="cryo_hud_images_imported">已匯入 %1$d 張圖片</string>
-    <string name="cryo_hud_images_missing">此裝置上找不到 %1$d 張圖片（%2$s）。請使用 匯入 → 匯入圖片（PNG 或 ZIP）。</string>
+    <string name="cryo_hud_images_missing">此裝置上找不到 %1$d 張圖片（%2$s）。請以含圖片的 .zip 匯入 HUD，或在編輯器中為每個按鍵選擇 PNG。</string>
     <string name="cryo_hud_images_missing_title">缺少圖片</string>
     <string name="cryo_hud_import_images">匯入圖片（PNG / ZIP）</string>
     <string name="cryo_hud_list_scheme">%1$s HUD</string>
@@ -3020,4 +3020,6 @@
     <string name="hude_image_stick_knob">搖桿頭圖片</string>
     <string name="hude_move_bar">移動</string>
     <string name="hude_show_bar">顯示工具列</string>
+    <string name="cryo_hud_import_sub">檔案 .json 或 .zip（含圖片）</string>
+    <string name="cryo_hud_convert_sub">自動轉換為 Cryogenic 格式</string>
 </resources>

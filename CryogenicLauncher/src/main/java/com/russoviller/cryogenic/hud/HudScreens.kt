@@ -82,7 +82,7 @@ private val HudScheme.glyph: String
         HudScheme.POJARUSH -> "▲"
     }
 
-private val Panel = Color(0xCC0B1522)
+private val Panel: Color get() = com.russoviller.cryogenic.ui.components.CryoTheme.spec.deep.copy(alpha = 0.82f)
 
 @Composable
 private fun HudScheme.subtitle(): String = stringResource(
@@ -97,7 +97,7 @@ private fun HudScheme.subtitle(): String = stringResource(
 private fun HudScheme.icon(): Int? = when (this) {
     HudScheme.CRYOGENIC -> R.drawable.img_hud_cryogenic
     HudScheme.FCL -> R.drawable.img_hud_fcl
-    HudScheme.POJARUSH -> null
+    HudScheme.POJARUSH -> R.drawable.img_hud_pojarush
 }
 
 @Composable
@@ -135,7 +135,7 @@ fun HudSchemeSelector(selected: HudScheme, onSelect: (HudScheme) -> Unit, modifi
                 modifier = Modifier
                     .weight(1f)
                     .clip(shape)
-                    .background(if (sel) Color(0xE60B1522) else Color(0xB30B1522))
+                    .background(com.russoviller.cryogenic.ui.components.CryoTheme.spec.deep.copy(alpha = if (sel) 0.9f else 0.7f))
                     .background(
                         if (sel) Brush.horizontalGradient(listOf(scheme.accent.copy(alpha = 0.30f), scheme.accent.copy(alpha = 0.06f)))
                         else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent))
@@ -172,7 +172,7 @@ fun HudPreview(layout: HudLayout, modifier: Modifier = Modifier) {
         modifier = modifier
             .aspectRatio(screenW / screenH)
             .clip(RoundedCornerShape(14.dp))
-            .background(Brush.verticalGradient(listOf(Color(0xFF243B55), Color(0xFF141E30))))
+            .background(Brush.verticalGradient(listOf(com.russoviller.cryogenic.ui.components.CryoTheme.spec.navy, com.russoviller.cryogenic.ui.components.CryoTheme.spec.deep)))
             .border(1.dp, Color(0x557FD8FF), RoundedCornerShape(14.dp))
     ) {
         val w = constraints.maxWidth
@@ -263,143 +263,68 @@ fun HudSchemeManager(
     val importPojav = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()
     ) { uris -> if (uris.isNotEmpty()) eventViewModel.sendEvent(EventViewModel.Event.ImportControls(uris, scheme, pojavOnly = true)) }
-    val importImages = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()
-    ) { uris ->
-        if (uris.isEmpty()) return@rememberLauncherForActivityResult
-        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            var n = 0
-            uris.forEach { uri ->
-                runCatching {
-                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@runCatching
-                    if (HudImages.isZip(bytes)) n += HudImages.unpack(scheme, bytes).images
-                    else { HudImages.save(scheme, hudUriName(context, uri) ?: "image.png", bytes.inputStream()); n++ }
-                }
-            }
-            HudStore.refreshNow(scheme)
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                android.widget.Toast.makeText(context, context.getString(R.string.cryo_hud_images_imported, n), android.widget.Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        // ------------------------------------------------ grade de HUDs
-        Column(
-            Modifier.weight(0.58f).fillMaxHeight().clip(RoundedCornerShape(22.dp)).background(Panel)
+    // tudo numa coluna só: o scroll fica por conta da tela (nada fica preso por cima)
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // ------------------------------------------------ cabeçalho
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Panel)
                 .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(22.dp))
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                SchemeBadge(scheme, 30.dp, true)
-                Spacer(Modifier.width(8.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        stringResource(R.string.cryo_hud_list_scheme, scheme.title),
-                        color = Color.White, fontWeight = FontWeight.Black, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+            SchemeBadge(scheme, 34.dp, true)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.cryo_hud_list_scheme, scheme.title),
+                    color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+                Text(stringResource(R.string.cryo_hud_count, entries.size), color = accent, fontSize = 11.sp)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                RoundAction(R.drawable.ic_refresh, stringResource(R.string.generic_refresh), accent) {
+                    HudStore.refresh(scheme)
+                    if (scheme == HudScheme.CRYOGENIC) com.russoviller.cryogenic.game.control.ControlManager.refresh()
+                }
+                RoundAction(R.drawable.ic_add_box_outlined, stringResource(R.string.control_manage_create_new), accent) { creating = true }
+                Box {
+                    ActionPill(stringResource(R.string.generic_import), R.drawable.ic_add, accent, filled = true) { importMenu = true }
+                    if (importMenu) ImportPopup(
+                        scheme = scheme,
+                        accent = accent,
+                        onDismiss = { importMenu = false },
+                        onImport = { importMenu = false; importHud.launch("*/*") },
+                        onConvert = { importMenu = false; importPojav.launch("*/*") }
                     )
-                    Text(stringResource(R.string.cryo_hud_count, entries.size), color = accent, fontSize = 11.sp)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RoundAction(R.drawable.ic_refresh, stringResource(R.string.generic_refresh), accent) {
-                        HudStore.refresh(scheme)
-                        if (scheme == HudScheme.CRYOGENIC) com.russoviller.cryogenic.game.control.ControlManager.refresh()
-                    }
-                    RoundAction(R.drawable.ic_add_box_outlined, stringResource(R.string.control_manage_create_new), accent) { creating = true }
-                    Box {
-                        ActionPill(stringResource(R.string.generic_import), R.drawable.ic_add, accent, filled = true) { importMenu = true }
-                        androidx.compose.material3.DropdownMenu(expanded = importMenu, onDismissRequest = { importMenu = false }) {
-                            androidx.compose.material3.DropdownMenuItem(
-                                text = { Text(stringResource(R.string.cryo_hud_import_scheme, scheme.title)) },
-                                leadingIcon = { Icon(painterResource(R.drawable.ic_add), null) },
-                                onClick = { importMenu = false; importHud.launch("*/*") }
-                            )
-                            if (scheme == HudScheme.CRYOGENIC) androidx.compose.material3.DropdownMenuItem(
-                                text = { Text(stringResource(R.string.cryo_hud_convert_pojav)) },
-                                leadingIcon = { Icon(painterResource(R.drawable.ic_cryo_swap), null) },
-                                onClick = { importMenu = false; importPojav.launch("*/*") }
-                            )
-                            androidx.compose.material3.DropdownMenuItem(
-                                text = { Text(stringResource(R.string.cryo_hud_import_images)) },
-                                leadingIcon = { Icon(painterResource(R.drawable.ic_cryo_layers), null) },
-                                onClick = { importMenu = false; importImages.launch("*/*") }
-                            )
-                        }
-                    }
-                }
-            }
-            when {
-                loading && entries.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = accent) }
-                entries.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.control_manage_list_empty), color = Color(0xFFCFEFFF), fontSize = 13.sp)
-                }
-                else -> androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
-                    columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(150.dp),
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                    contentPadding = PaddingValues(start = 10.dp, end = 10.dp, bottom = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(entries, key = { it.file.name }) { e ->
-                        val isActive = e.file.name == active?.file?.name
-                        val isFocused = e.file.name == focused?.file?.name
-                        val shape = RoundedCornerShape(16.dp)
-                        Column(
-                            Modifier.fillMaxWidth().clip(shape)
-                                .background(if (isFocused) accent.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.05f))
-                                .border(if (isFocused) 2.dp else 1.dp, accent.copy(alpha = if (isFocused) 0.95f else if (isActive) 0.6f else 0.18f), shape)
-                                .clickable { focusedName = e.file.name }
-                                .padding(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            Box {
-                                if (e.layout != null) HudPreview(e.layout, Modifier.fillMaxWidth())
-                                else Box(
-                                    Modifier.fillMaxWidth().height(70.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x33FF5252)),
-                                    contentAlignment = Alignment.Center
-                                ) { Text("!", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Black, fontSize = 22.sp) }
-                                if (isActive) Text(
-                                    stringResource(R.string.cryo_hud_active), color = Color(0xFF05101C), fontWeight = FontWeight.Black, fontSize = 9.sp,
-                                    modifier = Modifier.align(Alignment.TopStart).padding(4.dp).clip(RoundedCornerShape(6.dp)).background(accent)
-                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
-                            Text(e.name, color = Color.White, fontWeight = FontWeight.Black, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(
-                                if (e.layout == null) stringResource(R.string.cryo_hud_broken)
-                                else stringResource(R.string.hude_stats, e.layout.buttons.size, e.layout.sticks.size, e.layout.layers.size),
-                                color = if (e.layout == null) MaterialTheme.colorScheme.error else Color(0xFFCFEFFF).copy(alpha = 0.65f),
-                                fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
                 }
             }
         }
 
-        // ------------------------------------------------ detalhes
-        Column(
-            Modifier.weight(0.42f).fillMaxHeight().clip(RoundedCornerShape(22.dp)).background(Panel)
-                .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(22.dp))
-        ) {
-            val e = focused
-            val layout = e?.layout
-            if (e == null) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.control_manage_info_empty), color = Color(0xFFCFEFFF), fontSize = 13.sp, textAlign = TextAlign.Center)
+        // ------------------------------------------------ HUD escolhido
+        val e = focused
+        if (e != null) {
+            val layout = e.layout
+            val isActive = e.file.name == active?.file?.name
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Panel)
+                    .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(22.dp))
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(Modifier.weight(0.48f)) {
+                    if (layout != null) HudPreview(layout, Modifier.fillMaxWidth())
+                    else Box(
+                        Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(14.dp)).background(Color(0x33FF5252)),
+                        contentAlignment = Alignment.Center
+                    ) { Text(e.error ?: stringResource(R.string.cryo_hud_broken), color = MaterialTheme.colorScheme.error, fontSize = 12.sp, textAlign = TextAlign.Center) }
                 }
-            } else {
-                val isActive = e.file.name == active?.file?.name
-                Column(
-                    Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                Column(Modifier.weight(0.52f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         stringResource(if (isActive) R.string.cryo_hud_scheme_active else R.string.cryo_hud_selected),
                         color = accent, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold
                     )
                     Text(e.name, color = Color.White, fontWeight = FontWeight.Black, fontSize = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (layout != null) {
-                        HudPreview(layout, Modifier.fillMaxWidth())
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             InfoChip(stringResource(R.string.control_manage_create_new_author), layout.author.ifBlank { "—" }, accent, Modifier.weight(1f))
                             InfoChip(stringResource(R.string.control_manage_create_new_version_name), layout.version.ifBlank { "—" }, accent, Modifier.weight(1f))
@@ -414,11 +339,7 @@ fun HudSchemeManager(
                             stringResource(R.string.cryo_hud_images_missing, missing.size, missing.take(4).joinToString()), Color(0xFFFF8A80), Modifier.fillMaxWidth()
                         )
                         if (layout.description.isNotBlank()) InfoChip(stringResource(R.string.control_manage_info_description), layout.description, accent, Modifier.fillMaxWidth())
-                    } else {
-                        Text(e.error ?: stringResource(R.string.cryo_hud_broken), color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                     }
-                }
-                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (layout != null && !isActive) ActionPill(stringResource(R.string.cryo_hud_use), R.drawable.ic_check, accent, filled = true, modifier = Modifier.weight(1f)) {
                             HudStore.select(scheme, e.file)
@@ -438,6 +359,36 @@ fun HudSchemeManager(
                         }
                         ActionPill(stringResource(R.string.generic_delete), R.drawable.ic_delete_outlined, accent, filled = false, danger = true, modifier = Modifier.weight(1f)) {
                             deleting = e
+                        }
+                    }
+                }
+            }
+        }
+
+        // ------------------------------------------------ todos os HUDs
+        when {
+            loading && entries.isEmpty() -> Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = accent)
+            }
+            entries.isEmpty() -> Box(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Panel).padding(24.dp),
+                contentAlignment = Alignment.Center
+            ) { Text(stringResource(R.string.control_manage_list_empty), color = Color(0xFFCFEFFF), fontSize = 13.sp) }
+            else -> BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val columns = (maxWidth / 190.dp).toInt().coerceIn(2, 6)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    entries.chunked(columns).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            row.forEach { item ->
+                                HudCard(
+                                    entry = item,
+                                    accent = accent,
+                                    isActive = item.file.name == active?.file?.name,
+                                    isFocused = item.file.name == focused?.file?.name,
+                                    modifier = Modifier.weight(1f)
+                                ) { focusedName = item.file.name }
+                            }
+                            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 }
@@ -484,6 +435,103 @@ fun HudSchemeManager(
 }
 
 @Composable
+private fun HudCard(
+    entry: HudStore.Entry,
+    accent: Color,
+    isActive: Boolean,
+    isFocused: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier.clip(shape)
+            .background(Panel)
+            .background(if (isFocused) accent.copy(alpha = 0.16f) else Color.Transparent)
+            .border(if (isFocused) 2.dp else 1.dp, accent.copy(alpha = if (isFocused) 0.95f else if (isActive) 0.6f else 0.25f), shape)
+            .clickable(onClick = onClick)
+            .padding(6.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Box {
+            if (entry.layout != null) HudPreview(entry.layout, Modifier.fillMaxWidth())
+            else Box(
+                Modifier.fillMaxWidth().height(70.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x33FF5252)),
+                contentAlignment = Alignment.Center
+            ) { Text("!", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Black, fontSize = 22.sp) }
+            if (isActive) Text(
+                stringResource(R.string.cryo_hud_active),
+                color = com.russoviller.cryogenic.ui.components.CryoTheme.spec.deep, fontWeight = FontWeight.Black, fontSize = 9.sp,
+                modifier = Modifier.align(Alignment.TopStart).padding(4.dp).clip(RoundedCornerShape(6.dp)).background(accent)
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+            )
+        }
+        Text(entry.name, color = Color.White, fontWeight = FontWeight.Black, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            if (entry.layout == null) stringResource(R.string.cryo_hud_broken)
+            else stringResource(R.string.hude_stats, entry.layout.buttons.size, entry.layout.sticks.size, entry.layout.layers.size),
+            color = if (entry.layout == null) MaterialTheme.colorScheme.error else Color(0xFFCFEFFF).copy(alpha = 0.7f),
+            fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/** Menu de importar, no mesmo visual de vidro do launcher. */
+@Composable
+private fun ImportPopup(
+    scheme: HudScheme,
+    accent: Color,
+    onDismiss: () -> Unit,
+    onImport: () -> Unit,
+    onConvert: () -> Unit
+) {
+    val spec = com.russoviller.cryogenic.ui.components.CryoTheme.spec
+    androidx.compose.ui.window.Popup(
+        alignment = Alignment.TopEnd,
+        offset = androidx.compose.ui.unit.IntOffset(0, with(LocalDensity.current) { 46.dp.roundToPx() }),
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.PopupProperties(focusable = true)
+    ) {
+        Column(
+            Modifier
+                .widthIn(min = 260.dp, max = 330.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(spec.deep.copy(alpha = 0.96f))
+                .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.16f), Color.Transparent)))
+                .border(1.dp, accent.copy(alpha = 0.55f), RoundedCornerShape(20.dp))
+                .padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            @Composable
+            fun option(iconRes: Int, title: String, subtitle: String, onClick: () -> Unit) {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                        .background(Color.White.copy(alpha = 0.05f))
+                        .border(1.dp, accent.copy(alpha = 0.25f), RoundedCornerShape(14.dp))
+                        .clickable(onClick = onClick)
+                        .padding(horizontal = 10.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
+                        Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(accent),
+                        contentAlignment = Alignment.Center
+                    ) { Icon(painterResource(iconRes), null, tint = spec.deep, modifier = Modifier.size(18.dp)) }
+                    Column(Modifier.weight(1f)) {
+                        Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(subtitle, color = spec.frost.copy(alpha = 0.7f), fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+            option(R.drawable.ic_add, stringResource(R.string.cryo_hud_import_scheme, scheme.title), stringResource(R.string.cryo_hud_import_sub), onImport)
+            if (scheme == HudScheme.CRYOGENIC) {
+                option(R.drawable.ic_cryo_swap, stringResource(R.string.cryo_hud_convert_pojav), stringResource(R.string.cryo_hud_convert_sub), onConvert)
+            }
+        }
+    }
+}
+
+@Composable
 private fun RoundAction(iconRes: Int, description: String, tint: Color, onClick: () -> Unit) {
     Box(
         modifier = Modifier.size(36.dp).clip(CircleShape).background(tint.copy(alpha = 0.12f))
@@ -508,7 +556,7 @@ private fun InfoChip(title: String, value: String, accent: Color, modifier: Modi
 @Composable
 private fun DialogBox(accent: Color, content: @Composable () -> Unit) {
     Column(
-        Modifier.widthIn(max = 420.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xF00B1522))
+        Modifier.widthIn(max = 420.dp).clip(RoundedCornerShape(22.dp)).background(com.russoviller.cryogenic.ui.components.CryoTheme.spec.deep.copy(alpha = 0.94f))
             .border(1.dp, accent.copy(alpha = 0.5f), RoundedCornerShape(22.dp)).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) { content() }

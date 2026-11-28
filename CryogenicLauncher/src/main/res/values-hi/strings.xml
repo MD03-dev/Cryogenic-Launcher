@@ -3000,7 +3000,7 @@
     <string name="hude_visibility">दृश्यता</string>
     <string name="hude_width">चौड़ाई</string>
     <string name="cryo_hud_images_imported">%1$d चित्र आयात हुए</string>
-    <string name="cryo_hud_images_missing">इस डिवाइस पर %1$d चित्र नहीं मिले (%2$s)। आयात → चित्र आयात करें (PNG या ZIP) इस्तेमाल करें।</string>
+    <string name="cryo_hud_images_missing">इस डिवाइस पर %1$d चित्र नहीं मिले (%2$s)। चित्रों के साथ .zip में HUD आयात करें या एडिटर में हर बटन का PNG चुनें।</string>
     <string name="cryo_hud_images_missing_title">गायब चित्र</string>
     <string name="cryo_hud_import_images">चित्र आयात करें (PNG / ZIP)</string>
     <string name="cryo_hud_list_scheme">%1$s HUD</string>
@@ -3021,4 +3021,6 @@
     <string name="hude_image_stick_knob">स्टिक चित्र</string>
     <string name="hude_move_bar">खिसकाएँ</string>
     <string name="hude_show_bar">टूलबार दिखाएँ</string>
+    <string name="cryo_hud_import_sub">फ़ाइल .json या .zip (चित्रों के साथ)</string>
+    <string name="cryo_hud_convert_sub">अपने आप Cryogenic फ़ॉर्मेट में बदल जाता है</string>
 </resources>

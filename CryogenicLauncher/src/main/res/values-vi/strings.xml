@@ -2999,7 +2999,7 @@
     <string name="hude_visibility">Hiển thị</string>
     <string name="hude_width">Chiều rộng</string>
     <string name="cryo_hud_images_imported">Đã nhập %1$d hình ảnh</string>
-    <string name="cryo_hud_images_missing">Không tìm thấy %1$d hình ảnh trên thiết bị này (%2$s). Dùng Nhập → Nhập hình ảnh (PNG hoặc ZIP).</string>
+    <string name="cryo_hud_images_missing">Không tìm thấy %1$d hình ảnh trên thiết bị này (%2$s). Nhập HUD dạng .zip kèm hình ảnh, hoặc chọn PNG cho từng nút trong trình chỉnh sửa.</string>
     <string name="cryo_hud_images_missing_title">Thiếu hình ảnh</string>
     <string name="cryo_hud_import_images">Nhập hình ảnh (PNG / ZIP)</string>
     <string name="cryo_hud_list_scheme">HUD %1$s</string>
@@ -3020,4 +3020,6 @@
     <string name="hude_image_stick_knob">Hình cần</string>
     <string name="hude_move_bar">Di chuyển</string>
     <string name="hude_show_bar">Hiện thanh công cụ</string>
+    <string name="cryo_hud_import_sub">Tệp .json hoặc .zip (kèm hình ảnh)</string>
+    <string name="cryo_hud_convert_sub">Tự động chuyển sang định dạng Cryogenic</string>
 </resources>

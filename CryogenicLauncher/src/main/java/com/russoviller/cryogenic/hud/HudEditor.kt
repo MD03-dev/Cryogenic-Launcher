@@ -73,13 +73,16 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.russoviller.cryogenic.R
+import com.russoviller.cryogenic.ui.components.CryoTheme
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-private val Ice = Color(0xFF7FD8FF)
-private val Frost = Color(0xFFCFEFFF)
-private val PanelBg = Color(0xEE0B1522)
-private val Line = Color(0x557FD8FF)
+// cores do tema escolhido no launcher
+private val Ice: Color get() = CryoTheme.spec.ice
+private val Frost: Color get() = CryoTheme.spec.frost
+private val PanelBg: Color get() = CryoTheme.spec.deep.copy(alpha = 0.94f)
+private val Line: Color get() = CryoTheme.spec.ice.copy(alpha = 0.33f)
+private val OnIce: Color get() = CryoTheme.spec.deep
 
 private sealed interface HudSel {
     data class Btn(val id: String) : HudSel
@@ -99,6 +102,9 @@ private class HudEditorState(initial: HudLayout) {
     val hiddenInEditor = mutableStateListOf<String>()
     private val undo = ArrayDeque<HudLayout>()
     var canUndo by mutableStateOf(false)
+    // dois toques num controle abrem as propriedades
+    var lastTapId: String? = null
+    var lastTapTime = 0L
 
     val dirty: Boolean get() = layout != saved
 
@@ -185,7 +191,7 @@ fun HudEditor(
             .fillMaxSize()
             .then(
                 if (inGame) Modifier.background(Color(0x55000000))
-                else Modifier.background(Brush.verticalGradient(listOf(Color(0xFF0B1522), Color(0xFF050A12))))
+                else Modifier.background(Brush.verticalGradient(listOf(CryoTheme.spec.navy, CryoTheme.spec.deep)))
             )
     ) {
         val density = LocalDensity.current.density
@@ -416,7 +422,7 @@ fun HudEditor(
             Text(
                 stringResource(R.string.generic_saved),
                 modifier = Modifier.padding(bottom = 34.dp).clip(RoundedCornerShape(12.dp)).background(Ice).padding(horizontal = 14.dp, vertical = 6.dp),
-                color = Color(0xFF05101C), fontWeight = FontWeight.Bold, fontSize = 13.sp
+                color = OnIce, fontWeight = FontWeight.Bold, fontSize = 13.sp
             )
         }
     }
@@ -466,7 +472,20 @@ private fun HudEditCanvas(state: HudEditorState, geo: HudGeometry) {
                     while (true) {
                         val ev = awaitPointerEvent()
                         val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
-                        if (!ch.pressed) break
+                        if (!ch.pressed) {
+                            // toque sem arrastar: dois toques seguidos no mesmo controle abrem as propriedades
+                            if (!pushed && mode == 1) {
+                                val id = targetBtn?.id ?: targetStk?.id
+                                if (id != null && id == st.lastTapId && ch.uptimeMillis - st.lastTapTime < 350L) {
+                                    st.panel = HudPanel.PROPS
+                                    st.lastTapId = null
+                                } else {
+                                    st.lastTapId = id
+                                    st.lastTapTime = ch.uptimeMillis
+                                }
+                            }
+                            break
+                        }
                         total += ch.positionChange()
                         ch.consume()
                         if (!pushed && total.getDistance() < 4f * geo.density) continue
@@ -509,11 +528,11 @@ private fun HudEditCanvas(state: HudEditorState, geo: HudGeometry) {
         if (st.grid) {
             val gs = 40f * geo.density
             var x = 0f
-            while (x < size.width) { drawLine(Color(0x147FD8FF), Offset(x, 0f), Offset(x, size.height)); x += gs }
+            while (x < size.width) { drawLine(Ice.copy(alpha = 0.08f), Offset(x, 0f), Offset(x, size.height)); x += gs }
             var y = 0f
-            while (y < size.height) { drawLine(Color(0x147FD8FF), Offset(0f, y), Offset(size.width, y)); y += gs }
-            drawLine(Color(0x337FD8FF), Offset(size.width / 2, 0f), Offset(size.width / 2, size.height))
-            drawLine(Color(0x337FD8FF), Offset(0f, size.height / 2), Offset(size.width, size.height / 2))
+            while (y < size.height) { drawLine(Ice.copy(alpha = 0.08f), Offset(0f, y), Offset(size.width, y)); y += gs }
+            drawLine(Ice.copy(alpha = 0.2f), Offset(size.width / 2, 0f), Offset(size.width / 2, size.height))
+            drawLine(Ice.copy(alpha = 0.2f), Offset(0f, size.height / 2), Offset(size.width, size.height / 2))
         }
         for (s in l.sticks) {
             if (!st.visibleInEditor(s.layer)) continue
@@ -532,7 +551,7 @@ private fun HudEditCanvas(state: HudEditorState, geo: HudGeometry) {
                 style = Stroke(2f * geo.density, pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)))
             )
             drawCircle(Ice, handleR * 0.7f, selRect.bottomRight)
-            drawCircle(Color(0xFF05101C), handleR * 0.35f, selRect.bottomRight)
+            drawCircle(OnIce, handleR * 0.35f, selRect.bottomRight)
         }
     }
 }
@@ -606,7 +625,7 @@ private fun SliderRow(label: String, value: Float, range: ClosedFloatingPointRan
         Slider(
             value = value.coerceIn(range), onValueChange = onChange, valueRange = range, modifier = Modifier.height(30.dp),
             colors = androidx.compose.material3.SliderDefaults.colors(
-                thumbColor = Ice, activeTrackColor = Ice, inactiveTrackColor = Color(0x337FD8FF),
+                thumbColor = Ice, activeTrackColor = Ice, inactiveTrackColor = Ice.copy(alpha = 0.2f),
                 activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent
             )
         )
@@ -626,7 +645,7 @@ private fun SwitchRow(label: String, value: Boolean, hint: String? = null, onCha
         Switch(
             checked = value, onCheckedChange = onChange,
             colors = androidx.compose.material3.SwitchDefaults.colors(
-                checkedThumbColor = Color(0xFF05101C), checkedTrackColor = Ice,
+                checkedThumbColor = OnIce, checkedTrackColor = Ice,
                 uncheckedThumbColor = Frost.copy(alpha = 0.7f), uncheckedTrackColor = Color(0x22FFFFFF), uncheckedBorderColor = Line
             )
         )
@@ -645,7 +664,7 @@ private fun <T> ChoiceRow(label: String?, options: List<Pair<T, String>>, value:
                 val sel = v == value
                 Text(
                     text, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    color = if (sel) Color(0xFF05101C) else Frost, fontSize = 11.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
+                    color = if (sel) OnIce else Frost, fontSize = 11.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
                     modifier = Modifier.weight(1f).clip(RoundedCornerShape(9.dp)).background(if (sel) Ice else Color.Transparent)
                         .clickable { onChange(v) }.padding(vertical = 6.dp, horizontal = 2.dp)
                 )
@@ -696,7 +715,7 @@ private fun ActionsRow(
                 }
             }
             Text(
-                "＋", color = Color(0xFF05101C), fontWeight = FontWeight.Black, fontSize = 13.sp,
+                "＋", color = OnIce, fontWeight = FontWeight.Black, fontSize = 13.sp,
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Ice)
                     .clickable { openPicker(keysOnly) { a -> if (a !in acts) onChange(acts + a) } }
                     .padding(horizontal = 12.dp, vertical = 4.dp)
@@ -1131,7 +1150,7 @@ private fun ColumnScope.InfoPanel(state: HudEditorState, onClassic: (() -> Unit)
         Section(stringResource(R.string.hude_classic_title))
         Text(stringResource(R.string.hude_classic_hint), color = Frost.copy(alpha = 0.7f), fontSize = 11.sp)
         Text(
-            stringResource(R.string.hude_classic_open), color = Color(0xFF05101C), fontWeight = FontWeight.Bold, fontSize = 13.sp,
+            stringResource(R.string.hude_classic_open), color = OnIce, fontWeight = FontWeight.Bold, fontSize = 13.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Ice).clickable(onClick = onClassic)
                 .padding(vertical = 10.dp)
@@ -1180,7 +1199,7 @@ private fun ImageRow(label: String, scheme: HudScheme, value: String, onChange: 
                 fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
         }
-        Text("PNG", color = Color(0xFF05101C), fontWeight = FontWeight.Black, fontSize = 11.sp,
+        Text("PNG", color = OnIce, fontWeight = FontWeight.Black, fontSize = 11.sp,
             modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Ice).clickable { launcher.launch("image/*") }.padding(horizontal = 8.dp, vertical = 5.dp))
         Icon(painterResource(R.drawable.ic_cryo_layers), stringResource(R.string.hude_image_gallery), tint = Ice,
             modifier = Modifier.size(28.dp).clip(CircleShape).clickable { gallery = true }.padding(4.dp))
@@ -1280,7 +1299,7 @@ private fun ActionPickerDialog(
                 @Composable
                 fun chip(label: String, accent: Boolean = false, onClick: () -> Unit) {
                     Text(
-                        label, color = if (accent) Color(0xFF05101C) else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                        label, color = if (accent) OnIce else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(if (accent) Ice else Color(0x22FFFFFF))
                             .border(1.dp, Line, RoundedCornerShape(8.dp)).clickable(onClick = onClick)
                             .padding(horizontal = 10.dp, vertical = 6.dp)

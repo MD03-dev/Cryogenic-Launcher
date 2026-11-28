@@ -2999,7 +2999,7 @@
     <string name="hude_visibility">Görünürlük</string>
     <string name="hude_width">Genişlik</string>
     <string name="cryo_hud_images_imported">%1$d görsel içe aktarıldı</string>
-    <string name="cryo_hud_images_missing">Bu cihazda %1$d görsel bulunamadı (%2$s). İçe Aktar → Görselleri içe aktar (PNG veya ZIP) seçeneğini kullanın.</string>
+    <string name="cryo_hud_images_missing">Bu cihazda %1$d görsel bulunamadı (%2$s). HUD\'u görsellerle birlikte .zip olarak içe aktarın veya düzenleyicide her düğmenin PNG\'sini seçin.</string>
     <string name="cryo_hud_images_missing_title">Eksik görseller</string>
     <string name="cryo_hud_import_images">Görselleri içe aktar (PNG / ZIP)</string>
     <string name="cryo_hud_list_scheme">%1$s HUD\'ları</string>
@@ -3020,4 +3020,6 @@
     <string name="hude_image_stick_knob">Çubuk görseli</string>
     <string name="hude_move_bar">Taşı</string>
     <string name="hude_show_bar">Araç çubuğunu göster</string>
+    <string name="cryo_hud_import_sub">Dosya .json veya .zip (görsellerle)</string>
+    <string name="cryo_hud_convert_sub">Otomatik olarak Cryogenic biçimine dönüştürülür</string>
 </resources>

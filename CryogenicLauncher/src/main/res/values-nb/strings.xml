@@ -3000,7 +3000,7 @@
     <string name="hude_visibility">Synlighet</string>
     <string name="hude_width">Bredde</string>
     <string name="cryo_hud_images_imported">%1$d bilder importert</string>
-    <string name="cryo_hud_images_missing">%1$d bilder ble ikke funnet på enheten (%2$s). Bruk Importer → Importer bilder (PNG eller ZIP).</string>
+    <string name="cryo_hud_images_missing">%1$d bilder ble ikke funnet på enheten (%2$s). Importer HUD-en som .zip med bildene, eller velg PNG for hver knapp i editoren.</string>
     <string name="cryo_hud_images_missing_title">Manglende bilder</string>
     <string name="cryo_hud_import_images">Importer bilder (PNG / ZIP)</string>
     <string name="cryo_hud_list_scheme">%1$s-HUD-er</string>
@@ -3021,4 +3021,6 @@
     <string name="hude_image_stick_knob">Spakbilde</string>
     <string name="hude_move_bar">Flytt</string>
     <string name="hude_show_bar">Vis verktøylinje</string>
+    <string name="cryo_hud_import_sub">Fil .json eller .zip (med bilder)</string>
+    <string name="cryo_hud_convert_sub">Konverteres automatisk til Cryogenic-format</string>
 </resources>

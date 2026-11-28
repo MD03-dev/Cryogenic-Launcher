@@ -2999,7 +2999,7 @@
     <string name="hude_visibility">Sichtbarkeit</string>
     <string name="hude_width">Breite</string>
     <string name="cryo_hud_images_imported">%1$d Bilder importiert</string>
-    <string name="cryo_hud_images_missing">%1$d Bilder auf diesem Gerät nicht gefunden (%2$s). Nutze Importieren → Bilder importieren (PNG oder ZIP).</string>
+    <string name="cryo_hud_images_missing">%1$d Bilder auf diesem Gerät nicht gefunden (%2$s). Importiere das HUD als .zip mit den Bildern oder wähle im Editor das PNG für jede Taste.</string>
     <string name="cryo_hud_images_missing_title">Fehlende Bilder</string>
     <string name="cryo_hud_import_images">Bilder importieren (PNG / ZIP)</string>
     <string name="cryo_hud_list_scheme">%1$s-HUDs</string>
@@ -3020,4 +3020,6 @@
     <string name="hude_image_stick_knob">Stick-Bild</string>
     <string name="hude_move_bar">Verschieben</string>
     <string name="hude_show_bar">Leiste anzeigen</string>
+    <string name="cryo_hud_import_sub">Datei .json oder .zip (mit Bildern)</string>
+    <string name="cryo_hud_convert_sub">Wird automatisch ins Cryogenic-Format umgewandelt</string>
 </resources>

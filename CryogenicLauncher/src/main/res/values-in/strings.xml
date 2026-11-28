@@ -2999,7 +2999,7 @@
     <string name="hude_visibility">Visibilitas</string>
     <string name="hude_width">Lebar</string>
     <string name="cryo_hud_images_imported">%1$d gambar diimpor</string>
-    <string name="cryo_hud_images_missing">%1$d gambar tidak ditemukan di perangkat ini (%2$s). Gunakan Impor → Impor gambar (PNG atau ZIP).</string>
+    <string name="cryo_hud_images_missing">%1$d gambar tidak ditemukan di perangkat ini (%2$s). Impor HUD sebagai .zip dengan gambar, atau pilih PNG tiap tombol di editor.</string>
     <string name="cryo_hud_images_missing_title">Gambar hilang</string>
     <string name="cryo_hud_import_images">Impor gambar (PNG / ZIP)</string>
     <string name="cryo_hud_list_scheme">HUD %1$s</string>
@@ -3020,4 +3020,6 @@
     <string name="hude_image_stick_knob">Gambar stik</string>
     <string name="hude_move_bar">Pindah</string>
     <string name="hude_show_bar">Tampilkan bilah</string>
+    <string name="cryo_hud_import_sub">File .json atau .zip (dengan gambar)</string>
+    <string name="cryo_hud_convert_sub">Dikonversi otomatis ke format Cryogenic</string>
 </resources>

@@ -2999,7 +2999,7 @@
     <string name="hude_visibility">可见性</string>
     <string name="hude_width">宽度</string>
     <string name="cryo_hud_images_imported">已导入 %1$d 张图片</string>
-    <string name="cryo_hud_images_missing">此设备上找不到 %1$d 张图片（%2$s）。请使用 导入 → 导入图片（PNG 或 ZIP）。</string>
+    <string name="cryo_hud_images_missing">此设备上找不到 %1$d 张图片（%2$s）。请以含图片的 .zip 导入 HUD，或在编辑器中为每个按键选择 PNG。</string>
     <string name="cryo_hud_images_missing_title">缺少图片</string>
     <string name="cryo_hud_import_images">导入图片（PNG / ZIP）</string>
     <string name="cryo_hud_list_scheme">%1$s HUD</string>
@@ -3020,4 +3020,6 @@
     <string name="hude_image_stick_knob">摇杆头图片</string>
     <string name="hude_move_bar">移动</string>
     <string name="hude_show_bar">显示工具栏</string>
+    <string name="cryo_hud_import_sub">文件 .json 或 .zip（含图片）</string>
+    <string name="cryo_hud_convert_sub">自动转换为 Cryogenic 格式</string>
 </resources>

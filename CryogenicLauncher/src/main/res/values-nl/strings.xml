@@ -3000,7 +3000,7 @@
     <string name="hude_visibility">Zichtbaarheid</string>
     <string name="hude_width">Breedte</string>
     <string name="cryo_hud_images_imported">%1$d afbeeldingen geïmporteerd</string>
-    <string name="cryo_hud_images_missing">%1$d afbeeldingen niet gevonden op dit apparaat (%2$s). Gebruik Importeren → Afbeeldingen importeren (PNG of ZIP).</string>
+    <string name="cryo_hud_images_missing">%1$d afbeeldingen niet gevonden op dit apparaat (%2$s). Importeer de HUD als .zip met de afbeeldingen of kies in de editor de PNG per knop.</string>
     <string name="cryo_hud_images_missing_title">Ontbrekende afbeeldingen</string>
     <string name="cryo_hud_import_images">Afbeeldingen importeren (PNG / ZIP)</string>
     <string name="cryo_hud_list_scheme">%1$s-HUD\'s</string>
@@ -3021,4 +3021,6 @@
     <string name="hude_image_stick_knob">Stickafbeelding</string>
     <string name="hude_move_bar">Verplaatsen</string>
     <string name="hude_show_bar">Werkbalk tonen</string>
+    <string name="cryo_hud_import_sub">Bestand .json of .zip (met afbeeldingen)</string>
+    <string name="cryo_hud_convert_sub">Wordt automatisch omgezet naar het Cryogenic-formaat</string>
 </resources>

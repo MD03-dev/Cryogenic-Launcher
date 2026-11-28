@@ -3000,7 +3000,7 @@
     <string name="hude_visibility">표시 여부</string>
     <string name="hude_width">너비</string>
     <string name="cryo_hud_images_imported">이미지 %1$d개를 가져왔습니다</string>
-    <string name="cryo_hud_images_missing">이 기기에 이미지 %1$d개가 없습니다 (%2$s). 가져오기 → 이미지 가져오기 (PNG 또는 ZIP)를 사용하세요.</string>
+    <string name="cryo_hud_images_missing">이 기기에 이미지 %1$d개가 없습니다 (%2$s). 이미지가 포함된 .zip으로 HUD를 가져오거나 편집기에서 각 버튼의 PNG를 선택하세요.</string>
     <string name="cryo_hud_images_missing_title">누락된 이미지</string>
     <string name="cryo_hud_import_images">이미지 가져오기 (PNG / ZIP)</string>
     <string name="cryo_hud_list_scheme">%1$s HUD</string>
@@ -3021,4 +3021,6 @@
     <string name="hude_image_stick_knob">스틱 이미지</string>
     <string name="hude_move_bar">이동</string>
     <string name="hude_show_bar">도구 모음 표시</string>
+    <string name="cryo_hud_import_sub">파일 .json 또는 .zip (이미지 포함)</string>
+    <string name="cryo_hud_convert_sub">Cryogenic 형식으로 자동 변환됩니다</string>
 </resources>

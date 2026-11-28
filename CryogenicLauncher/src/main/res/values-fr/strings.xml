@@ -3000,7 +3000,7 @@
     <string name="hude_visibility">Visibilité</string>
     <string name="hude_width">Largeur</string>
     <string name="cryo_hud_images_imported">%1$d images importées</string>
-    <string name="cryo_hud_images_missing">%1$d images introuvables sur cet appareil (%2$s). Utilisez Importer → Importer des images (PNG ou ZIP).</string>
+    <string name="cryo_hud_images_missing">%1$d images introuvables sur cet appareil (%2$s). Importez le HUD en .zip avec les images ou choisissez le PNG de chaque bouton dans l\'éditeur.</string>
     <string name="cryo_hud_images_missing_title">Images manquantes</string>
     <string name="cryo_hud_import_images">Importer des images (PNG / ZIP)</string>
     <string name="cryo_hud_list_scheme">HUDs %1$s</string>
@@ -3021,4 +3021,6 @@
     <string name="hude_image_stick_knob">Image de la manette</string>
     <string name="hude_move_bar">Déplacer</string>
     <string name="hude_show_bar">Afficher la barre</string>
+    <string name="cryo_hud_import_sub">Fichier .json ou .zip (avec images)</string>
+    <string name="cryo_hud_convert_sub">Converti automatiquement au format Cryogenic</string>
 </resources>

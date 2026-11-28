@@ -2999,7 +2999,7 @@
     <string name="hude_visibility">Видимость</string>
     <string name="hude_width">Ширина</string>
     <string name="cryo_hud_images_imported">Импортировано изображений: %1$d</string>
-    <string name="cryo_hud_images_missing">Изображений не найдено на устройстве: %1$d (%2$s). Используйте Импорт → Импорт изображений (PNG или ZIP).</string>
+    <string name="cryo_hud_images_missing">Изображений не найдено на устройстве: %1$d (%2$s). Импортируйте HUD в .zip с изображениями или выберите PNG для каждой кнопки в редакторе.</string>
     <string name="cryo_hud_images_missing_title">Нет изображений</string>
     <string name="cryo_hud_import_images">Импорт изображений (PNG / ZIP)</string>
     <string name="cryo_hud_list_scheme">HUD %1$s</string>
@@ -3020,4 +3020,6 @@
     <string name="hude_image_stick_knob">Изображение стика</string>
     <string name="hude_move_bar">Переместить</string>
     <string name="hude_show_bar">Показать панель</string>
+    <string name="cryo_hud_import_sub">Файл .json или .zip (с изображениями)</string>
+    <string name="cryo_hud_convert_sub">Автоматически конвертируется в формат Cryogenic</string>
 </resources>

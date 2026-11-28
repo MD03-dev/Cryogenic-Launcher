@@ -2999,7 +2999,7 @@
     <string name="hude_visibility">Visibilidad</string>
     <string name="hude_width">Ancho</string>
     <string name="cryo_hud_images_imported">%1$d imágenes importadas</string>
-    <string name="cryo_hud_images_missing">%1$d imágenes no encontradas en este dispositivo (%2$s). Usa Importar → Importar imágenes (PNG o ZIP).</string>
+    <string name="cryo_hud_images_missing">%1$d imágenes no encontradas en este dispositivo (%2$s). Importa el HUD en .zip con las imágenes o elige el PNG de cada botón en el editor.</string>
     <string name="cryo_hud_images_missing_title">Imágenes faltantes</string>
     <string name="cryo_hud_import_images">Importar imágenes (PNG / ZIP)</string>
     <string name="cryo_hud_list_scheme">HUDs %1$s</string>
@@ -3020,4 +3020,6 @@
     <string name="hude_image_stick_knob">Imagen de la palanca</string>
     <string name="hude_move_bar">Mover</string>
     <string name="hude_show_bar">Mostrar barra</string>
+    <string name="cryo_hud_import_sub">Archivo .json o .zip (con imágenes)</string>
+    <string name="cryo_hud_convert_sub">Se convierte automáticamente al formato de Cryogenic</string>
 </resources>

@@ -2999,7 +2999,7 @@
     <string name="hude_visibility">表示</string>
     <string name="hude_width">幅</string>
     <string name="cryo_hud_images_imported">%1$d 枚の画像をインポートしました</string>
-    <string name="cryo_hud_images_missing">この端末に %1$d 枚の画像がありません（%2$s）。インポート → 画像をインポート（PNG または ZIP）を使ってください。</string>
+    <string name="cryo_hud_images_missing">この端末に %1$d 枚の画像がありません（%2$s）。画像付きの .zip でHUDをインポートするか、エディターで各ボタンのPNGを選んでください。</string>
     <string name="cryo_hud_images_missing_title">不足している画像</string>
     <string name="cryo_hud_import_images">画像をインポート（PNG / ZIP）</string>
     <string name="cryo_hud_list_scheme">%1$s HUD</string>
@@ -3020,4 +3020,6 @@
     <string name="hude_image_stick_knob">スティック画像</string>
     <string name="hude_move_bar">移動</string>
     <string name="hude_show_bar">ツールバーを表示</string>
+    <string name="cryo_hud_import_sub">ファイル .json または .zip（画像付き）</string>
+    <string name="cryo_hud_convert_sub">Cryogenic 形式に自動で変換されます</string>
 </resources>

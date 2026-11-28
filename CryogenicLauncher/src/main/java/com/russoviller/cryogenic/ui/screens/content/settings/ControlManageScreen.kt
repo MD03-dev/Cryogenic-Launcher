@@ -290,7 +290,7 @@ fun ControlManageScreen(
         val isRefreshing by ControlManager.isRefreshing.collectAsStateWithLifecycle()
         val scheme = com.russoviller.cryogenic.hud.HudScheme.of(AllSettings.hudScheme.state)
 
-        Column(modifier = Modifier.fillMaxSize().padding(all = 12.dp)) {
+        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(all = 12.dp)) {
         com.russoviller.cryogenic.hud.HudSchemeSelector(
             selected = scheme,
             onSelect = { AllSettings.hudScheme.save(it.id) },
@@ -300,7 +300,7 @@ fun ControlManageScreen(
             com.russoviller.cryogenic.hud.HudSchemeManager(
                 scheme = scheme,
                 eventViewModel = eventViewModel,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxWidth(),
                 onClassicEditor = { file -> startEditorActivity(context, file) }
             )
         } else
