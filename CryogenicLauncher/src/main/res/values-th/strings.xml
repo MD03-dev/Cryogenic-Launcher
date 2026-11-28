@@ -3040,4 +3040,15 @@
     <string name="cryo_configs_huds_empty">ไม่พบ HUD</string>
     <string name="cryo_configs_huds_label">HUD</string>
     <string name="cryo_configs_huds_applied">ติดตั้ง HUD แล้ว %1$d รายการ</string>
+    <string name="cryo_skinweb_title">เว็บสกิน</string>
+    <string name="cryo_skinweb_hint">เปิดสกินแล้วแตะดาวน์โหลด: สกินจะเข้าตู้เสื้อผ้าทันที</string>
+    <string name="cryo_skinweb_pick_title">เพิ่มลงตู้เสื้อผ้า</string>
+    <string name="cryo_skinweb_pick_text">สกินนี้ใช้แขนแบบไหน?</string>
+    <string name="cryo_skinweb_wide">Wide (Steve)</string>
+    <string name="cryo_skinweb_slim">Slim (Alex)</string>
+    <string name="cryo_skinweb_detected">ตรวจพบ</string>
+    <string name="cryo_skinweb_added">เพิ่มสกินลงตู้เสื้อผ้าแล้ว</string>
+    <string name="cryo_skinweb_not_skin">ไฟล์นี้ไม่ใช่สกิน Minecraft (PNG 64×64)</string>
+    <string name="cryo_skinweb_failed">ไม่สามารถดาวน์โหลดไฟล์นี้ได้</string>
+    <string name="cryo_download_category_optimization">การเพิ่มประสิทธิภาพ</string>
 </resources>

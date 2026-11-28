@@ -3069,4 +3069,15 @@
     <string name="cryo_configs_huds_empty">No HUDs found.</string>
     <string name="cryo_configs_huds_label">HUDs</string>
     <string name="cryo_configs_huds_applied">%1$d HUD(s) installed.</string>
+    <string name="cryo_skinweb_title">Skin sites</string>
+    <string name="cryo_skinweb_hint">Open a skin and tap Download: it goes straight to the Wardrobe.</string>
+    <string name="cryo_skinweb_pick_title">Add to Wardrobe</string>
+    <string name="cryo_skinweb_pick_text">Which arm model does this skin use?</string>
+    <string name="cryo_skinweb_wide">Wide (Steve)</string>
+    <string name="cryo_skinweb_slim">Slim (Alex)</string>
+    <string name="cryo_skinweb_detected">Detected</string>
+    <string name="cryo_skinweb_added">Skin added to the Wardrobe</string>
+    <string name="cryo_skinweb_not_skin">This file isn\'t a Minecraft skin (64×64 PNG).</string>
+    <string name="cryo_skinweb_failed">Couldn\'t download this file.</string>
+    <string name="cryo_download_category_optimization">Optimization</string>
 </resources>

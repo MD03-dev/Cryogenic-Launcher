@@ -3040,4 +3040,15 @@
     <string name="cryo_configs_huds_empty">No se encontraron HUDs.</string>
     <string name="cryo_configs_huds_label">HUDs</string>
     <string name="cryo_configs_huds_applied">%1$d HUD(s) instalado(s).</string>
+    <string name="cryo_skinweb_title">Sitios de skins</string>
+    <string name="cryo_skinweb_hint">Abre una skin y toca Descargar: va directo al Guardarropa.</string>
+    <string name="cryo_skinweb_pick_title">Añadir al Guardarropa</string>
+    <string name="cryo_skinweb_pick_text">¿Qué modelo de brazo usa esta skin?</string>
+    <string name="cryo_skinweb_wide">Wide (Steve)</string>
+    <string name="cryo_skinweb_slim">Slim (Alex)</string>
+    <string name="cryo_skinweb_detected">Detectado</string>
+    <string name="cryo_skinweb_added">Skin añadida al Guardarropa</string>
+    <string name="cryo_skinweb_not_skin">Este archivo no es una skin de Minecraft (PNG 64×64).</string>
+    <string name="cryo_skinweb_failed">No se pudo descargar este archivo.</string>
+    <string name="cryo_download_category_optimization">Optimización</string>
 </resources>

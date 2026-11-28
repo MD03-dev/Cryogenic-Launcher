@@ -3041,4 +3041,15 @@
     <string name="cryo_configs_huds_empty">Fant ingen HUD-er.</string>
     <string name="cryo_configs_huds_label">HUD-er</string>
     <string name="cryo_configs_huds_applied">%1$d HUD-er installert.</string>
+    <string name="cryo_skinweb_title">Skin-nettsteder</string>
+    <string name="cryo_skinweb_hint">Åpne en skin og trykk på Last ned: den går rett til Garderoben.</string>
+    <string name="cryo_skinweb_pick_title">Legg til i Garderoben</string>
+    <string name="cryo_skinweb_pick_text">Hvilken armmodell bruker denne skinen?</string>
+    <string name="cryo_skinweb_wide">Wide (Steve)</string>
+    <string name="cryo_skinweb_slim">Slim (Alex)</string>
+    <string name="cryo_skinweb_detected">Oppdaget</string>
+    <string name="cryo_skinweb_added">Skin lagt til i Garderoben</string>
+    <string name="cryo_skinweb_not_skin">Denne filen er ikke en Minecraft-skin (PNG 64×64).</string>
+    <string name="cryo_skinweb_failed">Kunne ikke laste ned filen.</string>
+    <string name="cryo_download_category_optimization">Optimalisering</string>
 </resources>

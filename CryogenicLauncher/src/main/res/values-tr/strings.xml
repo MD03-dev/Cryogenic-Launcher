@@ -3040,4 +3040,15 @@
     <string name="cryo_configs_huds_empty">HUD bulunamadı.</string>
     <string name="cryo_configs_huds_label">HUD\'lar</string>
     <string name="cryo_configs_huds_applied">%1$d HUD yüklendi.</string>
+    <string name="cryo_skinweb_title">Skin siteleri</string>
+    <string name="cryo_skinweb_hint">Bir skin açın ve İndir\'e dokunun: doğrudan Gardıroba gider.</string>
+    <string name="cryo_skinweb_pick_title">Gardıroba ekle</string>
+    <string name="cryo_skinweb_pick_text">Bu skin hangi kol modelini kullanıyor?</string>
+    <string name="cryo_skinweb_wide">Wide (Steve)</string>
+    <string name="cryo_skinweb_slim">Slim (Alex)</string>
+    <string name="cryo_skinweb_detected">Algılandı</string>
+    <string name="cryo_skinweb_added">Skin Gardıroba eklendi</string>
+    <string name="cryo_skinweb_not_skin">Bu dosya bir Minecraft skin\'i değil (PNG 64×64).</string>
+    <string name="cryo_skinweb_failed">Bu dosya indirilemedi.</string>
+    <string name="cryo_download_category_optimization">Optimizasyon</string>
 </resources>

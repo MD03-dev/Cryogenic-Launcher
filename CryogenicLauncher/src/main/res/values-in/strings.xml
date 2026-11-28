@@ -3040,4 +3040,15 @@
     <string name="cryo_configs_huds_empty">Tidak ada HUD ditemukan.</string>
     <string name="cryo_configs_huds_label">HUD</string>
     <string name="cryo_configs_huds_applied">%1$d HUD terpasang.</string>
+    <string name="cryo_skinweb_title">Situs skin</string>
+    <string name="cryo_skinweb_hint">Buka skin dan ketuk Unduh: langsung masuk ke Lemari Pakaian.</string>
+    <string name="cryo_skinweb_pick_title">Tambahkan ke Lemari Pakaian</string>
+    <string name="cryo_skinweb_pick_text">Model lengan apa yang dipakai skin ini?</string>
+    <string name="cryo_skinweb_wide">Wide (Steve)</string>
+    <string name="cryo_skinweb_slim">Slim (Alex)</string>
+    <string name="cryo_skinweb_detected">Terdeteksi</string>
+    <string name="cryo_skinweb_added">Skin ditambahkan ke Lemari Pakaian</string>
+    <string name="cryo_skinweb_not_skin">File ini bukan skin Minecraft (PNG 64×64).</string>
+    <string name="cryo_skinweb_failed">Tidak dapat mengunduh file ini.</string>
+    <string name="cryo_download_category_optimization">Optimasi</string>
 </resources>

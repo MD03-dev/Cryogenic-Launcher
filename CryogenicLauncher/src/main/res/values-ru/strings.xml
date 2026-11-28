@@ -3040,4 +3040,15 @@
     <string name="cryo_configs_huds_empty">HUD не найдены.</string>
     <string name="cryo_configs_huds_label">HUD</string>
     <string name="cryo_configs_huds_applied">Установлено HUD: %1$d.</string>
+    <string name="cryo_skinweb_title">Сайты скинов</string>
+    <string name="cryo_skinweb_hint">Откройте скин и нажмите «Скачать»: он сразу попадёт в гардероб.</string>
+    <string name="cryo_skinweb_pick_title">Добавить в гардероб</string>
+    <string name="cryo_skinweb_pick_text">Какую модель рук использует этот скин?</string>
+    <string name="cryo_skinweb_wide">Wide (Steve)</string>
+    <string name="cryo_skinweb_slim">Slim (Alex)</string>
+    <string name="cryo_skinweb_detected">Определено</string>
+    <string name="cryo_skinweb_added">Скин добавлен в гардероб</string>
+    <string name="cryo_skinweb_not_skin">Этот файл не является скином Minecraft (PNG 64×64).</string>
+    <string name="cryo_skinweb_failed">Не удалось скачать этот файл.</string>
+    <string name="cryo_download_category_optimization">Оптимизация</string>
 </resources>

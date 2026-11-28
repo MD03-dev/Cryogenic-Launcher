@@ -3041,4 +3041,15 @@
     <string name="cryo_configs_huds_empty">لم يتم العثور على واجهات HUD.</string>
     <string name="cryo_configs_huds_label">واجهات HUD</string>
     <string name="cryo_configs_huds_applied">تم تثبيت %1$d من واجهات HUD.</string>
+    <string name="cryo_skinweb_title">مواقع السكنات</string>
+    <string name="cryo_skinweb_hint">افتح سكن واضغط تنزيل: سيذهب مباشرة إلى خزانة الملابس.</string>
+    <string name="cryo_skinweb_pick_title">إضافة إلى خزانة الملابس</string>
+    <string name="cryo_skinweb_pick_text">ما نموذج الذراع الذي يستخدمه هذا السكن؟</string>
+    <string name="cryo_skinweb_wide">Wide (Steve)</string>
+    <string name="cryo_skinweb_slim">Slim (Alex)</string>
+    <string name="cryo_skinweb_detected">مُكتشف</string>
+    <string name="cryo_skinweb_added">تمت إضافة السكن إلى خزانة الملابس</string>
+    <string name="cryo_skinweb_not_skin">هذا الملف ليس سكن ماينكرافت (PNG 64×64).</string>
+    <string name="cryo_skinweb_failed">تعذر تنزيل هذا الملف.</string>
+    <string name="cryo_download_category_optimization">التحسين</string>
 </resources>

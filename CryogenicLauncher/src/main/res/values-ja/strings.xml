@@ -3040,4 +3040,15 @@
     <string name="cryo_configs_huds_empty">HUDが見つかりません。</string>
     <string name="cryo_configs_huds_label">HUD</string>
     <string name="cryo_configs_huds_applied">%1$d 個のHUDをインストールしました。</string>
+    <string name="cryo_skinweb_title">スキンサイト</string>
+    <string name="cryo_skinweb_hint">スキンを開いてダウンロードをタップすると、そのままワードローブに入ります。</string>
+    <string name="cryo_skinweb_pick_title">ワードローブに追加</string>
+    <string name="cryo_skinweb_pick_text">このスキンの腕モデルはどちらですか？</string>
+    <string name="cryo_skinweb_wide">Wide (Steve)</string>
+    <string name="cryo_skinweb_slim">Slim (Alex)</string>
+    <string name="cryo_skinweb_detected">検出</string>
+    <string name="cryo_skinweb_added">スキンをワードローブに追加しました</string>
+    <string name="cryo_skinweb_not_skin">このファイルはMinecraftのスキン(64×64 PNG)ではありません。</string>
+    <string name="cryo_skinweb_failed">このファイルをダウンロードできませんでした。</string>
+    <string name="cryo_download_category_optimization">最適化</string>
 </resources>

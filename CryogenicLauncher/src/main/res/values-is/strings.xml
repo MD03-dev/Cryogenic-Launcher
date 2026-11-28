@@ -3041,4 +3041,15 @@
     <string name="cryo_configs_huds_empty">Engin HUD fundust.</string>
     <string name="cryo_configs_huds_label">HUD</string>
     <string name="cryo_configs_huds_applied">%1$d HUD sett upp.</string>
+    <string name="cryo_skinweb_title">Skin-síður</string>
+    <string name="cryo_skinweb_hint">Opnaðu skin og ýttu á Sækja: það fer beint í Fataskápinn.</string>
+    <string name="cryo_skinweb_pick_title">Bæta í Fataskápinn</string>
+    <string name="cryo_skinweb_pick_text">Hvaða handleggjalíkan notar þetta skin?</string>
+    <string name="cryo_skinweb_wide">Wide (Steve)</string>
+    <string name="cryo_skinweb_slim">Slim (Alex)</string>
+    <string name="cryo_skinweb_detected">Greint</string>
+    <string name="cryo_skinweb_added">Skin bætt í Fataskápinn</string>
+    <string name="cryo_skinweb_not_skin">Þessi skrá er ekki Minecraft-skin (PNG 64×64).</string>
+    <string name="cryo_skinweb_failed">Ekki tókst að sækja skrána.</string>
+    <string name="cryo_download_category_optimization">Fínstilling</string>
 </resources>

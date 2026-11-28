@@ -3040,4 +3040,15 @@
     <string name="cryo_configs_huds_empty">Không tìm thấy HUD nào.</string>
     <string name="cryo_configs_huds_label">HUD</string>
     <string name="cryo_configs_huds_applied">Đã cài %1$d HUD.</string>
+    <string name="cryo_skinweb_title">Trang skin</string>
+    <string name="cryo_skinweb_hint">Mở một skin và nhấn Tải xuống: skin sẽ vào thẳng Tủ đồ.</string>
+    <string name="cryo_skinweb_pick_title">Thêm vào Tủ đồ</string>
+    <string name="cryo_skinweb_pick_text">Skin này dùng kiểu tay nào?</string>
+    <string name="cryo_skinweb_wide">Wide (Steve)</string>
+    <string name="cryo_skinweb_slim">Slim (Alex)</string>
+    <string name="cryo_skinweb_detected">Đã phát hiện</string>
+    <string name="cryo_skinweb_added">Đã thêm skin vào Tủ đồ</string>
+    <string name="cryo_skinweb_not_skin">Tệp này không phải skin Minecraft (PNG 64×64).</string>
+    <string name="cryo_skinweb_failed">Không thể tải tệp này.</string>
+    <string name="cryo_download_category_optimization">Tối ưu hóa</string>
 </resources>

@@ -3041,4 +3041,15 @@
     <string name="cryo_configs_huds_empty">कोई HUD नहीं मिला।</string>
     <string name="cryo_configs_huds_label">HUD</string>
     <string name="cryo_configs_huds_applied">%1$d HUD इंस्टॉल हुए।</string>
+    <string name="cryo_skinweb_title">स्किन साइटें</string>
+    <string name="cryo_skinweb_hint">कोई स्किन खोलें और डाउनलोड दबाएँ: वह सीधे वॉर्डरोब में चली जाएगी।</string>
+    <string name="cryo_skinweb_pick_title">वॉर्डरोब में जोड़ें</string>
+    <string name="cryo_skinweb_pick_text">यह स्किन कौन-सा आर्म मॉडल इस्तेमाल करती है?</string>
+    <string name="cryo_skinweb_wide">Wide (Steve)</string>
+    <string name="cryo_skinweb_slim">Slim (Alex)</string>
+    <string name="cryo_skinweb_detected">पहचाना गया</string>
+    <string name="cryo_skinweb_added">स्किन वॉर्डरोब में जोड़ी गई</string>
+    <string name="cryo_skinweb_not_skin">यह फ़ाइल Minecraft स्किन नहीं है (PNG 64×64)।</string>
+    <string name="cryo_skinweb_failed">यह फ़ाइल डाउनलोड नहीं हो सकी।</string>
+    <string name="cryo_download_category_optimization">ऑप्टिमाइज़ेशन</string>
 </resources>

@@ -1647,12 +1647,12 @@ fun ChangeSkinDialog(
                     ) {
                         Icon(
                             modifier = Modifier.size(18.dp),
-                            painter = painterResource(R.drawable.ic_search),
+                            painter = painterResource(R.drawable.ic_public),
                             contentDescription = null,
                             tint = CryoGlassColors.Deep
                         )
                         Text(
-                            text = stringResource(R.string.cryo_mcskins_title),
+                            text = stringResource(R.string.cryo_skinweb_title),
                             style = MaterialTheme.typography.labelLarge.copy(shadow = null),
                             fontWeight = FontWeight.Black,
                             color = CryoGlassColors.Deep,

@@ -3041,4 +3041,15 @@
     <string name="cryo_configs_huds_empty">Aucun HUD trouvé.</string>
     <string name="cryo_configs_huds_label">HUD</string>
     <string name="cryo_configs_huds_applied">%1$d HUD installé(s).</string>
+    <string name="cryo_skinweb_title">Sites de skins</string>
+    <string name="cryo_skinweb_hint">Ouvrez un skin et touchez Télécharger : il va directement dans la Garde-robe.</string>
+    <string name="cryo_skinweb_pick_title">Ajouter à la Garde-robe</string>
+    <string name="cryo_skinweb_pick_text">Quel modèle de bras ce skin utilise-t-il ?</string>
+    <string name="cryo_skinweb_wide">Wide (Steve)</string>
+    <string name="cryo_skinweb_slim">Slim (Alex)</string>
+    <string name="cryo_skinweb_detected">Détecté</string>
+    <string name="cryo_skinweb_added">Skin ajouté à la Garde-robe</string>
+    <string name="cryo_skinweb_not_skin">Ce fichier n\'est pas un skin Minecraft (PNG 64×64).</string>
+    <string name="cryo_skinweb_failed">Impossible de télécharger ce fichier.</string>
+    <string name="cryo_download_category_optimization">Optimisation</string>
 </resources>

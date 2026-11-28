@@ -14,6 +14,8 @@ Updates:
 - Settings:
   - Launcher tab
   - CurseForge API key
+- Downloads:
+  - Optimization tab
 - HUDs:
   - HUD system choice (Cryogenic, FCL, PojaRush)
   - FCL and PojaRush HUDs with their own editors
@@ -54,6 +56,8 @@ Adjustments:
   - Faster CurseForge page with an API key
   - CurseForge downloads count for the authors with an API key
   - New Favorites screen design
+- Skins:
+  - Skin sites browser replaces MC Skins
 
 Fixes:
 - Virtual mouse:

@@ -3041,4 +3041,15 @@
     <string name="cryo_configs_huds_empty">HUD를 찾을 수 없습니다.</string>
     <string name="cryo_configs_huds_label">HUD</string>
     <string name="cryo_configs_huds_applied">HUD %1$d개를 설치했습니다.</string>
+    <string name="cryo_skinweb_title">스킨 사이트</string>
+    <string name="cryo_skinweb_hint">스킨을 열고 다운로드를 누르면 바로 옷장에 들어갑니다.</string>
+    <string name="cryo_skinweb_pick_title">옷장에 추가</string>
+    <string name="cryo_skinweb_pick_text">이 스킨은 어떤 팔 모델을 쓰나요?</string>
+    <string name="cryo_skinweb_wide">Wide (Steve)</string>
+    <string name="cryo_skinweb_slim">Slim (Alex)</string>
+    <string name="cryo_skinweb_detected">감지됨</string>
+    <string name="cryo_skinweb_added">스킨을 옷장에 추가했습니다</string>
+    <string name="cryo_skinweb_not_skin">이 파일은 마인크래프트 스킨(64×64 PNG)이 아닙니다.</string>
+    <string name="cryo_skinweb_failed">이 파일을 다운로드할 수 없습니다.</string>
+    <string name="cryo_download_category_optimization">최적화</string>
 </resources>

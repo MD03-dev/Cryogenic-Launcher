@@ -82,11 +82,25 @@ sealed interface NestedNavKey {
         }
     }
     /** 下载整合包屏幕 */
-    @Serializable class DownloadModPack : BackStackNavKey<TitledNavKey>(
-        androidText(R.string.download_category_modpack)
+    @Serializable class DownloadModPack(
+        /** Aba "Otimização": abre direto o modpack ZALITH OPTIMIZED (CurseForge) */
+        val optimization: Boolean = false
+    ) : BackStackNavKey<TitledNavKey>(
+        androidText(if (optimization) R.string.cryo_download_category_optimization else R.string.download_category_modpack)
     ) {
         init {
-            backStack.addIfEmpty(NormalNavKey.SearchModPack)
+            backStack.addIfEmpty(
+                if (optimization) {
+                    NormalNavKey.DownloadAssets(Platform.CURSEFORGE, OPTIMIZATION_MODPACK_ID, PlatformClasses.MOD_PACK)
+                } else {
+                    NormalNavKey.SearchModPack
+                }
+            )
+        }
+
+        companion object {
+            /** ZALITH OPTIMIZED, de RussoViller: curseforge.com/minecraft/modpacks/zalith-optimized */
+            const val OPTIMIZATION_MODPACK_ID = "1629250"
         }
     }
     /** 下载模组屏幕 */

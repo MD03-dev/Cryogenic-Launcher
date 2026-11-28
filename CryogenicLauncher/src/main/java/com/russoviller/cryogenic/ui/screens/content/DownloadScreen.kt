@@ -168,6 +168,7 @@ private fun TabMenu(
 ) {
     val downloadsList = listOf(
         CategoryItem(backScreenViewModel.downloadGameScreen, { CategoryIcon(R.drawable.ic_sports_esports_outlined, R.string.download_category_game) }, R.string.download_category_game),
+        CategoryItem(backScreenViewModel.downloadOptimizationScreen, { CategoryIcon(R.drawable.ic_bolt, R.string.cryo_download_category_optimization) }, R.string.cryo_download_category_optimization).takeIf { Platform.CURSEFORGE.isEnabled },
         CategoryItem(backScreenViewModel.downloadModScreen, { CategoryIcon(R.drawable.ic_extension_outlined, R.string.download_category_mod) }, R.string.download_category_mod),
         CategoryItem(backScreenViewModel.downloadShadersScreen, { CategoryIcon(R.drawable.ic_lightbulb, R.string.download_category_shaders) }, R.string.download_category_shaders),
         CategoryItem(backScreenViewModel.downloadModPackScreen, { CategoryIcon(R.drawable.ic_package_2_outlined, R.string.download_category_modpack) }, R.string.download_category_modpack),
@@ -234,9 +235,9 @@ private fun NavigationUI(
                         key = key,
                         mainScreenKey = backScreenViewModel.mainScreen.currentKey,
                         downloadScreenKey = backScreenViewModel.downloadScreen.currentKey,
-                        downloadModPackScreenKey = backScreenViewModel.downloadModPackScreen.currentKey,
+                        downloadModPackScreenKey = key.currentKey,
                         onCurrentKeyChange = { newKey ->
-                            backScreenViewModel.downloadModPackScreen.currentKey = newKey
+                            key.currentKey = newKey
                         },
                         eventViewModel = eventViewModel,
                         importerViewModel = modpackImportViewModel

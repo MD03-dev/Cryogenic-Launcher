@@ -1,39 +1,49 @@
 package com.russoviller.cryogenic.ui.screens.content.elements
 
+import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.net.Uri
 import android.util.Base64
+import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -50,89 +61,104 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.google.gson.JsonParser
 import com.russoviller.cryogenic.R
-import com.russoviller.cryogenic.ui.components.CryoButton
+import com.russoviller.cryogenic.path.createOkHttpClientBuilder
 import com.russoviller.cryogenic.ui.components.CryoGlassColors
-import com.russoviller.cryogenic.ui.components.SimpleTextInputField
 import com.russoviller.cryogenic.ui.components.cryoBackground
-import com.russoviller.cryogenic.ui.components.cryoBorderBrush
 import com.russoviller.cryogenic.ui.components.cryoChamferShape
 import com.russoviller.cryogenic.ui.components.cryoGlass
 import com.russoviller.cryogenic.ui.components.cryoGradient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
-import com.russoviller.cryogenic.ui.components.safeRadialGradient
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.util.concurrent.TimeUnit
 
-data class McSkinEntry(
-    val id: String,
-    val name: String,
-    val source: String,
-    val playerName: String? = null,
-    val textureUrl: String? = null,
-    val slim: Boolean? = null
-)
+/** Sites de skins abertos no navegador do Guarda-roupa. */
+private enum class SkinSite(val label: String, val url: String) {
+    NAMEMC("NameMC", "https://namemc.com/minecraft-skins"),
+    SKINDEX("Skindex", "https://www.minecraftskins.com/"),
+    NOVASKIN("NovaSkin", "https://minecraft.novaskin.me/"),
+    PLANET("Planet Minecraft", "https://www.planetminecraft.com/skins/"),
+    SKINMC("SkinMC", "https://skinmc.net/skins"),
+    HOW("Minecraft.How", "https://minecraft.how/skins")
+}
 
-class McSkinTexture(val bytes: ByteArray, val slim: Boolean, val face: ImageBitmap)
+/** Skin baixada, esperando a pessoa escolher Wide/Slim. */
+internal class PendingSkin(val bytes: ByteArray, val detectedSlim: Boolean, val face: ImageBitmap)
 
-/** Fonte da busca de skins. */
-enum class McSkinSource { ALL, LITTLESKIN, MINESKIN }
+/**
+ * Baixar arquivos de skin dos sites: PNG direto, data:/blob: (sites que geram a imagem na
+ * página) e validação de que o arquivo é mesmo uma skin do Minecraft.
+ */
+internal object SkinWebFetcher {
+    const val MAX_BYTES = 2 * 1024 * 1024
 
-object McSkinsRepository {
-    private const val AGENT = "CryogenicLauncher (+https://github.com/RussoViller/Cryogenic-Launcher)"
-    private const val MINESKIN_API = "https://api.mineskin.org/v2/skins"
-    private const val MOJANG_TEXTURES = "https://textures.minecraft.net/texture/"
+    private val client: OkHttpClient by lazy {
+        createOkHttpClientBuilder { it.callTimeout(30, TimeUnit.SECONDS) }.build()
+    }
 
-    val featured = listOf(
-        "Notch", "jeb_", "Dinnerbone", "Technoblade", "Dream", "Ph1LzA",
-        "Grian", "MumboJumbo", "Herobrine", "MHF_Alex", "MHF_Steve", "Tommyinnit"
-    ).map { McSkinEntry(id = "player_" + it.lowercase(), name = it, source = "Mojang", playerName = it) }
+    /** Endereço que pode ser um arquivo de skin (imagem PNG ou textura da Mojang). */
+    fun looksLikeSkinUrl(url: String): Boolean {
+        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return false
+        if (url.startsWith("data:image/png", ignoreCase = true)) return true
+        val host = uri.host?.lowercase().orEmpty()
+        val path = uri.path?.lowercase().orEmpty()
+        return path.endsWith(".png") || host == "textures.minecraft.net"
+    }
 
-    private fun get(url: String, timeout: Int = 7000): ByteArray? {
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = timeout
-            readTimeout = timeout
-            instanceFollowRedirects = true
-            setRequestProperty("User-Agent", AGENT)
-        }
-        return try {
-            if (connection.responseCode in 200..299) connection.inputStream.use { it.readBytes() } else null
-        } finally {
-            connection.disconnect()
+    fun decodeDataUrl(url: String): ByteArray? {
+        val comma = url.indexOf(',')
+        if (comma < 0 || !url.substring(0, comma).contains(";base64", ignoreCase = true)) return null
+        return runCatching { Base64.decode(url.substring(comma + 1), Base64.DEFAULT) }.getOrNull()
+            ?.takeIf { it.size in 1..MAX_BYTES }
+    }
+
+    /** Baixa com os cookies e o User-Agent do navegador (sites com Cloudflare/login). */
+    fun download(url: String, userAgent: String?, referer: String?): ByteArray? {
+        if (!url.startsWith("https://", true) && !url.startsWith("http://", true)) return null
+        val builder = Request.Builder().url(url)
+        userAgent?.takeIf { it.isNotBlank() }?.let { builder.header("User-Agent", it) }
+        referer?.takeIf { it.startsWith("http") }?.let { builder.header("Referer", it) }
+        CookieManager.getInstance().getCookie(url)?.let { builder.header("Cookie", it) }
+        return client.newCall(builder.build()).execute().use { response ->
+            if (!response.isSuccessful) return null
+            val body = response.body ?: return null
+            if (body.contentLength() > MAX_BYTES) return null
+            val bytes = body.byteStream().use { input ->
+                val out = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(16 * 1024)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    out.write(buf, 0, n)
+                    if (out.size() > MAX_BYTES) return null
+                }
+                out.toByteArray()
+            }
+            bytes
         }
     }
 
-    private fun json(url: String) = get(url)?.toString(Charsets.UTF_8)?.let { JsonParser.parseString(it) }
-
-    private fun faceOf(bitmap: Bitmap): ImageBitmap {
-        val scale = bitmap.width / 64
-        val out = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
-        val canvas = android.graphics.Canvas(out)
-        canvas.drawBitmap(bitmap, android.graphics.Rect(8 * scale, 8 * scale, 16 * scale, 16 * scale), android.graphics.Rect(0, 0, 8, 8), null)
-        if (bitmap.height == bitmap.width) {
-            canvas.drawBitmap(bitmap, android.graphics.Rect(40 * scale, 8 * scale, 48 * scale, 16 * scale), android.graphics.Rect(0, 0, 8, 8), null)
-        }
-        return out.asImageBitmap()
-    }
-
-    private fun texture(bytes: ByteArray, slim: Boolean?): McSkinTexture? {
+    /** Confere se é uma skin (PNG 64×64, 64×32 ou HD múltiplo de 64) e prepara a escolha. */
+    fun toPending(bytes: ByteArray): PendingSkin? {
+        val isPng = bytes.size > 8 && bytes[0] == 0x89.toByte() && bytes[1] == 'P'.code.toByte() &&
+            bytes[2] == 'N'.code.toByte() && bytes[3] == 'G'.code.toByte()
+        if (!isPng) return null
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        val w = bounds.outWidth
+        val h = bounds.outHeight
+        if (w < 64 || w > 1024 || w % 64 != 0 || (h != w && h * 2 != w)) return null
         val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
-        val valid = bitmap.width >= 64 && bitmap.width % 64 == 0 &&
-            (bitmap.height == bitmap.width || bitmap.height * 2 == bitmap.width)
-        if (!valid) return null
-        return McSkinTexture(bytes, slim ?: detectSlim(bitmap), faceOf(bitmap))
+        return PendingSkin(bytes, detectSlim(bitmap), faceOf(bitmap))
     }
 
-    /**
-     * Fontes que não informam o modelo (MineSkin): no modelo slim o braço tem 3 px de largura,
-     * então a coluna 54-55 da frente do braço direito fica transparente.
-     */
+    /** No modelo slim o braço tem 3 px: a coluna 54-55 da frente do braço direito fica transparente. */
     private fun detectSlim(bitmap: Bitmap): Boolean {
         if (bitmap.height != bitmap.width) return false
         val scale = bitmap.width / 64
@@ -144,492 +170,385 @@ object McSkinsRepository {
         }.getOrDefault(false)
     }
 
-    private fun resolvePlayer(name: String): McSkinTexture? {
-        runCatching {
-            val profile = json("https://api.mojang.com/users/profiles/minecraft/" + URLEncoder.encode(name, "UTF-8"))?.asJsonObject
-            val id = profile?.get("id")?.asString
-            if (id != null) {
-                val session = json("https://sessionserver.mojang.com/session/minecraft/profile/$id")?.asJsonObject
-                val value = session?.getAsJsonArray("properties")
-                    ?.firstOrNull { it.asJsonObject.get("name")?.asString == "textures" }
-                    ?.asJsonObject?.get("value")?.asString
-                if (value != null) {
-                    val decoded = JsonParser.parseString(String(Base64.decode(value, Base64.DEFAULT), Charsets.UTF_8)).asJsonObject
-                    val skin = decoded.getAsJsonObject("textures")?.getAsJsonObject("SKIN")
-                    val url = skin?.get("url")?.asString
-                    val slim = skin?.getAsJsonObject("metadata")?.get("model")?.asString == "slim"
-                    if (url != null) {
-                        get(url.replace("http://", "https://"))?.let { bytes -> texture(bytes, slim)?.let { return it } }
-                    }
-                }
-            }
-        }
-        return runCatching {
-            get("https://mc-heads.net/skin/" + URLEncoder.encode(name, "UTF-8"))?.let { texture(it, false) }
-        }.getOrNull()
-    }
-
-    fun load(entry: McSkinEntry): McSkinTexture? = when {
-        entry.playerName != null -> resolvePlayer(entry.playerName)
-        entry.textureUrl != null -> runCatching { get(entry.textureUrl)?.let { texture(it, entry.slim) } }.getOrNull()
-        else -> null
-    }
-
-    /** Skins mostradas antes de buscar, conforme a fonte escolhida. */
-    fun browse(source: McSkinSource): List<McSkinEntry> = when (source) {
-        McSkinSource.ALL -> featured
-        McSkinSource.LITTLESKIN -> littleSkin("")
-        //Sem busca, o MineSkin devolve as mais recentes; as sem nome costumam ser de plugins de servidor
-        McSkinSource.MINESKIN -> mineSkin("", 48).filter { it.name.isNotBlank() }.take(24)
-    }
-
-    fun search(query: String, source: McSkinSource = McSkinSource.ALL): List<McSkinEntry> {
-        val clean = query.trim()
-        if (clean.isEmpty()) return emptyList()
-        val results = ArrayList<McSkinEntry>()
-        if (source == McSkinSource.ALL && clean.matches(Regex("^[A-Za-z0-9_]{2,16}$"))) {
-            results.add(McSkinEntry(id = "player_" + clean.lowercase(), name = clean, source = "Mojang", playerName = clean))
-        }
-        if (source != McSkinSource.MINESKIN) results += littleSkin(clean)
-        if (source != McSkinSource.LITTLESKIN) results += mineSkin(clean, 24)
-        return results.distinctBy { it.id }
-    }
-
-    private fun littleSkin(keyword: String): List<McSkinEntry> {
-        val results = ArrayList<McSkinEntry>()
-        runCatching {
-            val root = json(
-                "https://littleskin.cn/skinlib/list?filter=skin&sort=likes&page=1&keyword=" + URLEncoder.encode(keyword, "UTF-8")
-            )?.asJsonObject
-            val data = root?.getAsJsonArray("data")
-            if (data != null) {
-                for (i in 0 until minOf(data.size(), 18)) {
-                    val item = data[i].asJsonObject
-                    val tid = item.get("tid")?.asInt ?: continue
-                    val name = item.get("name")?.asString ?: "#$tid"
-                    val slim = item.get("type")?.asString.equals("alex", ignoreCase = true)
-                    val hash = runCatching {
-                        json("https://littleskin.cn/skinlib/info/$tid")?.asJsonObject?.get("hash")?.asString
-                    }.getOrNull() ?: continue
-                    results.add(
-                        McSkinEntry(
-                            id = "ls_$tid",
-                            name = name,
-                            source = "LittleSkin",
-                            textureUrl = "https://littleskin.cn/textures/$hash",
-                            slim = slim
-                        )
-                    )
-                }
-            }
-        }
-        return results
-    }
-
-    /** Galeria pública do MineSkin (texturas hospedadas nos servidores da Mojang). */
-    private fun mineSkin(keyword: String, size: Int): List<McSkinEntry> {
-        val results = ArrayList<McSkinEntry>()
-        runCatching {
-            val url = buildString {
-                append(MINESKIN_API).append("?size=").append(size)
-                if (keyword.isNotEmpty()) append("&filter=").append(URLEncoder.encode(keyword, "UTF-8"))
-            }
-            val skins = json(url)?.asJsonObject?.getAsJsonArray("skins") ?: return@runCatching
-            val seen = HashSet<String>()
-            for (element in skins) {
-                val item = element.asJsonObject
-                val hash = item.get("texture")?.takeIf { !it.isJsonNull }?.asString ?: continue
-                if (!hash.matches(Regex("^[0-9a-f]{20,80}$")) || !seen.add(hash)) continue
-                val uuid = item.get("uuid")?.takeIf { !it.isJsonNull }?.asString ?: hash
-                val name = item.get("name")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
-                results.add(
-                    McSkinEntry(
-                        id = "ms_$uuid",
-                        name = name,
-                        source = "MineSkin",
-                        textureUrl = MOJANG_TEXTURES + hash,
-                        slim = null
-                    )
-                )
-            }
-        }
-        return results
+    private fun faceOf(bitmap: Bitmap): ImageBitmap {
+        val scale = bitmap.width / 64
+        val out = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(out)
+        val dst = android.graphics.Rect(0, 0, 8, 8)
+        canvas.drawBitmap(bitmap, android.graphics.Rect(8 * scale, 8 * scale, 16 * scale, 16 * scale), dst, null)
+        canvas.drawBitmap(bitmap, android.graphics.Rect(40 * scale, 8 * scale, 48 * scale, 16 * scale), dst, null)
+        return out.asImageBitmap()
     }
 }
 
+/** Ponte JS: recebe a imagem de links blob: (criados pela página) em Base64. */
+private class SkinBlobBridge(private val onBytes: (ByteArray?) -> Unit) {
+    @JavascriptInterface
+    fun onBlob(dataUrl: String?) {
+        onBytes(dataUrl?.let { SkinWebFetcher.decodeDataUrl(it) })
+    }
+}
+
+/**
+ * Sites de skins dentro do launcher: a pessoa navega normalmente e, ao tocar em Download,
+ * o PNG é interceptado, validado e vai direto para o Guarda-roupa (escolhendo Wide/Slim).
+ */
+@SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
 @Composable
 fun McSkinsDialog(
     onDismiss: () -> Unit,
     onPick: (ByteArray, Boolean) -> Unit
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
-    var query by remember { mutableStateOf("") }
-    var searching by remember { mutableStateOf(false) }
-    var results by remember { mutableStateOf<List<McSkinEntry>?>(null) }
-    var source by remember { mutableStateOf(McSkinSource.ALL) }
-    var browsed by remember { mutableStateOf<List<McSkinEntry>?>(null) }
-    var browsing by remember { mutableStateOf(false) }
-    val textures = remember { mutableStateMapOf<String, McSkinTexture?>() }
-    val loading = remember { mutableStateMapOf<String, Boolean>() }
-    val added = remember { mutableStateMapOf<String, Boolean>() }
+    val currentOnPick by rememberUpdatedState(onPick)
 
-    fun runSearch() {
-        val text = query.trim()
-        if (text.isEmpty()) {
-            results = null
+    var site by remember { mutableStateOf(SkinSite.NAMEMC) }
+    var webView by remember { mutableStateOf<WebView?>(null) }
+    var progress by remember { mutableIntStateOf(0) }
+    var pageHost by remember { mutableStateOf("") }
+    var canGoBack by remember { mutableStateOf(false) }
+    var pending by remember { mutableStateOf<PendingSkin?>(null) }
+    var fetching by remember { mutableStateOf(false) }
+
+    val notSkin = stringResource(R.string.cryo_skinweb_not_skin)
+    val failed = stringResource(R.string.cryo_skinweb_failed)
+    val added = stringResource(R.string.cryo_skinweb_added)
+
+    fun handleBytes(bytes: ByteArray?, silentIfNotSkin: Boolean = false): Boolean {
+        val skin = bytes?.let { SkinWebFetcher.toPending(it) }
+        if (skin != null) {
+            pending = skin
+            return true
+        }
+        if (!silentIfNotSkin) Toast.makeText(context, if (bytes == null) failed else notSkin, Toast.LENGTH_SHORT).show()
+        return false
+    }
+
+    /** Baixa um endereço; com [navigateIfNotSkin] o navegador abre a página se não for skin. */
+    fun fetchUrl(url: String, navigateIfNotSkin: Boolean = false) {
+        val view = webView ?: return
+        if (fetching) return
+        val ua = view.settings.userAgentString
+        val referer = view.url
+        if (url.startsWith("data:", true)) {
+            handleBytes(SkinWebFetcher.decodeDataUrl(url))
             return
         }
-        searching = true
-        focusManager.clearFocus()
+        if (url.startsWith("blob:", true)) {
+            //o blob só existe dentro da página: lê com JS e devolve em Base64
+            val js = "(function(){fetch(${org.json.JSONObject.quote(url)}).then(function(r){return r.blob();})" +
+                ".then(function(b){var f=new FileReader();f.onloadend=function(){CryoSkinBridge.onBlob(f.result);};f.readAsDataURL(b);})" +
+                ".catch(function(){CryoSkinBridge.onBlob(null);});})();"
+            view.evaluateJavascript(js, null)
+            return
+        }
+        fetching = true
         scope.launch {
-            val found = withContext(Dispatchers.IO) { runCatching { McSkinsRepository.search(text, source) }.getOrDefault(emptyList()) }
-            results = found
-            searching = false
+            val bytes = withContext(Dispatchers.IO) { runCatching { SkinWebFetcher.download(url, ua, referer) }.getOrNull() }
+            fetching = false
+            val ok = handleBytes(bytes, silentIfNotSkin = navigateIfNotSkin)
+            if (!ok && navigateIfNotSkin) webView?.loadUrl(url)
         }
     }
 
-    //Lista inicial de cada fonte (antes de buscar)
-    androidx.compose.runtime.LaunchedEffect(source) {
-        browsed = null
-        if (source == McSkinSource.ALL) return@LaunchedEffect
-        browsing = true
-        browsed = withContext(Dispatchers.IO) { runCatching { McSkinsRepository.browse(source) }.getOrDefault(emptyList()) }
-        browsing = false
-    }
-
-    val entries = results ?: if (source == McSkinSource.ALL) McSkinsRepository.featured else browsed.orEmpty()
-    val gridState = remember(results) { androidx.compose.foundation.lazy.grid.LazyGridState() }
-
-    androidx.compose.runtime.LaunchedEffect(entries) {
-        val gate = kotlinx.coroutines.sync.Semaphore(4)
-        entries.filter { !textures.containsKey(it.id) && loading[it.id] != true }.forEach { entry ->
-            loading[entry.id] = true
-            launch {
-                gate.acquire()
-                try {
-                    val tex = withContext(Dispatchers.IO) { runCatching { McSkinsRepository.load(entry) }.getOrNull() }
-                    textures[entry.id] = tex
-                } finally {
-                    loading[entry.id] = false
-                    gate.release()
-                }
+    DisposableEffect(Unit) {
+        onDispose {
+            webView?.apply {
+                stopLoading()
+                setDownloadListener(null)
+                removeJavascriptInterface("CryoSkinBridge")
+                destroy()
             }
+            webView = null
         }
     }
 
     Dialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            //voltar: primeiro volta as páginas, depois fecha
+            val view = webView
+            if (pending != null) pending = null
+            else if (view != null && view.canGoBack()) view.goBack()
+            else onDismiss()
+        },
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Column(
             modifier = Modifier
-                .padding(12.dp)
-                .fillMaxWidth(0.9f)
-                .fillMaxHeight()
-                .cryoGlass(shape = cryoChamferShape(24.dp), cornerRadius = 24.dp, opaque = true)
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(10.dp)
+                .fillMaxSize()
+                .cryoGlass(shape = cryoChamferShape(22.dp), cornerRadius = 22.dp, opaque = true)
+                .padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(cryoChamferShape(10.dp))
-                        .cryoBackground(cryoGradient()),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        modifier = Modifier.size(22.dp),
-                        painter = painterResource(R.drawable.ic_checkroom),
-                        contentDescription = null,
-                        tint = CryoGlassColors.Deep
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.cryo_mcskins_kicker),
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 2.sp),
-                        color = CryoGlassColors.Ice
-                    )
-                    Text(
-                        text = stringResource(R.string.cryo_mcskins_title),
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Black,
-                            brush = Brush.horizontalGradient(listOf(Color.White, CryoGlassColors.Ice))
-                        )
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.06f))
-                        .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.5f), CircleShape)
-                        .clickable(onClick = onDismiss),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        modifier = Modifier.size(18.dp),
-                        painter = painterResource(R.drawable.ic_close),
-                        contentDescription = stringResource(R.string.generic_close),
-                        tint = CryoGlassColors.Ice
-                    )
-                }
-            }
+            //barra: navegação, título e fechar
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                SimpleTextInputField(
-                    modifier = Modifier.weight(1f),
-                    value = query,
-                    onValueChange = { query = it },
-                    singleLine = true,
-                    hint = {
-                        Text(
-                            text = stringResource(R.string.cryo_mcskins_search_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = CryoGlassColors.Frost.copy(alpha = 0.5f)
-                        )
-                    }
-                )
-                CryoButton(
-                    enabled = !searching,
-                    onClick = { runSearch() }
-                ) {
-                    if (searching) {
-                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = CryoGlassColors.Deep)
-                    } else {
-                        Icon(
-                            modifier = Modifier.size(18.dp),
-                            painter = painterResource(R.drawable.ic_search),
-                            contentDescription = null
-                        )
-                    }
-                    Text(text = stringResource(R.string.cryo_mcskins_search))
-                }
-            }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                McSkinSource.entries.forEach { option ->
-                    McSourceTab(
-                        label = when (option) {
-                            McSkinSource.ALL -> stringResource(R.string.cryo_mcskins_source_all)
-                            McSkinSource.LITTLESKIN -> "LittleSkin"
-                            McSkinSource.MINESKIN -> "MineSkin"
-                        },
-                        selected = source == option,
-                        onClick = {
-                            if (source != option) {
-                                source = option
-                                if (query.isNotBlank()) runSearch() else results = null
-                            }
-                        }
+                RoundIconButton(R.drawable.ic_arrow_back, enabled = canGoBack) { webView?.goBack() }
+                RoundIconButton(R.drawable.ic_refresh) { webView?.reload() }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.cryo_skinweb_title),
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Black,
+                            brush = Brush.horizontalGradient(listOf(Color.White, CryoGlassColors.Ice))
+                        ),
+                        maxLines = 1
+                    )
+                    Text(
+                        text = pageHost.ifEmpty { site.label },
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                        color = CryoGlassColors.Frost.copy(alpha = 0.7f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
+                RoundIconButton(R.drawable.ic_close) { onDismiss() }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    modifier = Modifier.weight(1f),
-                    text = (if (results == null) stringResource(R.string.cryo_mcskins_featured)
-                    else stringResource(R.string.cryo_mcskins_results, entries.size)).uppercase(),
-                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp, fontWeight = FontWeight.Black),
-                    color = CryoGlassColors.Ice
-                )
-                if (results != null) {
+            //atalhos dos sites
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                SkinSite.entries.forEach { option ->
+                    val selected = option == site
                     Text(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(50))
+                            .then(
+                                if (selected) Modifier.cryoBackground(cryoGradient())
+                                else Modifier
+                                    .background(Color.White.copy(alpha = 0.05f))
+                                    .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.4f), RoundedCornerShape(50))
+                            )
                             .clickable {
-                                results = null
-                                query = ""
+                                site = option
+                                webView?.loadUrl(option.url)
                             }
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        text = stringResource(R.string.cryo_mcskins_back_featured),
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        text = option.label,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = CryoGlassColors.Aurora
+                        color = if (selected) CryoGlassColors.Deep else CryoGlassColors.Frost,
+                        maxLines = 1
                     )
                 }
             }
-            Box(modifier = Modifier.weight(1f)) {
-                if (entries.isEmpty() && (browsing || searching)) {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center).size(28.dp), strokeWidth = 2.dp)
-                } else if (entries.isEmpty()) {
-                    Text(
-                        modifier = Modifier.align(Alignment.Center),
-                        text = stringResource(R.string.cryo_mcskins_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = CryoGlassColors.Frost.copy(alpha = 0.7f)
-                    )
-                } else {
-                    LazyVerticalGrid(
-                        modifier = Modifier.fillMaxSize(),
-                        state = gridState,
-                        columns = GridCells.Adaptive(124.dp),
-                        contentPadding = PaddingValues(2.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        items(entries, key = { it.id }, contentType = { "skin" }) { entry ->
-                            McSkinTile(
-                                entry = entry,
-                                texture = textures[entry.id],
-                                loading = loading[entry.id] != false && !textures.containsKey(entry.id),
-                                added = added[entry.id] == true,
-                                onClick = {
-                                    val tex = textures[entry.id] ?: return@McSkinTile
-                                    onPick(tex.bytes, tex.slim)
-                                    added[entry.id] = true
+            Text(
+                text = stringResource(R.string.cryo_skinweb_hint),
+                style = MaterialTheme.typography.labelSmall,
+                color = CryoGlassColors.Ice.copy(alpha = 0.85f)
+            )
+            if (progress in 1..99 || fetching) {
+                LinearProgressIndicator(
+                    progress = { if (fetching) 1f else progress / 100f },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(2.dp),
+                    color = CryoGlassColors.Ice,
+                    trackColor = Color.Transparent
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+            ) {
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { ctx ->
+                        WebView(ctx).apply {
+                            settings.javaScriptEnabled = true
+                            settings.domStorageEnabled = true
+                            settings.useWideViewPort = true
+                            settings.loadWithOverviewMode = true
+                            settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                            settings.setSupportMultipleWindows(false)
+                            settings.javaScriptCanOpenWindowsAutomatically = false
+                            settings.allowFileAccess = false
+                            settings.allowContentAccess = false
+                            CookieManager.getInstance().setAcceptCookie(true)
+                            CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                            addJavascriptInterface(SkinBlobBridge { bytes ->
+                                post { handleBytes(bytes) }
+                            }, "CryoSkinBridge")
+                            webChromeClient = object : WebChromeClient() {
+                                override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                                    progress = newProgress
                                 }
-                            )
+                            }
+                            webViewClient = object : WebViewClient() {
+                                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                                    val url = request.url.toString()
+                                    if (!url.startsWith("http", true) && !url.startsWith("data:", true) && !url.startsWith("blob:", true)) {
+                                        return true //intent:, market: etc. ficam bloqueados
+                                    }
+                                    //link para o PNG da skin: baixa; se não for skin, abre a página
+                                    if (request.isForMainFrame && SkinWebFetcher.looksLikeSkinUrl(url)) {
+                                        fetchUrl(url, navigateIfNotSkin = url.startsWith("http", true))
+                                        return true
+                                    }
+                                    return false
+                                }
+
+                                override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+                                    canGoBack = view.canGoBack()
+                                    pageHost = url?.let { runCatching { Uri.parse(it).host }.getOrNull() }.orEmpty()
+                                }
+
+                                override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail?): Boolean {
+                                    //processo da página morreu: sem true o Android fecha o launcher
+                                    runCatching { (view.parent as? android.view.ViewGroup)?.removeView(view); view.destroy() }
+                                    if (webView === view) webView = null
+                                    return true
+                                }
+                            }
+                            setDownloadListener { url, _, _, _, _ ->
+                                fetchUrl(url)
+                            }
+                            loadUrl(site.url)
+                            webView = this
                         }
                     }
-                }
+                )
             }
-            Text(
-                text = stringResource(R.string.cryo_mcskins_note),
-                style = MaterialTheme.typography.labelSmall,
-                color = CryoGlassColors.Frost.copy(alpha = 0.65f)
+        }
+
+        pending?.let { skin ->
+            SkinModelPicker(
+                skin = skin,
+                onPick = { slim ->
+                    currentOnPick(skin.bytes, slim)
+                    pending = null
+                    Toast.makeText(context, added, Toast.LENGTH_SHORT).show()
+                },
+                onCancel = { pending = null }
             )
         }
     }
 }
 
 @Composable
-private fun McSkinTile(
-    entry: McSkinEntry,
-    texture: McSkinTexture?,
-    loading: Boolean,
-    added: Boolean,
-    onClick: () -> Unit
-) {
-    val shape = cryoChamferShape(12.dp)
-    val available = texture != null
-    Column(
+private fun RoundIconButton(icon: Int, enabled: Boolean = true, onClick: () -> Unit) {
+    Box(
         modifier = Modifier
-            .fillMaxWidth()
-            .height(196.dp)
-            .clip(shape)
-            .background(Brush.verticalGradient(listOf(CryoGlassColors.Navy.copy(alpha = 0.85f), CryoGlassColors.Deep)))
-            .border(if (added) 1.5.dp else 1.dp, if (added) cryoBorderBrush(1.5f) else cryoBorderBrush(0.6f), shape)
-            .clickable(enabled = available, onClick = onClick)
-            .padding(10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+            .size(36.dp)
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = 0.06f))
+            .border(1.dp, CryoGlassColors.Ice.copy(alpha = if (enabled) 0.5f else 0.2f), CircleShape)
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(safeRadialGradient(listOf(CryoGlassColors.Ice.copy(alpha = 0.25f), CryoGlassColors.Deep))),
-            contentAlignment = Alignment.Center
-        ) {
-            when {
-                texture != null -> Image(
-                    modifier = Modifier.size(48.dp),
-                    bitmap = texture.face,
-                    contentDescription = null,
-                    filterQuality = FilterQuality.None
-                )
-                loading -> CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
-                else -> Icon(
-                    modifier = Modifier.size(22.dp),
-                    painter = painterResource(R.drawable.ic_warning_outlined),
-                    contentDescription = null,
-                    tint = CryoGlassColors.Frost.copy(alpha = 0.5f)
-                )
-            }
-            if (added) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(3.dp)
-                        .size(18.dp)
-                        .clip(CircleShape)
-                        .cryoBackground(cryoGradient()),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        modifier = Modifier.size(12.dp),
-                        painter = painterResource(R.drawable.ic_check),
-                        contentDescription = null,
-                        tint = CryoGlassColors.Deep
-                    )
-                }
-            }
-        }
-        Text(
-            text = entry.name.ifBlank { "MineSkin" },
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = Color.White,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+        Icon(
+            modifier = Modifier.size(18.dp),
+            painter = painterResource(icon),
+            contentDescription = null,
+            tint = CryoGlassColors.Ice.copy(alpha = if (enabled) 1f else 0.4f)
         )
-        Row(
-            modifier = Modifier.height(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            McChip(
-                when (entry.source) {
-                    "LittleSkin" -> "LSKIN"
-                    "MineSkin" -> "MSKIN"
-                    else -> entry.source.uppercase()
-                }
-            )
-            texture?.let { McChip(if (it.slim) "SLIM" else "WIDE") }
-        }
-        Spacer(modifier = Modifier.weight(1f))
-        Box(
+    }
+}
+
+/** Escolha Wide/Slim da skin baixada (o modelo detectado vem marcado). */
+@Composable
+private fun SkinModelPicker(
+    skin: PendingSkin,
+    onPick: (slim: Boolean) -> Unit,
+    onCancel: () -> Unit
+) {
+    Dialog(onDismissRequest = onCancel) {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(26.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .then(
-                    if (added) Modifier.background(CryoGlassColors.Aurora.copy(alpha = 0.18f))
-                    else Modifier.cryoBackground(cryoGradient())
-                ),
-            contentAlignment = Alignment.Center
+                .width(320.dp)
+                .cryoGlass(shape = cryoChamferShape(20.dp), cornerRadius = 20.dp, opaque = true)
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = if (added) stringResource(R.string.cryo_mcskins_added) else stringResource(R.string.cryo_mcskins_add),
-                style = MaterialTheme.typography.labelMedium.copy(shadow = null),
+                text = stringResource(R.string.cryo_skinweb_pick_title),
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Black,
-                color = if (added) CryoGlassColors.Aurora else CryoGlassColors.Deep
+                color = Color.White
+            )
+            Image(
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .border(1.5.dp, CryoGlassColors.Ice, RoundedCornerShape(10.dp)),
+                bitmap = skin.face,
+                contentDescription = null,
+                filterQuality = FilterQuality.None
+            )
+            Text(
+                text = stringResource(R.string.cryo_skinweb_pick_text),
+                style = MaterialTheme.typography.bodySmall,
+                color = CryoGlassColors.Frost
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ModelOption(
+                    modifier = Modifier.weight(1f),
+                    text = stringResource(R.string.cryo_skinweb_wide),
+                    detected = !skin.detectedSlim,
+                    onClick = { onPick(false) }
+                )
+                ModelOption(
+                    modifier = Modifier.weight(1f),
+                    text = stringResource(R.string.cryo_skinweb_slim),
+                    detected = skin.detectedSlim,
+                    onClick = { onPick(true) }
+                )
+            }
+            Text(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(onClick = onCancel)
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                text = stringResource(R.string.generic_cancel),
+                style = MaterialTheme.typography.labelLarge,
+                color = CryoGlassColors.Frost.copy(alpha = 0.8f)
             )
         }
     }
 }
 
 @Composable
-private fun McSourceTab(label: String, selected: Boolean, onClick: () -> Unit) {
-    Text(
-        modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
+private fun ModelOption(modifier: Modifier, text: String, detected: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Column(
+        modifier = modifier
+            .clip(shape)
             .then(
-                if (selected) Modifier.cryoBackground(cryoGradient())
+                if (detected) Modifier.cryoBackground(cryoGradient())
                 else Modifier
                     .background(Color.White.copy(alpha = 0.05f))
-                    .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                    .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.5f), shape)
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        text = label,
-        style = MaterialTheme.typography.labelMedium.copy(shadow = null),
-        fontWeight = FontWeight.Black,
-        color = if (selected) CryoGlassColors.Deep else CryoGlassColors.Frost
-    )
-}
-
-@Composable
-private fun McChip(text: String) {
-    com.russoviller.cryogenic.ui.components.CryoTag(text = text, fontSize = 9.sp)
+            .padding(vertical = 10.dp, horizontal = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Black,
+            color = if (detected) CryoGlassColors.Deep else Color.White,
+            maxLines = 1
+        )
+        if (detected) {
+            Text(
+                text = stringResource(R.string.cryo_skinweb_detected).uppercase(),
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 1.sp),
+                fontWeight = FontWeight.Bold,
+                color = CryoGlassColors.Deep.copy(alpha = 0.8f)
+            )
+        }
+    }
 }

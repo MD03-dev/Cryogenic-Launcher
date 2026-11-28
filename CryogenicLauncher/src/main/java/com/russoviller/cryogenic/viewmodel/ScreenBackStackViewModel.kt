@@ -34,6 +34,8 @@ class ScreenBackStackViewModel : ViewModel() {
     val downloadGameScreen = NestedNavKey.DownloadGame()
     /** 下载整合包屏幕 */
     val downloadModPackScreen = NestedNavKey.DownloadModPack()
+    /** Aba Otimização (modpack ZALITH OPTIMIZED) */
+    val downloadOptimizationScreen = NestedNavKey.DownloadModPack(optimization = true)
     /** 下载模组屏幕 */
     val downloadModScreen = NestedNavKey.DownloadMod()
     /** 下载资源包屏幕 */

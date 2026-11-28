@@ -3040,4 +3040,15 @@
     <string name="cryo_configs_huds_empty">未找到 HUD。</string>
     <string name="cryo_configs_huds_label">HUD</string>
     <string name="cryo_configs_huds_applied">已安装 %1$d 个 HUD。</string>
+    <string name="cryo_skinweb_title">皮肤网站</string>
+    <string name="cryo_skinweb_hint">打开一个皮肤并点击下载：它会直接进入衣柜。</string>
+    <string name="cryo_skinweb_pick_title">添加到衣柜</string>
+    <string name="cryo_skinweb_pick_text">这个皮肤使用哪种手臂模型？</string>
+    <string name="cryo_skinweb_wide">Wide (Steve)</string>
+    <string name="cryo_skinweb_slim">Slim (Alex)</string>
+    <string name="cryo_skinweb_detected">已检测</string>
+    <string name="cryo_skinweb_added">皮肤已添加到衣柜</string>
+    <string name="cryo_skinweb_not_skin">此文件不是 Minecraft 皮肤（64×64 PNG）。</string>
+    <string name="cryo_skinweb_failed">无法下载此文件。</string>
+    <string name="cryo_download_category_optimization">优化</string>
 </resources>

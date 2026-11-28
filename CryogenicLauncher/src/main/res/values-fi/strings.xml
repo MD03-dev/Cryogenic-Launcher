@@ -3041,4 +3041,15 @@
     <string name="cryo_configs_huds_empty">HUDeja ei löytynyt.</string>
     <string name="cryo_configs_huds_label">HUDit</string>
     <string name="cryo_configs_huds_applied">%1$d HUD(ia) asennettu.</string>
+    <string name="cryo_skinweb_title">Skin-sivustot</string>
+    <string name="cryo_skinweb_hint">Avaa skin ja napauta Lataa: se menee suoraan Vaatekaappiin.</string>
+    <string name="cryo_skinweb_pick_title">Lisää Vaatekaappiin</string>
+    <string name="cryo_skinweb_pick_text">Mitä käsimallia tämä skin käyttää?</string>
+    <string name="cryo_skinweb_wide">Wide (Steve)</string>
+    <string name="cryo_skinweb_slim">Slim (Alex)</string>
+    <string name="cryo_skinweb_detected">Tunnistettu</string>
+    <string name="cryo_skinweb_added">Skin lisätty Vaatekaappiin</string>
+    <string name="cryo_skinweb_not_skin">Tämä tiedosto ei ole Minecraft-skin (PNG 64×64).</string>
+    <string name="cryo_skinweb_failed">Tiedostoa ei voitu ladata.</string>
+    <string name="cryo_download_category_optimization">Optimointi</string>
 </resources>
