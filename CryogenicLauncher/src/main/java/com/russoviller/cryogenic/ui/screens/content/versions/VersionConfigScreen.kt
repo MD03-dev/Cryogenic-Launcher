@@ -398,7 +398,10 @@ private fun UltraSection(
     }
 }
 
-/** Linha de opção com título, descrição e o controle à direita. */
+/**
+ * Opção com título e descrição em cima e o controle embaixo, na largura toda
+ * (lado a lado o texto ficava espremido, uma sílaba por linha, em telas estreitas).
+ */
 @Composable
 private fun OptionRow(
     title: String,
@@ -406,15 +409,14 @@ private fun OptionRow(
     modifier: Modifier = Modifier,
     control: @Composable () -> Unit
 ) {
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .ultraInset()
             .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Black, color = Color.White)
             summary?.let {
                 Text(text = it, style = MaterialTheme.typography.labelSmall, color = CryoGlassColors.Frost.copy(alpha = 0.75f))
@@ -435,7 +437,7 @@ private fun TriStateRow(
     var value by remember { mutableStateOf(current) }
     OptionRow(title = title, summary = summary) {
         UltraSegmented(
-            modifier = Modifier.width(330.dp),
+            modifier = Modifier.fillMaxWidth(),
             options = SettingState.entries,
             selected = value,
             label = { stringResource(it.textRes) },

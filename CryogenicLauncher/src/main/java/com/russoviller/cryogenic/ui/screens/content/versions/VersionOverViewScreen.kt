@@ -314,11 +314,17 @@ private fun VersionInfoLayout(
         value = kotlinx.coroutines.withContext(Dispatchers.IO) { countVersionContent(version) }
     }
 
-    Row(
-        modifier = modifier
+    //tela estreita: o resumo vai para baixo (do lado ele espremia o nome)
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+    val wide = maxWidth >= 760.dp
+    Column(
+        modifier = Modifier
             .fillMaxWidth()
             .ultraPanel(shape = ultraShape(26.dp, 8.dp))
             .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+    Row(
         horizontalArrangement = Arrangement.spacedBy(18.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -420,20 +426,33 @@ private fun VersionInfoLayout(
             }
         }
 
-        //resumo do conteúdo
-        Column(
-            modifier = Modifier.width(250.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                UltraStat(counts?.mods?.toString() ?: "—", stringResource(R.string.download_category_mod), R.drawable.ic_extension_outlined, Modifier.weight(1f))
-                UltraStat(counts?.saves?.toString() ?: "—", stringResource(R.string.download_category_saves), R.drawable.ic_public, Modifier.weight(1f))
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                UltraStat(counts?.packs?.toString() ?: "—", stringResource(R.string.download_category_resource_pack), R.drawable.ic_format_paint_outlined, Modifier.weight(1f))
-                UltraStat(counts?.shaders?.toString() ?: "—", stringResource(R.string.download_category_shaders), R.drawable.ic_lightbulb, Modifier.weight(1f))
+        //resumo do conteúdo (ao lado, em tela larga)
+        if (wide) {
+            Column(
+                modifier = Modifier.width(250.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    UltraStat(counts?.mods?.toString() ?: "—", stringResource(R.string.download_category_mod), R.drawable.ic_extension_outlined, Modifier.weight(1f))
+                    UltraStat(counts?.saves?.toString() ?: "—", stringResource(R.string.download_category_saves), R.drawable.ic_public, Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    UltraStat(counts?.packs?.toString() ?: "—", stringResource(R.string.download_category_resource_pack), R.drawable.ic_format_paint_outlined, Modifier.weight(1f))
+                    UltraStat(counts?.shaders?.toString() ?: "—", stringResource(R.string.download_category_shaders), R.drawable.ic_lightbulb, Modifier.weight(1f))
+                }
             }
         }
+    }
+    //resumo embaixo, numa linha só, em tela estreita
+    if (!wide) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            UltraStat(counts?.mods?.toString() ?: "—", stringResource(R.string.download_category_mod), R.drawable.ic_extension_outlined, Modifier.weight(1f))
+            UltraStat(counts?.saves?.toString() ?: "—", stringResource(R.string.download_category_saves), R.drawable.ic_public, Modifier.weight(1f))
+            UltraStat(counts?.packs?.toString() ?: "—", stringResource(R.string.download_category_resource_pack), R.drawable.ic_format_paint_outlined, Modifier.weight(1f))
+            UltraStat(counts?.shaders?.toString() ?: "—", stringResource(R.string.download_category_shaders), R.drawable.ic_lightbulb, Modifier.weight(1f))
+        }
+    }
+    }
     }
 }
 
