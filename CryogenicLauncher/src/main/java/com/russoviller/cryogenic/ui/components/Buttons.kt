@@ -231,7 +231,8 @@ fun BaseIconTextButton(
     enabled: Boolean = true,
     onLongClick: () -> Unit = {},
 ) {
-    val pill = androidx.compose.foundation.shape.RoundedCornerShape(50)
+    val ultra = LocalCryoUltra.current
+    val pill = if (ultra) androidx.compose.foundation.shape.RoundedCornerShape(12.dp) else androidx.compose.foundation.shape.RoundedCornerShape(50)
     val fillFactor = cryoFillFactor().coerceAtMost(1f)
     Row(
         modifier = modifier
@@ -239,7 +240,10 @@ fun BaseIconTextButton(
             .defaultMinSize(minHeight = 36.dp)
             .clip(pill)
             .background(
-                androidx.compose.ui.graphics.Brush.verticalGradient(
+                if (ultra) androidx.compose.ui.graphics.Brush.linearGradient(
+                    listOf(CryoGlassColors.Ice.copy(alpha = 0.16f), CryoGlassColors.Deep.copy(alpha = 0.7f))
+                )
+                else androidx.compose.ui.graphics.Brush.verticalGradient(
                     listOf(
                         CryoGlassColors.Ice.copy(alpha = 0.10f + 0.10f * fillFactor),
                         CryoGlassColors.Navy.copy(alpha = 0.30f + 0.35f * fillFactor)
@@ -255,7 +259,7 @@ fun BaseIconTextButton(
         Box(
             modifier = Modifier
                 .size(28.dp)
-                .clip(CircleShape)
+                .clip(if (ultra) androidx.compose.foundation.shape.RoundedCornerShape(8.dp) else CircleShape)
                 .cryoBackground(cryoGradient()),
             contentAlignment = Alignment.Center
         ) {
@@ -281,18 +285,21 @@ fun CryoIconButton(
     colors: androidx.compose.material3.IconButtonColors? = null,
     content: @Composable () -> Unit
 ) {
+    val ultra = LocalCryoUltra.current
+    val btnShape = if (ultra) androidx.compose.foundation.shape.RoundedCornerShape(12.dp) else CircleShape
     Box(
         modifier = modifier
             .padding(3.dp)
             .size(38.dp)
             .alpha(if (enabled) 1f else DisabledAlpha)
-            .clip(CircleShape)
+            .clip(btnShape)
             .background(
                 androidx.compose.ui.graphics.Brush.linearGradient(
-                    listOf(CryoGlassColors.Ice.copy(alpha = 0.16f), CryoGlassColors.Navy.copy(alpha = 0.45f))
+                    if (ultra) listOf(CryoGlassColors.Ice.copy(alpha = 0.18f), CryoGlassColors.Deep.copy(alpha = 0.7f))
+                    else listOf(CryoGlassColors.Ice.copy(alpha = 0.16f), CryoGlassColors.Navy.copy(alpha = 0.45f))
                 )
             )
-            .border(1.dp, cryoBorderBrush(), CircleShape)
+            .border(1.dp, cryoBorderBrush(), btnShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {

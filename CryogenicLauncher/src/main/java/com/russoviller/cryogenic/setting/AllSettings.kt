@@ -694,6 +694,9 @@ object AllSettings : SettingsRegistry() {
 
     val cryoWardrobeFrozen = boolSetting("cryoWardrobeFrozen", false)
 
+    /** Tela de versões em cartões quadrados (false = lista retangular) */
+    val cryoVersionsGrid = boolSetting("cryoVersionsGrid", false)
+
     val cryoAccountPanelSide = enumSetting("cryoAccountPanelSide", ActionMenuSide.START)
 
     /**

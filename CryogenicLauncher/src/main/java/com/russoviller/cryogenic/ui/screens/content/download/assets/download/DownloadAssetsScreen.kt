@@ -425,7 +425,11 @@ fun DownloadAssetsScreen(
                             else -> null
                         }
                     }
-                    onItemClicked(viewModel.classes, version, key.iconUrl, deps)
+                    //sem ícone na chave (aba Otimização, ID, favoritos): usa o ícone do projeto carregado
+                    val iconUrl = key.iconUrl?.takeIf { it.isNotBlank() }
+                        ?: (viewModel.projectResult as? DownloadAssetsState.Success)?.result?.first
+                            ?.let { runCatching { it.platformIconUrl() }.getOrNull() }
+                    onItemClicked(viewModel.classes, version, iconUrl, deps)
                 },
             )
         }

@@ -3052,4 +3052,7 @@
     <string name="cryo_skinweb_not_skin">Þessi skrá er ekki Minecraft-skin (PNG 64×64).</string>
     <string name="cryo_skinweb_failed">Ekki tókst að sækja skrána.</string>
     <string name="cryo_download_category_optimization">Fínstilling</string>
+    <string name="cryo_ov_summary_desc">Texti undir nafni útgáfunnar</string>
+    <string name="cryo_ov_log_desc">Deila nýjasta leikjaskránni</string>
+    <string name="cryo_versions_style">Útlit útgáfna</string>
 </resources>

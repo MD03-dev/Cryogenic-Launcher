@@ -3052,4 +3052,7 @@
     <string name="cryo_skinweb_not_skin">هذا الملف ليس سكن ماينكرافت (PNG 64×64).</string>
     <string name="cryo_skinweb_failed">تعذر تنزيل هذا الملف.</string>
     <string name="cryo_download_category_optimization">التحسين</string>
+    <string name="cryo_ov_summary_desc">نص يظهر أسفل اسم الإصدار</string>
+    <string name="cryo_ov_log_desc">مشاركة أحدث سجل للعبة</string>
+    <string name="cryo_versions_style">نمط الإصدارات</string>
 </resources>

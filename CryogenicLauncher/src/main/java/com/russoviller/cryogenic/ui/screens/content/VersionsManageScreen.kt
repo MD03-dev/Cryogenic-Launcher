@@ -108,6 +108,8 @@ import com.russoviller.cryogenic.setting.AllSettings
 import com.russoviller.cryogenic.ui.activities.MainActivity
 import com.russoviller.cryogenic.ui.base.BaseScreen
 import com.russoviller.cryogenic.ui.components.AnimatedDirection
+import com.russoviller.cryogenic.ui.components.ultraPanel
+import com.russoviller.cryogenic.ui.components.ultraShape
 import com.russoviller.cryogenic.ui.components.EdgeDirection
 import com.russoviller.cryogenic.ui.components.IconTextButton
 import com.russoviller.cryogenic.ui.components.MarqueeText
@@ -313,6 +315,7 @@ fun VersionsManageScreen(
         screenKey = NormalNavKey.VersionsManager,
         currentKey = backScreenViewModel.mainScreen.currentKey
     ) { isVisible ->
+        androidx.compose.runtime.CompositionLocalProvider(com.russoviller.cryogenic.ui.components.LocalCryoUltra provides true) {
         Row {
             LeftMenu(
                 isVisible = isVisible,
@@ -368,6 +371,12 @@ fun VersionsManageScreen(
                 },
                 onInstall = {
                     backScreenViewModel.navigateToDownload()
+                },
+                onPlay = { version ->
+                    //Play do cartão: seleciona a versão e abre o jogo
+                    if (version.isValid() && (version == VersionsManager.currentVersion.value || VersionsManager.saveVersion(version))) {
+                        eventViewModel.sendEvent(EventViewModel.Event.Launch.Game(version))
+                    }
                 }
             )
 
@@ -392,6 +401,7 @@ fun VersionsManageScreen(
                 submitError = submitError
             )
         }
+        }
     }
 }
 
@@ -411,24 +421,18 @@ private fun LeftMenu(
         modifier = modifier
             .animated(ctx, from = AnimatedDirection.Left)
             .padding(start = 12.dp, top = 12.dp, bottom = 12.dp)
-            .cryoGlass(shape = RoundedCornerShape(20.dp), cornerRadius = 20.dp),
+            .ultraPanel(shape = ultraShape(24.dp, 8.dp)),
     ) {
         val gamePaths by GamePathManager.gamePathData.collectAsStateWithLifecycle()
         val currentPath by GamePathManager.currentPath.collectAsStateWithLifecycle()
         val context = LocalContext.current
 
-        Column(modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 14.dp)) {
-            Text(
-                text = stringResource(R.string.cryo_deco_hangar),
-                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp),
-                color = CryoGlassColors.Ice
-            )
-            Text(
-                text = stringResource(R.string.cryo_versions_paths_count, gamePaths.size),
-                style = MaterialTheme.typography.labelSmall,
-                color = CryoGlassColors.Frost.copy(alpha = 0.7f)
-            )
-        }
+        com.russoviller.cryogenic.ui.components.UltraHeader(
+            modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 14.dp),
+            icon = R.drawable.ic_folder_outlined,
+            kicker = "HANGAR // PATHS",
+            title = stringResource(R.string.cryo_versions_paths_count, gamePaths.size)
+        )
 
         LazyColumn(
             modifier = Modifier
@@ -545,8 +549,10 @@ private fun VersionsLayout(
     onRefresh: () -> Unit,
     onVersionPinned: () -> Unit,
     onInstall: () -> Unit,
+    onPlay: (Version) -> Unit = {},
 ) {
     val ctx = rememberAnimatedContext(isVisible = isVisible)
+    val gridStyle = AllSettings.cryoVersionsGrid.state
 
     PullToRefreshBox(
         modifier = modifier.animated(ctx),
@@ -603,7 +609,51 @@ private fun VersionsLayout(
             }
 
             Box(modifier = Modifier.fillMaxSize()) {
-                if (versions.isNotEmpty()) {
+                val onSelect: (Version) -> Unit = { version ->
+                    if (version != currentVersion && !VersionsManager.saveVersion(version)) {
+                        //不允许选择无效版本
+                        versionsOperation = VersionsOperation.InvalidDelete(version)
+                    }
+                }
+                if (versions.isNotEmpty() && gridStyle) {
+                    androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .nestedScroll(scrollBehavior.nestedScrollConnection)
+                            .clipToBounds(),
+                        columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(minSize = 210.dp),
+                        contentPadding = PaddingValues(
+                            start = 12.dp,
+                            top = with(density) {
+                                (headerHeightPx + topAppBarState.heightOffset).coerceAtLeast(0f).toDp()
+                            },
+                            end = 12.dp,
+                            bottom = 12.dp
+                        ),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        items(versions.size, key = { versions[it].toString() }) { index ->
+                            val version = versions[index]
+                            com.russoviller.cryogenic.ui.screens.content.elements.VersionGridCard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .animateItem(),
+                                version = version,
+                                selected = version == currentVersion,
+                                submitError = submitError,
+                                onSelected = { onSelect(version) },
+                                onPlay = { onPlay(version) },
+                                onSettingsClick = { navigateToVersions(version) },
+                                onRenameClick = { versionsOperation = VersionsOperation.Rename(version) },
+                                onCopyClick = { versionsOperation = VersionsOperation.Copy(version) },
+                                onExportClick = { navigateToExport(version) },
+                                onDeleteClick = { versionsOperation = VersionsOperation.Delete(version) },
+                                onPinned = onVersionPinned
+                            )
+                        }
+                    }
+                } else if (versions.isNotEmpty()) {
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
@@ -679,8 +729,8 @@ private fun VersionsLayout(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(all = 12.dp)
-                            .cryoGlass(shape = RoundedCornerShape(18.dp), cornerRadius = 18.dp)
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                            .ultraPanel(shape = ultraShape(20.dp, 7.dp), corners = false)
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -714,12 +764,12 @@ private fun VersionsLayout(
                                 Row(
                                     modifier = Modifier
                                         .height(34.dp)
-                                        .clip(CryoShardShape)
+                                        .clip(RoundedCornerShape(12.dp))
                                         .cryoBackground(
                                             if (selected) cryoGradient()
                                             else Brush.linearGradient(listOf(CryoGlassColors.Ice.copy(alpha = 0.08f), CryoGlassColors.Ice.copy(alpha = 0.03f)))
                                         )
-                                        .border(1.dp, cryoBorderBrush(), CryoShardShape)
+                                        .border(1.dp, cryoBorderBrush(), RoundedCornerShape(12.dp))
                                         .clickable { onCategoryChange(category) }
                                         .padding(horizontal = 18.dp),
                                     verticalAlignment = Alignment.CenterVertically,
@@ -741,22 +791,18 @@ private fun VersionsLayout(
                                 }
                             }
                         }
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(CryoGlassColors.Ice.copy(alpha = 0.10f))
-                                .border(1.dp, cryoBorderBrush(), CircleShape)
-                                .clickable(onClick = onRefresh),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                modifier = Modifier.size(18.dp),
-                                painter = painterResource(R.drawable.ic_refresh),
-                                contentDescription = stringResource(R.string.generic_refresh),
-                                tint = CryoGlassColors.Ice
-                            )
-                        }
+                        //Estilo das versões: lista retangular ⇄ cartões quadrados
+                        com.russoviller.cryogenic.ui.components.IconTextButton(
+                            onClick = { AllSettings.cryoVersionsGrid.save(!gridStyle) },
+                            painter = painterResource(if (gridStyle) R.drawable.ic_cryo_view_grid else R.drawable.ic_cryo_view_rows),
+                            text = stringResource(R.string.cryo_versions_style)
+                        )
+                        com.russoviller.cryogenic.ui.components.UltraIconButton(
+                            icon = R.drawable.ic_refresh,
+                            onClick = onRefresh,
+                            size = 36.dp,
+                            contentDescription = stringResource(R.string.generic_refresh)
+                        )
                         CryoButton(
                             onClick = onInstall,
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)

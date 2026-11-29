@@ -3051,4 +3051,7 @@
     <string name="cryo_skinweb_not_skin">此文件不是 Minecraft 皮肤（64×64 PNG）。</string>
     <string name="cryo_skinweb_failed">无法下载此文件。</string>
     <string name="cryo_download_category_optimization">优化</string>
+    <string name="cryo_ov_summary_desc">显示在版本名称下方的文字</string>
+    <string name="cryo_ov_log_desc">分享最新的游戏日志</string>
+    <string name="cryo_versions_style">版本样式</string>
 </resources>

@@ -797,7 +797,7 @@ private fun ScreenshotItemLayout(
     itemColor: Color = itemColor(),
     itemContentColor: Color = onItemColor(),
     borderColor: Color = MaterialTheme.colorScheme.primary,
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = com.russoviller.cryogenic.ui.components.UltraItemShape,
 ) {
     val borderWidth by animateDpAsState(if (selected) 2.dp else (-1).dp)
     val scale = remember { Animatable(initialValue = 0.95f) }

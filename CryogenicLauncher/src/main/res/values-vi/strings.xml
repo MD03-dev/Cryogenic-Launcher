@@ -3051,4 +3051,7 @@
     <string name="cryo_skinweb_not_skin">Tệp này không phải skin Minecraft (PNG 64×64).</string>
     <string name="cryo_skinweb_failed">Không thể tải tệp này.</string>
     <string name="cryo_download_category_optimization">Tối ưu hóa</string>
+    <string name="cryo_ov_summary_desc">Văn bản hiện dưới tên phiên bản</string>
+    <string name="cryo_ov_log_desc">Chia sẻ nhật ký trò chơi mới nhất</string>
+    <string name="cryo_versions_style">Kiểu phiên bản</string>
 </resources>

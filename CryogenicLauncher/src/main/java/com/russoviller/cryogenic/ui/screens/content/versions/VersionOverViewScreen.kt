@@ -63,6 +63,29 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import com.russoviller.cryogenic.ui.components.CryoGlassColors
+import com.russoviller.cryogenic.ui.components.UltraActionCard
+import com.russoviller.cryogenic.ui.components.UltraChip
+import com.russoviller.cryogenic.ui.components.UltraHeader
+import com.russoviller.cryogenic.ui.components.UltraIconButton
+import com.russoviller.cryogenic.ui.components.UltraIconTile
+import com.russoviller.cryogenic.ui.components.UltraStat
+import com.russoviller.cryogenic.ui.components.cryoBackground
+import com.russoviller.cryogenic.ui.components.cryoGradient
+import com.russoviller.cryogenic.ui.components.rememberUltraPress
+import com.russoviller.cryogenic.ui.components.ultraInset
+import com.russoviller.cryogenic.ui.components.ultraPanel
+import com.russoviller.cryogenic.ui.components.ultraShape
+import com.russoviller.cryogenic.ui.screens.content.elements.VersionIconImage
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.russoviller.cryogenic.R
 import com.russoviller.cryogenic.context.copyLocalFile
 import com.russoviller.cryogenic.contract.MediaPickerContract
@@ -149,6 +172,7 @@ fun VersionOverViewScreen(
             }
         )
 
+        androidx.compose.runtime.CompositionLocalProvider(com.russoviller.cryogenic.ui.components.LocalCryoUltra provides true) {
         AnimatedColumn(
             modifier = Modifier
                 .fillMaxWidth()
@@ -219,9 +243,29 @@ fun VersionOverViewScreen(
                 )
             }
         }
+        }
     }
 }
 
+/** Quantidade de itens em cada pasta de conteúdo (para o painel de resumo). */
+private class VersionContentCounts(val mods: Int, val saves: Int, val packs: Int, val shaders: Int)
+
+private fun countVersionContent(version: Version): VersionContentCounts {
+    val game = version.getGameDir()
+    fun count(folder: VersionFolders, filter: (File) -> Boolean = { true }): Int =
+        runCatching { File(game, folder.folderName).listFiles()?.count { !it.name.startsWith(".") && filter(it) } ?: 0 }.getOrDefault(0)
+    return VersionContentCounts(
+        mods = count(VersionFolders.MOD) { it.isFile && (it.name.endsWith(".jar") || it.name.endsWith(".disabled")) },
+        saves = count(VersionFolders.SAVES) { it.isDirectory },
+        packs = count(VersionFolders.RESOURCE_PACK),
+        shaders = count(VersionFolders.SHADERS) { it.isDirectory || it.name.endsWith(".zip") }
+    )
+}
+
+/**
+ * Painel principal: ícone grande (trocar/redefinir direto nele), nome, descrição,
+ * etiquetas da versão e o resumo do conteúdo instalado.
+ */
 @Composable
 private fun VersionInfoLayout(
     modifier: Modifier = Modifier,
@@ -238,63 +282,131 @@ private fun VersionInfoLayout(
     val iconFile = remember {
         version.getVersionIconFile()
     }
-
-    VersionChunkBackground(
-        modifier = modifier,
-        paddingValues = PaddingValues(all = 8.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(all = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            VersionOverviewItem(
-                modifier = Modifier
-                    .padding(start = 4.dp)
-                    .weight(1f),
-                version = version,
-                versionSummary = versionSummary,
-                refreshKey = refreshKey
-            )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                ImportFileButton(
-                    contract = MediaPickerContract(
-                        allowImages = true,
-                        allowVideos = false,
-                        allowMultiple = false
-                    ),
-                    onLaunch = { launcher ->
-                        launcher.launch(Unit)
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = MediaPickerContract(allowImages = true, allowVideos = false, allowMultiple = false)
+    ) { uri ->
+        uri?.getOrNull(0)?.let { result ->
+            TaskSystem.submitTask(
+                Task.runTask(
+                    dispatcher = Dispatchers.IO,
+                    task = {
+                        context.copyLocalFile(result, iconFile)
+                        if (!iconFile.isImageFile()) error("The selected file is not an image!")
                     },
-                    progressOutput = { uri ->
-                        uri?.get(0)?.let { result ->
-                            TaskSystem.submitTask(
-                                Task.runTask(
-                                    dispatcher = Dispatchers.IO,
-                                    task = {
-                                        context.copyLocalFile(result, iconFile)
-                                        if (!iconFile.isImageFile()) error("The selected file is not an image!")
-                                    },
-                                    onError = { e ->
-                                        Logger.error(TAG, "Failed to import icon!", e)
-                                        FileUtils.deleteQuietly(iconFile)
-                                        submitError(
-                                            ErrorViewModel.ThrowableMessage(
-                                                title = androidText(errorImportImageText),
-                                                message = androidText(e.getMessageOrToString())
-                                            )
-                                        )
-                                    },
-                                    onFinally = onIconPicked
-                                )
+                    onError = { e ->
+                        Logger.error(TAG, "Failed to import icon!", e)
+                        FileUtils.deleteQuietly(iconFile)
+                        submitError(
+                            ErrorViewModel.ThrowableMessage(
+                                title = androidText(errorImportImageText),
+                                message = androidText(e.getMessageOrToString())
                             )
-                        }
+                        )
                     },
+                    onFinally = onIconPicked
+                )
+            )
+        }
+    }
+    val info = remember(version) { version.getVersionInfo() }
+    val currentVersion by VersionsManager.currentVersion.collectAsStateWithLifecycle()
+    val counts by androidx.compose.runtime.produceState<VersionContentCounts?>(null, version) {
+        value = kotlinx.coroutines.withContext(Dispatchers.IO) { countVersionContent(version) }
+    }
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .ultraPanel(shape = ultraShape(26.dp, 8.dp))
+            .padding(18.dp),
+        horizontalArrangement = Arrangement.spacedBy(18.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        //ícone com anel em degradê e botões de trocar/redefinir
+        Box(modifier = Modifier.size(128.dp)) {
+            Box(
+                modifier = Modifier
+                    .size(120.dp)
+                    .align(Alignment.Center)
+                    .clip(RoundedCornerShape(30.dp))
+                    .cryoBackground(cryoGradient())
+                    .padding(3.dp)
+                    .clip(RoundedCornerShape(27.dp))
+                    .background(CryoGlassColors.Deep)
+                    .clickable { picker.launch(Unit) },
+                contentAlignment = Alignment.Center
+            ) {
+                VersionIconImage(
+                    modifier = Modifier.fillMaxSize(),
+                    version = version,
+                    refreshKey = refreshKey,
+                    fill = true
+                )
+            }
+            UltraIconButton(
+                modifier = Modifier.align(Alignment.BottomEnd),
+                icon = R.drawable.ic_image_outlined,
+                onClick = { picker.launch(Unit) },
+                filled = true,
+                size = 36.dp,
+                contentDescription = stringResource(R.string.versions_overview_custom_version_icon)
+            )
+            if (iconFileExists) {
+                UltraIconButton(
+                    modifier = Modifier.align(Alignment.TopEnd),
+                    icon = R.drawable.ic_restart_alt,
+                    onClick = resetIcon,
+                    size = 32.dp,
+                    contentDescription = stringResource(R.string.versions_overview_reset_version_icon)
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = "VERSION // OVERVIEW",
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 2.sp, fontSize = 10.sp),
+                color = CryoGlassColors.Ice
+            )
+            Text(
+                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                text = version.getVersionName(),
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    brush = Brush.horizontalGradient(listOf(Color.White, CryoGlassColors.Ice))
+                ),
+                fontWeight = FontWeight.Black,
+                maxLines = 1
+            )
+            if (versionSummary.isNotBlank()) {
+                Text(
+                    text = versionSummary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = CryoGlassColors.Frost.copy(alpha = 0.8f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                if (currentVersion == version) UltraChip(stringResource(R.string.cryo_versions_in_use), solid = true)
+                info?.let { i ->
+                    UltraChip("MC " + i.minecraftVersion)
+                    i.loaderInfos.forEach { loader ->
+                        UltraChip(loader.loader.displayName + " " + loader.version, accent = CryoGlassColors.Aurora)
+                    }
+                }
+            }
+            Row(
+                modifier = Modifier.padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                IconTextButton(
+                    onClick = { picker.launch(Unit) },
                     painter = painterResource(R.drawable.ic_image_outlined),
                     text = stringResource(R.string.versions_overview_custom_version_icon)
                 )
@@ -302,10 +414,24 @@ private fun VersionInfoLayout(
                     IconTextButton(
                         onClick = resetIcon,
                         painter = painterResource(R.drawable.ic_restart_alt),
-                        contentDescription = stringResource(R.string.versions_overview_reset_version_icon),
                         text = stringResource(R.string.versions_overview_reset_version_icon)
                     )
                 }
+            }
+        }
+
+        //resumo do conteúdo
+        Column(
+            modifier = Modifier.width(250.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                UltraStat(counts?.mods?.toString() ?: "—", stringResource(R.string.download_category_mod), R.drawable.ic_extension_outlined, Modifier.weight(1f))
+                UltraStat(counts?.saves?.toString() ?: "—", stringResource(R.string.download_category_saves), R.drawable.ic_public, Modifier.weight(1f))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                UltraStat(counts?.packs?.toString() ?: "—", stringResource(R.string.download_category_resource_pack), R.drawable.ic_format_paint_outlined, Modifier.weight(1f))
+                UltraStat(counts?.shaders?.toString() ?: "—", stringResource(R.string.download_category_shaders), R.drawable.ic_lightbulb, Modifier.weight(1f))
             }
         }
     }
@@ -328,38 +454,29 @@ private fun VersionManagementLayout(
         logFile.exists()
     }
 
-    VersionChunkBackground(
-        modifier = modifier,
-        paddingValues = PaddingValues(all = 12.dp)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp)
+            .ultraPanel()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp)
-        ) {
-            Text(
-                modifier = Modifier
-                    .padding(horizontal = 8.dp)
-                    .padding(top = 4.dp, bottom = 12.dp),
-                text = stringResource(R.string.versions_settings_overview_management),
-                style = MaterialTheme.typography.labelLarge
+        UltraHeader(
+            icon = R.drawable.ic_settings_filled,
+            kicker = "VERSION // MANAGE",
+            title = stringResource(R.string.versions_settings_overview_management)
+        )
+        UltraGrid(
+            minWidth = 240.dp,
+            items = listOf<@Composable (Modifier) -> Unit>(
+                { m -> UltraActionCard(R.drawable.ic_description_outlined, stringResource(R.string.versions_overview_edit_version_summary), m, subtitle = stringResource(R.string.cryo_ov_summary_desc), onClick = onEditSummary) },
+                { m -> UltraActionCard(R.drawable.ic_edit_outlined, stringResource(R.string.versions_manage_rename_version), m, subtitle = stringResource(R.string.cryo_version_action_rename_desc), onClick = onRename) },
+                { m -> UltraActionCard(R.drawable.ic_file_export_outlined, stringResource(R.string.versions_export), m, subtitle = stringResource(R.string.cryo_version_action_export_desc), onClick = onExport) },
+                { m -> UltraActionCard(R.drawable.ic_terminal_outlined, stringResource(R.string.versions_overview_log), m, subtitle = stringResource(R.string.cryo_ov_log_desc), enabled = logExists, onClick = { onShareLog(logFile) }) },
+                { m -> UltraActionCard(R.drawable.ic_delete_outlined, stringResource(R.string.versions_manage_delete_version), m, subtitle = stringResource(R.string.cryo_version_action_delete_desc), danger = true, onClick = onDelete) }
             )
-
-            VersionActionGrid(
-                actions = listOf(
-                    VersionAction(R.drawable.ic_description_outlined, R.string.versions_overview_edit_version_summary, onClick = onEditSummary),
-                    VersionAction(R.drawable.ic_edit_outlined, R.string.versions_manage_rename_version, onClick = onRename),
-                    VersionAction(R.drawable.ic_file_export_outlined, R.string.versions_export, onClick = onExport),
-                    VersionAction(
-                        R.drawable.ic_terminal_outlined,
-                        R.string.versions_overview_log,
-                        enabled = logExists,
-                        onClick = { onShareLog(logFile) }
-                    ),
-                    VersionAction(R.drawable.ic_delete_outlined, R.string.versions_manage_delete_version, danger = true, onClick = onDelete)
-                )
-            )
-        }
+        )
     }
 }
 
@@ -368,143 +485,104 @@ private fun VersionQuickActions(
     modifier: Modifier = Modifier,
     accessFolder: (folderName: String) -> Unit = {}
 ) {
-    VersionChunkBackground(
-        modifier = modifier,
-        paddingValues = PaddingValues(all = 12.dp)
+    val folders = listOf(
+        Triple(R.drawable.ic_folder_outlined, R.string.versions_overview_version_folder, ""),
+        Triple(R.drawable.ic_save_filled, R.string.versions_overview_saves_folder, VersionFolders.SAVES.folderName),
+        Triple(R.drawable.ic_format_paint_outlined, R.string.versions_overview_resource_pack_folder, VersionFolders.RESOURCE_PACK.folderName),
+        Triple(R.drawable.ic_lightbulb, R.string.versions_overview_shaders_pack_folder, VersionFolders.SHADERS.folderName),
+        Triple(R.drawable.ic_extension_outlined, R.string.versions_overview_mod_folder, VersionFolders.MOD.folderName),
+        Triple(R.drawable.ic_photo_library_outlined, R.string.versions_overview_screenshot_folder, "screenshots"),
+        Triple(R.drawable.ic_article_outlined, R.string.versions_overview_logs_folder, "logs"),
+        Triple(R.drawable.ic_warning_outlined, R.string.versions_overview_crash_report_folder, "crash-reports")
+    )
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp)
+            .ultraPanel()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp)
-        ) {
-            Text(
-                modifier = Modifier
-                    .padding(horizontal = 8.dp)
-                    .padding(top = 4.dp, bottom = 12.dp),
-                text = stringResource(R.string.versions_settings_overview_quick_actions),
-                style = MaterialTheme.typography.labelLarge
-            )
-
-            VersionActionGrid(
-                actions = listOf(
-                    VersionAction(R.drawable.ic_folder_outlined, R.string.versions_overview_version_folder) { accessFolder("") },
-                    VersionAction(R.drawable.ic_save_filled, R.string.versions_overview_saves_folder) { accessFolder(VersionFolders.SAVES.folderName) },
-                    VersionAction(R.drawable.ic_format_paint_outlined, R.string.versions_overview_resource_pack_folder) { accessFolder(VersionFolders.RESOURCE_PACK.folderName) },
-                    VersionAction(R.drawable.ic_lightbulb, R.string.versions_overview_shaders_pack_folder) { accessFolder(VersionFolders.SHADERS.folderName) },
-                    VersionAction(R.drawable.ic_extension_outlined, R.string.versions_overview_mod_folder) { accessFolder(VersionFolders.MOD.folderName) },
-                    VersionAction(R.drawable.ic_photo_library_outlined, R.string.versions_overview_screenshot_folder) { accessFolder("screenshots") },
-                    VersionAction(R.drawable.ic_article_outlined, R.string.versions_overview_logs_folder) { accessFolder("logs") },
-                    VersionAction(R.drawable.ic_warning_outlined, R.string.versions_overview_crash_report_folder) { accessFolder("crash-reports") }
-                )
-            )
-        }
+        UltraHeader(
+            icon = R.drawable.ic_folder_outlined,
+            kicker = "VERSION // FOLDERS",
+            title = stringResource(R.string.versions_settings_overview_quick_actions)
+        )
+        UltraGrid(
+            minWidth = 150.dp,
+            items = folders.map { (icon, label, path) ->
+                @Composable { m: Modifier -> FolderTile(icon, stringResource(label), path, m) { accessFolder(path) } }
+            }
+        )
     }
 }
 
-/**
- * Ação exibida como bloco na grade de ações da visão geral da versão.
- */
-private class VersionAction(
-    @DrawableRes val icon: Int,
-    @StringRes val label: Int,
-    val danger: Boolean = false,
-    val enabled: Boolean = true,
-    val onClick: () -> Unit
-)
-
-private val VersionActionGap = 10.dp
-private val VersionActionMinWidth = 200.dp
-
-/**
- * Grade responsiva de ações: blocos do mesmo tamanho, com espaço fixo entre linhas e colunas.
- * A quantidade de colunas acompanha a largura disponível (1 a 4).
- */
+/** Pasta como bloco: ícone, nome e caminho. */
 @Composable
-private fun VersionActionGrid(
-    actions: List<VersionAction>,
-    modifier: Modifier = Modifier
-) {
-    BoxWithConstraints(
+private fun FolderTile(icon: Int, label: String, path: String, modifier: Modifier, onClick: () -> Unit) {
+    val (source, scale) = rememberUltraPress()
+    Column(
         modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 4.dp)
-            .padding(bottom = 4.dp)
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .ultraInset()
+            .clickable(interactionSource = source, indication = androidx.compose.material3.ripple(), onClick = onClick)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        val columns = ((maxWidth + VersionActionGap) / (VersionActionMinWidth + VersionActionGap))
-            .toInt()
-            .coerceIn(1, 4)
-        Column(verticalArrangement = Arrangement.spacedBy(VersionActionGap)) {
-            actions.chunked(columns).forEach { rowActions ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            UltraIconTile(icon = icon, size = 34.dp, muted = true)
+            Spacer(Modifier.weight(1f))
+            Icon(
+                modifier = Modifier.size(16.dp),
+                painter = painterResource(R.drawable.ic_arrow_right_rounded),
+                contentDescription = null,
+                tint = CryoGlassColors.Ice.copy(alpha = 0.7f)
+            )
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = "/" + path,
+            style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, fontSize = 10.sp),
+            color = CryoGlassColors.Ice.copy(alpha = 0.8f),
+            maxLines = 1
+        )
+    }
+}
+
+/** Grade responsiva: colunas pela largura, itens do mesmo tamanho em cada linha. */
+@Composable
+private fun UltraGrid(
+    minWidth: androidx.compose.ui.unit.Dp,
+    items: List<@Composable (Modifier) -> Unit>,
+    modifier: Modifier = Modifier,
+    gap: androidx.compose.ui.unit.Dp = 10.dp
+) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val columns = ((maxWidth + gap) / (minWidth + gap)).toInt().coerceIn(1, 6)
+        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            items.chunked(columns).forEach { row ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(VersionActionGap)
+                    horizontalArrangement = Arrangement.spacedBy(gap)
                 ) {
-                    rowActions.forEach { action ->
-                        VersionActionTile(
-                            action = action,
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                        )
+                    row.forEach { item ->
+                        item(Modifier.weight(1f).fillMaxHeight())
                     }
-                    repeat(columns - rowActions.size) {
+                    repeat(columns - row.size) {
                         Spacer(modifier = Modifier.weight(1f))
                     }
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun VersionActionTile(
-    action: VersionAction,
-    modifier: Modifier = Modifier
-) {
-    val accent = if (action.danger) MaterialTheme.colorScheme.error else CryoGlassColors.Ice
-    CryoOutlinedButton(
-        modifier = modifier.heightIn(min = 56.dp),
-        enabled = action.enabled,
-        onClick = action.onClick,
-        colors = if (action.danger) {
-            ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-        } else null,
-        border = if (action.danger) {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.55f))
-        } else null,
-        contentPadding = PaddingValues(start = 8.dp, end = 10.dp, top = 8.dp, bottom = 8.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .background(accent.copy(alpha = 0.16f))
-                .border(1.dp, accent.copy(alpha = 0.45f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                modifier = Modifier.size(19.dp),
-                painter = painterResource(action.icon),
-                contentDescription = null,
-                tint = accent
-            )
-        }
-        Spacer(modifier = Modifier.width(4.dp))
-        Text(
-            modifier = Modifier.weight(1f),
-            text = stringResource(action.label),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-        Icon(
-            modifier = Modifier
-                .size(18.dp)
-                .alpha(0.55f),
-            painter = painterResource(R.drawable.ic_keyboard_arrow_right),
-            contentDescription = null
-        )
     }
 }
 

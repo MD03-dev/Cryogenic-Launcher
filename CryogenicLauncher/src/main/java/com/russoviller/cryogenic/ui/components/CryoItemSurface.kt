@@ -22,6 +22,14 @@ import androidx.compose.ui.unit.dp
 
 fun cryoChamferShape(cut: Dp): Shape = RoundedCornerShape(cut)
 
+/** Forma dos itens das listas de conteúdo das versões (Ultra). */
+val UltraItemShape: Shape = ultraShape(16.dp, 6.dp)
+
+/**
+ * Item das listas de conteúdo (mods, texturas, shaders, mundos, servidores, prints):
+ * obsidiana quase opaca (texto sempre legível), barra de cor à esquerda em toda a altura,
+ * brilho no topo e borda em degradê.
+ */
 @Composable
 fun CryoItemSurface(
     modifier: Modifier = Modifier,
@@ -32,38 +40,54 @@ fun CryoItemSurface(
     accent: Color = CryoGlassColors.Ice,
     content: @Composable () -> Unit
 ) {
-    val itemShape = cryoChamferShape(14.dp)
-    val fillFactor = cryoFillFactor().coerceAtMost(1f)
+    val itemShape = shape ?: UltraItemShape
+    val deep = CryoGlassColors.Deep
+    val navy = CryoGlassColors.Navy
+    val aurora = CryoGlassColors.Aurora
     Box(
         modifier = modifier
             .clip(itemShape)
             .background(
                 Brush.horizontalGradient(
                     listOf(
-                        accent.copy(alpha = 0.10f + 0.06f * fillFactor),
-                        CryoGlassColors.Navy.copy(alpha = 0.35f + 0.35f * fillFactor),
-                        CryoGlassColors.Deep.copy(alpha = 0.45f + 0.35f * fillFactor)
+                        accent.copy(alpha = 0.16f).compositeOverSafe(deep.copy(alpha = 0.88f)),
+                        navy.copy(alpha = 0.84f),
+                        deep.copy(alpha = 0.9f)
                     )
                 )
             )
-            .border(
-                1.dp,
-                Brush.linearGradient(listOf(accent.copy(alpha = 0.7f), accent.copy(alpha = 0.08f), CryoGlassColors.Aurora.copy(alpha = 0.35f))),
-                itemShape
-            )
             .drawBehind {
+                drawRect(
+                    Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.06f), Color.Transparent), endY = size.height * 0.5f)
+                )
                 val w = 3.dp.toPx()
                 drawRoundRect(
-                    brush = Brush.verticalGradient(listOf(accent, CryoGlassColors.Aurora.copy(alpha = 0.4f))),
-                    topLeft = Offset(0f, size.height * 0.22f),
-                    size = Size(w, size.height * 0.56f),
+                    brush = Brush.verticalGradient(listOf(accent, aurora.copy(alpha = 0.6f))),
+                    topLeft = Offset(0f, size.height * 0.12f),
+                    size = Size(w, size.height * 0.76f),
                     cornerRadius = CornerRadius(w / 2f)
                 )
             }
+            .border(
+                1.dp,
+                Brush.linearGradient(listOf(accent.copy(alpha = 0.75f), accent.copy(alpha = 0.08f), aurora.copy(alpha = 0.4f))),
+                itemShape
+            )
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {
             content()
         }
     }
+}
+
+private fun Color.compositeOverSafe(background: Color): Color {
+    val a = alpha + background.alpha * (1f - alpha)
+    if (a <= 0f) return Color.Transparent
+    return Color(
+        red = (red * alpha + background.red * background.alpha * (1f - alpha)) / a,
+        green = (green * alpha + background.green * background.alpha * (1f - alpha)) / a,
+        blue = (blue * alpha + background.blue * background.alpha * (1f - alpha)) / a,
+        alpha = a
+    )
 }

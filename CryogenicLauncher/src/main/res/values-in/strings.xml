@@ -3051,4 +3051,7 @@
     <string name="cryo_skinweb_not_skin">File ini bukan skin Minecraft (PNG 64×64).</string>
     <string name="cryo_skinweb_failed">Tidak dapat mengunduh file ini.</string>
     <string name="cryo_download_category_optimization">Optimasi</string>
+    <string name="cryo_ov_summary_desc">Teks yang tampil di bawah nama versi</string>
+    <string name="cryo_ov_log_desc">Bagikan log game terbaru</string>
+    <string name="cryo_versions_style">Gaya versi</string>
 </resources>

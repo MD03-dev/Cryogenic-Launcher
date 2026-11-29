@@ -3052,4 +3052,7 @@
     <string name="cryo_skinweb_not_skin">Ce fichier n\'est pas un skin Minecraft (PNG 64×64).</string>
     <string name="cryo_skinweb_failed">Impossible de télécharger ce fichier.</string>
     <string name="cryo_download_category_optimization">Optimisation</string>
+    <string name="cryo_ov_summary_desc">Texte affiché sous le nom de la version</string>
+    <string name="cryo_ov_log_desc">Partager le dernier journal du jeu</string>
+    <string name="cryo_versions_style">Style des versions</string>
 </resources>

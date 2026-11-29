@@ -765,7 +765,7 @@ private fun ServerItem(
     onAddToHome: () -> Unit,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = com.russoviller.cryogenic.ui.components.UltraItemShape,
     itemColor: Color = itemColor(),
     itemContentColor: Color = onItemColor(),
 ) {
@@ -780,7 +780,7 @@ private fun ServerItem(
         onLoad()
     }
 
-    Surface(
+    com.russoviller.cryogenic.ui.components.CryoItemSurface(
         modifier = modifier.graphicsLayer { scaleY = scale.value; scaleX = scale.value },
         onClick = onClick,
         shape = shape,

@@ -3051,4 +3051,7 @@
     <string name="cryo_skinweb_not_skin">このファイルはMinecraftのスキン(64×64 PNG)ではありません。</string>
     <string name="cryo_skinweb_failed">このファイルをダウンロードできませんでした。</string>
     <string name="cryo_download_category_optimization">最適化</string>
+    <string name="cryo_ov_summary_desc">バージョン名の下に表示されるテキスト</string>
+    <string name="cryo_ov_log_desc">最新のゲームログを共有</string>
+    <string name="cryo_versions_style">バージョンの表示スタイル</string>
 </resources>

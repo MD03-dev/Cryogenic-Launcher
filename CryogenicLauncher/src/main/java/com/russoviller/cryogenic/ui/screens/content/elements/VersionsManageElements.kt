@@ -94,6 +94,20 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.russoviller.cryogenic.ui.components.UltraChip
+import com.russoviller.cryogenic.ui.components.UltraIconButton
+import com.russoviller.cryogenic.ui.components.UltraIconTile
+import com.russoviller.cryogenic.ui.components.UltraRed
+import com.russoviller.cryogenic.ui.components.rememberUltraPress
+import com.russoviller.cryogenic.ui.components.ultraInset
+import com.russoviller.cryogenic.ui.components.ultraPanel
+import com.russoviller.cryogenic.ui.components.ultraShape
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.text.font.FontFamily
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.russoviller.cryogenic.R
 import com.russoviller.cryogenic.game.addons.modloader.ModLoader
 import com.russoviller.cryogenic.game.path.GamePath
@@ -122,7 +136,6 @@ import com.russoviller.cryogenic.utils.logging.Logger
 import com.russoviller.cryogenic.utils.string.getMessageOrToString
 import com.russoviller.cryogenic.utils.string.isNotEmptyOrBlank
 import com.russoviller.cryogenic.viewmodel.ErrorViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 
 private const val TAG = "VersionsManageElements"
@@ -182,13 +195,13 @@ fun GamePathItemLayout(
         modifier = modifier
             .fillMaxWidth()
             .alpha(if (enabled) 1f else DisabledAlpha)
-            .then(if (selected) Modifier.cryoGlow(10.dp, selected = true) else Modifier)
-            .cryoChamferTile(10.dp, selected = selected)
+            .ultraInset(shape = ultraShape(14.dp, 5.dp), selected = selected)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(start = 20.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            .padding(start = 10.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        UltraIconTile(icon = R.drawable.ic_folder_outlined, size = 32.dp, muted = !selected)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = if (notDefault) item.title else stringResource(R.string.versions_manage_game_path_default),
@@ -716,52 +729,34 @@ fun VersionItemLayout(
     LaunchedEffect(Unit) {
         scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
     }
-    val ice = CryoGlassColors.Ice
     val isValid = remember(version) { version.isValid() }
     val versionInfo = remember(version) { version.getVersionInfo() }
+    val accent = rememberVersionAccent(version)
+    val shape = ultraShape(22.dp, 7.dp)
     CompositionLocalProvider(LocalContentColor provides CryoGlassColors.Frost) {
         Row(
             modifier = modifier
                 .graphicsLayer { scaleY = scale.value; scaleX = scale.value }
-                .then(if (selected) Modifier.cryoGlow(14.dp, selected = true) else Modifier)
-                .clip(cryoChamferShape(14.dp))
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(
-                            CryoGlassColors.Deep.copy(alpha = 0.78f),
-                            CryoGlassColors.Navy.copy(alpha = 0.55f),
-                            CryoGlassColors.Deep.copy(alpha = 0.35f)
-                        )
-                    )
-                )
-                .cryoChamferTile(14.dp, selected = selected)
+                .then(if (selected) Modifier.cryoGlow(16.dp, selected = true) else Modifier)
+                .ultraPanel(shape = shape, accent = accent, corners = selected)
+                .then(if (selected) Modifier.border(2.dp, cryoGradient(), shape) else Modifier)
                 .clickable {
                     if (!selected) onSelected()
                 }
-                .padding(start = 18.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+                .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .width(4.dp)
-                    .height(64.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .size(84.dp)
+                    .clip(RoundedCornerShape(22.dp))
                     .cryoBackground(
                         if (selected) cryoGradient()
-                        else Brush.verticalGradient(listOf(ice.copy(alpha = 0.35f), ice.copy(alpha = 0.05f)))
-                    )
-            )
-            Box(
-                modifier = Modifier
-                    .size(88.dp)
-                    .clip(cryoChamferShape(14.dp))
-                    .cryoBackground(
-                        if (selected) cryoGradient()
-                        else Brush.linearGradient(listOf(CryoGlassColors.Navy, CryoGlassColors.Deep))
+                        else Brush.linearGradient(listOf(accent.copy(alpha = 0.8f), CryoGlassColors.Navy))
                     )
                     .padding(3.dp)
-                    .clip(cryoChamferShape(12.dp))
+                    .clip(RoundedCornerShape(19.dp))
                     .background(CryoGlassColors.Deep),
                 contentAlignment = Alignment.Center
             ) {
@@ -773,8 +768,14 @@ fun VersionItemLayout(
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
+                Text(
+                    text = versionKicker(versionInfo),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp, fontSize = 10.sp),
+                    color = accent,
+                    maxLines = 1
+                )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         modifier = Modifier.weight(1f, fill = false),
@@ -785,7 +786,7 @@ fun VersionItemLayout(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    if (selected) VersionChip(stringResource(R.string.cryo_versions_in_use), CryoGlassColors.Aurora)
+                    if (selected) UltraChip(stringResource(R.string.cryo_versions_in_use), solid = true)
                 }
                 if (isValid && version.isSummaryValid()) {
                     Text(
@@ -801,86 +802,366 @@ fun VersionItemLayout(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     if (!isValid) {
-                        VersionChip(stringResource(R.string.versions_manage_invalid), MaterialTheme.colorScheme.error)
+                        UltraChip(stringResource(R.string.versions_manage_invalid), accent = UltraRed)
                     } else {
                         versionInfo?.let { info ->
-                            VersionChip("MC " + info.minecraftVersion, ice)
+                            UltraChip("MC " + info.minecraftVersion, accent = accent)
                             info.loaderInfos.forEach { loader ->
-                                VersionChip(loader.loader.displayName + " " + loader.version, CryoGlassColors.Aurora)
+                                UltraChip(loader.loader.displayName + " " + loader.version, accent = CryoGlassColors.Aurora)
                             }
                         }
                     }
                 }
             }
+            VersionActions(
+                version = version,
+                isValid = isValid,
+                submitError = submitError,
+                onSettingsClick = onSettingsClick,
+                onRenameClick = onRenameClick,
+                onCopyClick = onCopyClick,
+                onExportClick = onExportClick,
+                onDeleteClick = onDeleteClick,
+                onPinned = onPinned
+            )
+        }
+    }
+}
 
-            VersionActionIcon(
+/** "MC 26.3 // FABRIC" (ou "MC // RELEASE" sem loader). */
+private fun versionKicker(info: com.russoviller.cryogenic.game.version.installed.VersionInfo?): String {
+    if (info == null) return "MC // ?"
+    val loader = info.loaderInfos.firstOrNull()?.loader?.displayName?.uppercase() ?: "VANILLA"
+    return "MC ${info.minecraftVersion} // $loader"
+}
+
+/** Fixar, configurações e o menu "mais" (renomear, copiar, exportar, excluir). */
+@Composable
+private fun VersionActions(
+    version: Version,
+    isValid: Boolean,
+    submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
+    onSettingsClick: () -> Unit,
+    onRenameClick: () -> Unit,
+    onCopyClick: () -> Unit,
+    onExportClick: () -> Unit,
+    onDeleteClick: () -> Unit,
+    onPinned: () -> Unit,
+    showSettings: Boolean = true,
+    size: Dp = 38.dp
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        UltraIconButton(
+            icon = if (version.pinnedState) R.drawable.ic_pinned_filled else R.drawable.ic_pinned_outlined,
+            onClick = { togglePinned(version, submitError, onPinned) },
+            filled = version.pinnedState,
+            enabled = isValid,
+            size = size,
+            iconRotation = 45f,
+            contentDescription = stringResource(R.string.versions_manage_pin)
+        )
+        if (showSettings) {
+            UltraIconButton(
+                icon = R.drawable.ic_settings_filled,
+                onClick = onSettingsClick,
+                filled = true,
                 enabled = isValid,
-                highlighted = version.pinnedState,
-                onClick = {
-                    val currentValue = version.pinnedState
-                    runCatching {
-                        version.setPinnedAndSave(!currentValue)
-                    }.onFailure { e ->
-                        Logger.error(TAG, "Failed to save version config!", e)
-                        submitError(
-                            ErrorViewModel.ThrowableMessage(
-                                title = androidText(R.string.versions_config_failed_to_save),
-                                message = androidText(e.getMessageOrToString())
-                            )
-                        )
-                    }.onSuccess {
-                        onPinned()
-                    }
-                }
-            ) {
-                Icon(
-                    modifier = Modifier
-                        .size(18.dp)
-                        .rotate(45f),
-                    painter = painterResource(if (version.pinnedState) R.drawable.ic_pinned_filled else R.drawable.ic_pinned_outlined),
-                    contentDescription = stringResource(R.string.versions_manage_pin)
+                size = size,
+                contentDescription = stringResource(R.string.versions_manage_settings)
+            )
+        }
+        Box {
+            var menuExpanded by remember { mutableStateOf(false) }
+            UltraIconButton(
+                icon = R.drawable.ic_more_horiz,
+                onClick = { menuExpanded = !menuExpanded },
+                size = size,
+                contentDescription = stringResource(R.string.generic_more)
+            )
+            if (menuExpanded) {
+                CryoVersionActionsPopup(
+                    versionName = version.getVersionName(),
+                    onDismiss = { menuExpanded = false },
+                    onRename = { menuExpanded = false; onRenameClick() },
+                    onCopy = { menuExpanded = false; onCopyClick() },
+                    onExport = { menuExpanded = false; onExportClick() },
+                    onDelete = { menuExpanded = false; onDeleteClick() }
                 )
-            }
-            VersionActionIcon(
-                enabled = isValid,
-                highlighted = true,
-                onClick = onSettingsClick
-            ) {
-                Icon(
-                    modifier = Modifier.size(18.dp),
-                    painter = painterResource(R.drawable.ic_settings_filled),
-                    contentDescription = stringResource(R.string.versions_manage_settings)
-                )
-            }
-
-            Row {
-                var menuExpanded by remember { mutableStateOf(false) }
-
-                VersionActionIcon(
-                    enabled = true,
-                    highlighted = false,
-                    onClick = { menuExpanded = !menuExpanded }
-                ) {
-                    Icon(
-                        modifier = Modifier.size(18.dp),
-                        painter = painterResource(R.drawable.ic_more_horiz),
-                        contentDescription = stringResource(R.string.generic_more)
-                    )
-                }
-
-                if (menuExpanded) {
-                    CryoVersionActionsPopup(
-                        versionName = version.getVersionName(),
-                        onDismiss = { menuExpanded = false },
-                        onRename = { menuExpanded = false; onRenameClick() },
-                        onCopy = { menuExpanded = false; onCopyClick() },
-                        onExport = { menuExpanded = false; onExportClick() },
-                        onDelete = { menuExpanded = false; onDeleteClick() }
-                    )
-                }
             }
         }
     }
+}
+
+private fun togglePinned(version: Version, submitError: (ErrorViewModel.ThrowableMessage) -> Unit, onPinned: () -> Unit) {
+    val currentValue = version.pinnedState
+    runCatching {
+        version.setPinnedAndSave(!currentValue)
+    }.onFailure { e ->
+        Logger.error(TAG, "Failed to save version config!", e)
+        submitError(
+            ErrorViewModel.ThrowableMessage(
+                title = androidText(R.string.versions_config_failed_to_save),
+                message = androidText(e.getMessageOrToString())
+            )
+        )
+    }.onSuccess {
+        onPinned()
+    }
+}
+
+/**
+ * Versão como cartão quadrado: imagem da versão de fundo, engrenagem no canto superior
+ * esquerdo, Play no canto superior direito e as informações embaixo, com a cor da borda
+ * tirada da imagem.
+ */
+@Composable
+fun VersionGridCard(
+    version: Version,
+    selected: Boolean,
+    submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
+    modifier: Modifier = Modifier,
+    onSelected: () -> Unit = {},
+    onPlay: () -> Unit = {},
+    onSettingsClick: () -> Unit = {},
+    onRenameClick: () -> Unit = {},
+    onCopyClick: () -> Unit = {},
+    onExportClick: () -> Unit = {},
+    onDeleteClick: () -> Unit = {},
+    onPinned: () -> Unit = {}
+) {
+    val scale = remember { Animatable(initialValue = 0.92f) }
+    LaunchedEffect(Unit) {
+        scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
+    }
+    val isValid = remember(version) { version.isValid() }
+    val info = remember(version) { version.getVersionInfo() }
+    val accent = rememberVersionAccent(version)
+    val shape = RoundedCornerShape(26.dp)
+    val (source, pressScale) = rememberUltraPress()
+    Box(
+        modifier = modifier
+            .aspectRatio(1f)
+            .graphicsLayer {
+                scaleX = scale.value * pressScale
+                scaleY = scale.value * pressScale
+            }
+            .then(if (selected) Modifier.cryoGlow(26.dp, selected = true) else Modifier)
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.55f), CryoGlassColors.Navy, CryoGlassColors.Deep)))
+            .clickable(interactionSource = source, indication = androidx.compose.material3.ripple()) {
+                if (!selected) onSelected()
+            }
+    ) {
+        VersionIconImage(
+            modifier = Modifier.fillMaxSize(),
+            version = version,
+            fill = true
+        )
+        //escurece em cima (botões) e embaixo (texto)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to CryoGlassColors.Deep.copy(alpha = 0.55f),
+                        0.25f to Color.Transparent,
+                        0.36f to Color.Transparent,
+                        0.55f to CryoGlassColors.Deep.copy(alpha = 0.8f),
+                        1f to CryoGlassColors.Deep.copy(alpha = 0.97f)
+                    )
+                )
+        )
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            UltraIconButton(
+                icon = R.drawable.ic_settings_filled,
+                onClick = onSettingsClick,
+                enabled = isValid,
+                size = 40.dp,
+                contentDescription = stringResource(R.string.versions_manage_settings)
+            )
+            UltraIconButton(
+                icon = if (version.pinnedState) R.drawable.ic_pinned_filled else R.drawable.ic_pinned_outlined,
+                onClick = { togglePinned(version, submitError, onPinned) },
+                filled = version.pinnedState,
+                enabled = isValid,
+                size = 30.dp,
+                iconRotation = 45f,
+                contentDescription = stringResource(R.string.versions_manage_pin)
+            )
+        }
+        //Play: seleciona e abre o jogo
+        val (playSource, playScale) = rememberUltraPress()
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(10.dp)
+                .size(46.dp)
+                .graphicsLayer { scaleX = playScale; scaleY = playScale }
+                .alpha(if (isValid) 1f else 0.4f)
+                .cryoGlow(23.dp, selected = true, strength = 0.8f)
+                .clip(CircleShape)
+                .cryoBackground(cryoGradient())
+                .border(1.5.dp, Color.White.copy(alpha = 0.6f), CircleShape)
+                .clickable(interactionSource = playSource, indication = androidx.compose.material3.ripple(), enabled = isValid, onClick = onPlay),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                modifier = Modifier.size(26.dp),
+                painter = painterResource(R.drawable.ic_play_arrow_filled),
+                contentDescription = stringResource(R.string.main_launch_game),
+                tint = CryoGlassColors.Deep
+            )
+        }
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .padding(start = 14.dp, end = 10.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Text(
+                text = versionKicker(info),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontFamily = FontFamily.Monospace,
+                    letterSpacing = 1.5.sp,
+                    fontSize = 10.sp,
+                    shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.8f), blurRadius = 6f)
+                ),
+                fontWeight = FontWeight.Bold,
+                color = accent,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = version.getVersionName(),
+                style = MaterialTheme.typography.titleLarge.copy(
+                    brush = Brush.verticalGradient(listOf(Color.White, accent.copy(alpha = 0.9f).compositeWhite()))
+                ),
+                fontWeight = FontWeight.Black,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                lineHeight = 24.sp
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    if (selected) UltraChip(stringResource(R.string.cryo_versions_in_use), solid = true)
+                    if (!isValid) {
+                        UltraChip(stringResource(R.string.versions_manage_invalid), accent = UltraRed)
+                    } else {
+                        info?.loaderInfos?.firstOrNull()?.let { loader ->
+                            Text(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(CryoGlassColors.Deep.copy(alpha = 0.7f))
+                                    .border(1.5.dp, accent, RoundedCornerShape(10.dp))
+                                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                                text = loader.version,
+                                style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
+                                fontWeight = FontWeight.Bold,
+                                color = accent,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+                Box {
+                    var menuExpanded by remember { mutableStateOf(false) }
+                    UltraIconButton(
+                        icon = R.drawable.ic_more_horiz,
+                        onClick = { menuExpanded = !menuExpanded },
+                        size = 32.dp,
+                        contentDescription = stringResource(R.string.generic_more)
+                    )
+                    if (menuExpanded) {
+                        CryoVersionActionsPopup(
+                            versionName = version.getVersionName(),
+                            onDismiss = { menuExpanded = false },
+                            onRename = { menuExpanded = false; onRenameClick() },
+                            onCopy = { menuExpanded = false; onCopyClick() },
+                            onExport = { menuExpanded = false; onExportClick() },
+                            onDelete = { menuExpanded = false; onDeleteClick() }
+                        )
+                    }
+                }
+            }
+        }
+        //borda colorida (degradê do tema na versão em uso)
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .border(if (selected) 2.5.dp else 2.dp, if (selected) cryoGradient() else Brush.linearGradient(listOf(accent, accent.copy(alpha = 0.5f))), shape)
+        )
+    }
+}
+
+private fun Color.compositeWhite(): Color = Color(
+    red = red * 0.5f + 0.5f,
+    green = green * 0.5f + 0.5f,
+    blue = blue * 0.5f + 0.5f,
+    alpha = 1f
+)
+
+/** Cor de destaque da versão: tirada da imagem personalizada, ou pelo loader. */
+private val versionAccentCache = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+@Composable
+fun rememberVersionAccent(version: Version): Color {
+    val loader = remember(version) { version.getVersionInfo()?.primaryLoader?.loader }
+    val fallback = when (loader) {
+        ModLoader.FABRIC, ModLoader.BABRIC, ModLoader.LEGACY_FABRIC -> Color(0xFFE8B07A)
+        ModLoader.FORGE -> Color(0xFF9FB3C8)
+        ModLoader.NEOFORGE -> Color(0xFFF0A060)
+        ModLoader.QUILT -> Color(0xFFC79BFF)
+        ModLoader.OPTIFINE -> Color(0xFFFF8F8F)
+        null -> Color(0xFF7FD3F0)
+        else -> CryoGlassColors.Ice
+    }
+    val iconFile = remember(version) { version.getVersionIconFile() }
+    val stamp = iconFile.takeIf { it.exists() }?.let { "${it.absolutePath}:${it.lastModified()}" }
+    val color by produceState<Color?>(stamp?.let { versionAccentCache[it]?.let(::Color) }, stamp) {
+        if (stamp == null) { value = null; return@produceState }
+        versionAccentCache[stamp]?.let { value = Color(it); return@produceState }
+        value = withContext(Dispatchers.IO) {
+            runCatching { accentFromImage(iconFile) }.getOrNull()
+        }?.also { versionAccentCache[stamp] = it.toArgb() }
+    }
+    return color ?: fallback
+}
+
+/** Média das cores mais vivas da imagem, clareada (pastel) para servir de borda e texto. */
+private fun accentFromImage(file: java.io.File): Color? {
+    val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    android.graphics.BitmapFactory.decodeFile(file.absolutePath, bounds)
+    if (bounds.outWidth <= 0) return null
+    var sample = 1
+    while (bounds.outWidth / (sample * 2) >= 32) sample *= 2
+    val bmp = android.graphics.BitmapFactory.decodeFile(file.absolutePath, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+    val hsv = FloatArray(3)
+    var x = 0.0; var y = 0.0; var weight = 0.0
+    for (py in 0 until bmp.height) for (px in 0 until bmp.width) {
+        val c = bmp.getPixel(px, py)
+        if (android.graphics.Color.alpha(c) < 128) continue
+        android.graphics.Color.colorToHSV(c, hsv)
+        val w = (hsv[1] * hsv[2]).toDouble()
+        if (w < 0.08) continue
+        val rad = Math.toRadians(hsv[0].toDouble())
+        x += kotlin.math.cos(rad) * w; y += kotlin.math.sin(rad) * w; weight += w
+    }
+    bmp.recycle()
+    if (weight <= 0.0) return null
+    var hue = Math.toDegrees(kotlin.math.atan2(y, x)).toFloat()
+    if (hue < 0) hue += 360f
+    return Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, 0.55f, 0.97f)))
 }
 
 @Composable
@@ -1122,12 +1403,19 @@ fun VersionIconImage(
     }
     val defaultIcon = painterResource(defaultIconRes)
 
-    val model = remember(version, refreshKey) {
-        version?.let {
-            val iconFile = it.getVersionIconFile()
-            if (iconFile.exists()) iconFile
-            else null
-        } ?: defaultIcon
+    val context = androidx.compose.ui.platform.LocalContext.current
+    //O ícone é sempre o mesmo arquivo: a chave do cache leva data e tamanho, senão o Coil
+    //mostra a imagem antiga depois de trocar o ícone da versão
+    val iconFile = remember(version) { version?.getVersionIconFile() }
+    val stamp = iconFile?.takeIf { it.exists() }?.let { "${it.absolutePath}:${it.lastModified()}:${it.length()}" }
+    val model = remember(version, refreshKey, stamp) {
+        if (iconFile != null && stamp != null) {
+            coil3.request.ImageRequest.Builder(context)
+                .data(iconFile)
+                .memoryCacheKey(stamp)
+                .diskCachePolicy(coil3.request.CachePolicy.DISABLED)
+                .build()
+        } else defaultIcon
     }
 
     when (model) {

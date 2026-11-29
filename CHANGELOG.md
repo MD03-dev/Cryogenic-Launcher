@@ -16,6 +16,8 @@ Updates:
   - CurseForge API key
 - Downloads:
   - Optimization tab
+- Versions:
+  - Version style option (list or cards)
 - HUDs:
   - HUD system choice (Cryogenic, FCL, PojaRush)
   - FCL and PojaRush HUDs with their own editors
@@ -58,12 +60,17 @@ Adjustments:
   - New Favorites screen design
 - Skins:
   - Skin sites browser replaces MC Skins
+- Versions:
+  - New Versions screen design
+  - New design for version Overview, Settings and content tabs
 
 Fixes:
 - Virtual mouse:
   - New cursor images now show right after importing
 - Skins:
   - FPS drop on the wardrobe screen
+- Versions:
+  - Custom version icon not changing
 
 # ❄️ Cryogenic Launcher — r1.7.3
 

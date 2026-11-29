@@ -674,7 +674,7 @@ private fun ResourcePackItemLayout(
     itemColor: Color = itemColor(),
     itemContentColor: Color = onItemColor(),
     borderColor: Color = MaterialTheme.colorScheme.primary,
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = com.russoviller.cryogenic.ui.components.UltraItemShape,
     updateOperation: (ResourcePackOperation) -> Unit
 ) {
     val borderWidth by animateDpAsState(

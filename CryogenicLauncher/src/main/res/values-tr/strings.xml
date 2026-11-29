@@ -3051,4 +3051,7 @@
     <string name="cryo_skinweb_not_skin">Bu dosya bir Minecraft skin\'i değil (PNG 64×64).</string>
     <string name="cryo_skinweb_failed">Bu dosya indirilemedi.</string>
     <string name="cryo_download_category_optimization">Optimizasyon</string>
+    <string name="cryo_ov_summary_desc">Sürüm adının altında görünen metin</string>
+    <string name="cryo_ov_log_desc">En son oyun günlüğünü paylaş</string>
+    <string name="cryo_versions_style">Sürüm stili</string>
 </resources>

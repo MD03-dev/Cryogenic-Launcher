@@ -716,7 +716,7 @@ private fun SaveItemLayout(
     onClick: () -> Unit = {},
     updateOperation: (SavesOperation) -> Unit = {},
     onCompressShare: (SaveData) -> Unit = {},
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = com.russoviller.cryogenic.ui.components.UltraItemShape,
     itemColor: Color = itemColor(),
     itemContentColor: Color = onItemColor(),
 ) {

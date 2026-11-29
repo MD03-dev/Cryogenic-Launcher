@@ -3052,4 +3052,7 @@
     <string name="cryo_skinweb_not_skin">이 파일은 마인크래프트 스킨(64×64 PNG)이 아닙니다.</string>
     <string name="cryo_skinweb_failed">이 파일을 다운로드할 수 없습니다.</string>
     <string name="cryo_download_category_optimization">최적화</string>
+    <string name="cryo_ov_summary_desc">버전 이름 아래에 표시되는 텍스트</string>
+    <string name="cryo_ov_log_desc">최신 게임 로그 공유</string>
+    <string name="cryo_versions_style">버전 스타일</string>
 </resources>

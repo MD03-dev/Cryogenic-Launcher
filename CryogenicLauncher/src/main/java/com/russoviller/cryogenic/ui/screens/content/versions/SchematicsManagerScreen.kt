@@ -58,6 +58,8 @@ import com.russoviller.cryogenic.ui.components.CryoTonalButton
 import com.russoviller.cryogenic.ui.components.SimpleAlertDialog
 import com.russoviller.cryogenic.ui.components.animated
 import com.russoviller.cryogenic.ui.components.cryoGlass
+import com.russoviller.cryogenic.ui.components.ultraInset
+import com.russoviller.cryogenic.ui.components.ultraPanel
 import com.russoviller.cryogenic.ui.components.cryoGradient
 import com.russoviller.cryogenic.ui.components.rememberAnimatedContext
 import com.russoviller.cryogenic.ui.screens.NestedNavKey
@@ -193,6 +195,7 @@ fun SchematicsManagerScreen(
         val ctx = rememberAnimatedContext(isVisible = isVisible)
         LaunchedEffect(isVisible) { if (isVisible) refreshKey++ }
 
+        androidx.compose.runtime.CompositionLocalProvider(com.russoviller.cryogenic.ui.components.LocalCryoUltra provides true) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
@@ -267,6 +270,8 @@ fun SchematicsManagerScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
+                    .ultraPanel()
+                    .padding(10.dp)
             ) {
                 com.russoviller.cryogenic.ui.components.CryoSelectionBar(
                     visible = selecting && files.isNotEmpty(),
@@ -288,7 +293,7 @@ fun SchematicsManagerScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .cryoGlass(shape = RoundedCornerShape(20.dp), glow = false),
+                            .ultraInset(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
@@ -322,6 +327,7 @@ fun SchematicsManagerScreen(
                 }
             }
         }
+        }
     }
 }
 
@@ -329,11 +335,11 @@ fun SchematicsManagerScreen(
 private fun SchematicItem(file: File, onDelete: () -> Unit) {
     val error = MaterialTheme.colorScheme.error
     val date = remember(file) { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(file.lastModified())) }
+    com.russoviller.cryogenic.ui.components.CryoItemSurface(modifier = Modifier.fillMaxWidth()) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .cryoGlass(shape = RoundedCornerShape(16.dp), glow = false)
-            .padding(12.dp),
+            .padding(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -369,20 +375,13 @@ private fun SchematicItem(file: File, onDelete: () -> Unit) {
                 maxLines = 1
             )
         }
-        Box(
-            modifier = Modifier
-                .size(32.dp)
-                .clip(CircleShape)
-                .background(error.copy(alpha = 0.15f))
-                .clickable(onClick = onDelete),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                modifier = Modifier.size(16.dp),
-                painter = painterResource(R.drawable.ic_delete_filled),
-                contentDescription = stringResource(R.string.generic_delete),
-                tint = error
-            )
-        }
+        com.russoviller.cryogenic.ui.components.UltraIconButton(
+            icon = R.drawable.ic_delete_filled,
+            onClick = onDelete,
+            danger = true,
+            size = 34.dp,
+            contentDescription = stringResource(R.string.generic_delete)
+        )
+    }
     }
 }

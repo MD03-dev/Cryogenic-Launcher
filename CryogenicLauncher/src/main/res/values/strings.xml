@@ -3080,4 +3080,7 @@
     <string name="cryo_skinweb_not_skin">This file isn\'t a Minecraft skin (64×64 PNG).</string>
     <string name="cryo_skinweb_failed">Couldn\'t download this file.</string>
     <string name="cryo_download_category_optimization">Optimization</string>
+    <string name="cryo_ov_summary_desc">Text shown under the version name</string>
+    <string name="cryo_ov_log_desc">Share the latest game log</string>
+    <string name="cryo_versions_style">Version style</string>
 </resources>

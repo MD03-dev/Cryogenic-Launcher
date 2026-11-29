@@ -92,12 +92,14 @@ fun SimpleTextInputField(
     singleLine: Boolean = false,
     imePanEnabled: Boolean = true,
 ) {
+    val ultra = LocalCryoUltra.current
+    val fieldShape = if (ultra && shape == RoundedCornerShape(percent = 50)) RoundedCornerShape(12.dp) else shape
     Surface(
         modifier = (if (imePanEnabled) modifier.imePanAnchor() else modifier)
-            .border(1.dp, cryoBorderBrush(), shape),
-        color = CryoGlassColors.Deep.copy(alpha = 0.55f),
+            .border(1.dp, cryoBorderBrush(), fieldShape),
+        color = CryoGlassColors.Deep.copy(alpha = if (ultra) 0.8f else 0.55f),
         contentColor = CryoGlassColors.Frost,
-        shape = shape
+        shape = fieldShape
     ) {
         val focusManager = LocalFocusManager.current
 

@@ -656,7 +656,7 @@ private fun ShaderPackItem(
     itemColor: Color = itemColor(),
     itemContentColor: Color = onItemColor(),
     borderColor: Color = MaterialTheme.colorScheme.primary,
-    shape: Shape = MaterialTheme.shapes.large,
+    shape: Shape = com.russoviller.cryogenic.ui.components.UltraItemShape,
 ) {
     val borderWidth by animateDpAsState(
         if (selected) 2.dp

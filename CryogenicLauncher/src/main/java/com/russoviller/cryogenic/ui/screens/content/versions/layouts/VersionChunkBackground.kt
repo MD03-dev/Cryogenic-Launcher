@@ -59,6 +59,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import com.russoviller.cryogenic.ui.components.BackgroundCard
+import androidx.compose.runtime.CompositionLocalProvider
+import com.russoviller.cryogenic.ui.components.LocalCryoUltra
+import com.russoviller.cryogenic.ui.components.UltraIconTile
+import com.russoviller.cryogenic.ui.components.ultraInset
+import com.russoviller.cryogenic.ui.components.ultraPanel
+import com.russoviller.cryogenic.ui.components.ultraShape
 
 @Composable
 fun VersionChunkBackground(
@@ -67,34 +73,19 @@ fun VersionChunkBackground(
     shape: Shape = MaterialTheme.shapes.extraLarge,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val chamfer = com.russoviller.cryogenic.ui.components.cryoChamferShape(22.dp)
-    val ice = CryoGlassColors.Ice
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .cryoGlass(shape = chamfer, cornerRadius = 22.dp)
-            .drawBehind {
-                val step = 26.dp.toPx()
-                val line = ice.copy(alpha = 0.035f)
-                var x = step
-                while (x < size.width) {
-                    drawLine(line, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Offset(x, size.height), 1f)
-                    x += step
-                }
-                var y = step
-                while (y < size.height) {
-                    drawLine(line, androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), 1f)
-                    y += step
-                }
-                drawRect(
-                    brush = Brush.horizontalGradient(listOf(Color.Transparent, ice.copy(alpha = 0.8f), CryoGlassColors.Aurora.copy(alpha = 0.6f), Color.Transparent)),
-                    topLeft = androidx.compose.ui.geometry.Offset(size.width * 0.08f, 0f),
-                    size = androidx.compose.ui.geometry.Size(size.width * 0.84f, 2.dp.toPx())
-                )
-            }
-            .padding(paddingValues),
-        content = content
-    )
+            .ultraPanel(shape = ultraShape(24.dp, 8.dp))
+            .padding(paddingValues)
+    ) {
+        CompositionLocalProvider(
+            LocalCryoUltra provides true,
+            androidx.compose.material3.LocalContentColor provides CryoGlassColors.Frost
+        ) {
+            content()
+        }
+    }
 }
 
 enum class CryoVersionPage(
@@ -162,6 +153,7 @@ fun CryoVersionChunk(
     paddingValues: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
+    CompositionLocalProvider(LocalCryoUltra provides true) {
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -180,6 +172,7 @@ fun CryoVersionChunk(
             shape = RoundedCornerShape(20.dp),
             content = content
         )
+    }
     }
 }
 
@@ -209,47 +202,29 @@ fun CryoTacticalInfoPanel(
     extra: String? = null,
     actions: @Composable ColumnScope.() -> Unit = {}
 ) {
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val panelShape = androidx.compose.runtime.remember(density) {
-        with(density) { com.russoviller.cryogenic.ui.components.cryoTacticalPanelShape(true, 22.dp.toPx(), 12.dp.toPx()) }
-    }
-    val fill = 0.55f + 0.45f * com.russoviller.cryogenic.ui.components.cryoFillFactor().coerceAtMost(1f)
     Column(
         modifier = modifier
-            .clip(panelShape)
-            .cryoTacticalBackdrop(panelShape, true, fill)
-            .padding(start = 14.dp, top = 14.dp, end = 24.dp, bottom = 14.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+            .ultraPanel(shape = ultraShape(24.dp, 8.dp))
+            .verticalScroll(rememberScrollState())
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        //ícone grande e título
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(46.dp)
-                    .clip(com.russoviller.cryogenic.ui.components.cryoChamferShape(10.dp))
-                    .cryoBackground(cryoGradient()),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    modifier = Modifier.size(24.dp),
-                    painter = painterResource(iconRes),
-                    contentDescription = null,
-                    tint = CryoGlassColors.Deep
-                )
-            }
-            Column {
+            UltraIconTile(icon = iconRes, size = 52.dp)
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "CRYO // " + folder.uppercase(),
-                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 1.sp, fontSize = 9.sp),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp, fontSize = 9.sp),
                     color = CryoGlassColors.Ice,
                     maxLines = 1
                 )
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(
+                    style = MaterialTheme.typography.titleLarge.copy(
                         brush = Brush.horizontalGradient(listOf(Color.White, CryoGlassColors.Ice))
                     ),
                     fontWeight = FontWeight.Black,
@@ -259,71 +234,87 @@ fun CryoTacticalInfoPanel(
         }
         Text(
             text = description,
-            style = MaterialTheme.typography.labelSmall,
-            color = CryoGlassColors.Frost.copy(alpha = 0.85f)
+            style = MaterialTheme.typography.labelMedium,
+            color = CryoGlassColors.Frost.copy(alpha = 0.82f)
         )
+        //pasta
         Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .ultraInset(shape = RoundedCornerShape(12.dp))
+                .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            Icon(
+                modifier = Modifier.size(16.dp),
+                painter = painterResource(com.russoviller.cryogenic.R.drawable.ic_folder_outlined),
+                contentDescription = null,
+                tint = CryoGlassColors.Ice
+            )
+            Text(
+                modifier = Modifier.weight(1f),
+                text = "/" + folder,
+                style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                maxLines = 1
+            )
             Box(
                 modifier = Modifier
                     .size(8.dp)
                     .clip(androidx.compose.foundation.shape.CircleShape)
                     .background(CryoGlassColors.Aurora)
             )
-            Text(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(CryoGlassColors.Deep.copy(alpha = 0.6f))
-                    .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.4f), RoundedCornerShape(6.dp))
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
-                text = "/" + folder,
-                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
-                color = CryoGlassColors.Ice,
-                maxLines = 1
-            )
         }
         extra?.let {
             Text(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .cryoBackground(cryoGradient())
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 text = it,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Black,
+                color = CryoGlassColors.Deep,
+                maxLines = 2
+            )
+        }
+        if (tips.isNotEmpty()) {
+            Text(
+                text = stringResource(com.russoviller.cryogenic.R.string.cryo_tips).uppercase(),
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 2.sp),
                 color = CryoGlassColors.Ice
             )
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(3.dp)
-        ) {
-            repeat(10) { i ->
+        tips.forEachIndexed { index, tip ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .ultraInset(shape = ultraShape(12.dp, 4.dp))
+                    .padding(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 Box(
                     modifier = Modifier
-                        .weight(1f)
-                        .height(3.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(CryoGlassColors.Ice.copy(alpha = if (i < 7) 0.7f - i * 0.06f else 0.12f))
-                )
-            }
-        }
-        if (tips.isNotEmpty()) Text(
-            text = stringResource(com.russoviller.cryogenic.R.string.cryo_tips),
-            style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp),
-            color = CryoGlassColors.Ice
-        )
-        tips.forEachIndexed { index, tip ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = "%02d".format(index + 1),
-                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
-                    fontWeight = FontWeight.Black,
-                    color = CryoGlassColors.Aurora
-                )
+                        .size(22.dp)
+                        .clip(RoundedCornerShape(7.dp))
+                        .cryoBackground(cryoGradient()),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "${index + 1}",
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                        fontWeight = FontWeight.Black,
+                        color = CryoGlassColors.Deep
+                    )
+                }
                 Text(
                     modifier = Modifier.weight(1f),
                     text = tip,
                     style = MaterialTheme.typography.labelSmall,
-                    color = CryoGlassColors.Frost.copy(alpha = 0.85f)
+                    color = CryoGlassColors.Frost.copy(alpha = 0.9f)
                 )
             }
         }

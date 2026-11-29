@@ -18,6 +18,7 @@
 
 package com.russoviller.cryogenic.ui.components
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.background
 import androidx.compose.ui.unit.dp
@@ -130,14 +131,19 @@ fun CardTitleLayout(
     blur: Int = AllSettings.backgroundBlur.state,
     content: @Composable @UiComposable ColumnScope.() -> Unit
 ) {
+    val ultra = LocalCryoUltra.current
     Column(
         modifier = modifier
             .fillMaxWidth()
             .background(
-                androidx.compose.ui.graphics.Brush.horizontalGradient(
+                if (ultra) androidx.compose.ui.graphics.Brush.verticalGradient(
+                    listOf(CryoGlassColors.Ice.copy(alpha = 0.12f), CryoGlassColors.Deep.copy(alpha = 0.35f))
+                )
+                else androidx.compose.ui.graphics.Brush.horizontalGradient(
                     listOf(CryoGlassColors.Ice.copy(alpha = 0.16f), CryoGlassColors.Navy.copy(alpha = 0.10f), androidx.compose.ui.graphics.Color.Transparent)
                 )
             )
+            .then(if (ultra) Modifier.padding(bottom = 6.dp) else Modifier)
     ) {
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides contentColor) {
             Column(content = content)
