@@ -37,6 +37,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -66,7 +69,18 @@ val UltraGreen = Color(0xFF7CF5A8)
 
 /** Forma do Ultra: todos os cantos arredondados por igual ([small] é ignorado, mantido por compatibilidade). */
 @Suppress("UNUSED_PARAMETER")
-fun ultraShape(big: Dp = 22.dp, small: Dp = 8.dp): Shape = RoundedCornerShape(big)
+fun ultraShape(big: Dp = 22.dp, small: Dp = 8.dp): Shape = UltraRoundShape(big)
+
+/** Canto redondo que guarda o raio (a lente do Liquid Glass precisa dele). */
+class UltraRoundShape(val radius: Dp) : Shape by RoundedCornerShape(radius) {
+    override fun equals(other: Any?): Boolean = other is UltraRoundShape && other.radius == radius
+    override fun hashCode(): Int = radius.hashCode()
+}
+
+private fun Shape.ultraRadius(): Dp = (this as? UltraRoundShape)?.radius ?: 22.dp
+
+/** Liquid Glass ligado (fora do jogo). */
+private val ultraLiquid: Boolean get() = cryoLiquid && !CryoTheme.inGame
 
 val UltraSquircle = RoundedCornerShape(12.dp)
 
@@ -84,6 +98,7 @@ fun Modifier.ultraPanel(
     val aurora = CryoGlassColors.Aurora
     val deep = CryoGlassColors.Deep
     val navy = CryoGlassColors.Navy
+    if (ultraLiquid) return this.ultraLiquidPanel(shape, ice, strength)
     return this
         .clip(shape)
         .background(
@@ -132,9 +147,102 @@ fun Modifier.ultraPanel(
         )
 }
 
+/**
+ * Painel no Liquid Glass: vidro de verdade (o fundo refratado aparece pela lente, Android 13+),
+ * com película, brilho, aros claros e sombra, mas com o tom escuro bem mais fechado que o vidro
+ * comum para as letras continuarem fáceis de ler.
+ */
+private fun Modifier.ultraLiquidPanel(shape: Shape, ice: Color, strength: Float): Modifier {
+    val radius = shape.ultraRadius()
+    val deep = CryoGlassColors.Deep
+    val navy = CryoGlassColors.Navy
+    val lens = CryoBackdrop.supported
+    val lensActive = lens && CryoBackdrop.layer != null
+    //com a lente o fundo já vem refratado e escurecido pelo tom: fica um pouco mais aberto
+    val k = (if (lensActive) 0.74f else 0.82f) * strength
+    return this
+        .drawBehind {
+            //sombra macia embaixo do vidro
+            val r = radius.toPx().coerceAtMost(size.minDimension / 2f)
+            for (i in 1..4) {
+                val grow = i * 1.6.dp.toPx()
+                drawRoundRect(
+                    color = Color.Black.copy(alpha = 0.11f / i),
+                    topLeft = Offset(-grow, -grow + 3.dp.toPx()),
+                    size = androidx.compose.ui.geometry.Size(size.width + grow * 2, size.height + grow * 2),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(r + grow),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(2.2.dp.toPx())
+                )
+            }
+        }
+        .clip(shape)
+        .then(if (lens) Modifier.cryoLens(radius) else Modifier)
+        .drawWithCache {
+            val fill = Brush.verticalGradient(
+                listOf(navy.copy(alpha = 0.86f * k), deep.copy(alpha = 0.95f * k))
+            )
+            val frost = Brush.verticalGradient(
+                listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.04f), ice.copy(alpha = 0.08f))
+            )
+            val band = minOf(size.height * 0.6f, 44.dp.toPx()).coerceAtLeast(1f)
+            val sheenTop = Brush.verticalGradient(
+                listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.05f), Color.Transparent),
+                startY = 0f, endY = band
+            )
+            val sheenBottom = Brush.verticalGradient(
+                listOf(Color.Transparent, ice.copy(alpha = 0.18f)),
+                startY = size.height - band, endY = size.height
+            )
+            val corner = Brush.linearGradient(
+                listOf(Color.White.copy(alpha = 0.16f), Color.Transparent),
+                start = Offset.Zero,
+                end = Offset(minOf(size.width * 0.55f, 260.dp.toPx()), minOf(size.height * 0.9f, 200.dp.toPx()))
+            )
+            val stroke = 1.8.dp.toPx()
+            val inset1 = stroke + 1.dp.toPx()
+            val outline = shape.createOutline(size, layoutDirection, this)
+            val bevel = if (size.minDimension > inset1 * 4) {
+                shape.createOutline(androidx.compose.ui.geometry.Size(size.width - inset1 * 2, size.height - inset1 * 2), layoutDirection, this)
+            } else null
+            val borderOutline = shape.createOutline(androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke), layoutDirection, this)
+            val rim = cryoLiquidRim()
+            onDrawWithContent {
+                drawOutline(outline, fill)
+                drawOutline(outline, frost)
+                drawOutline(outline, corner)
+                drawOutline(outline, sheenTop)
+                drawOutline(outline, sheenBottom)
+                bevel?.let { translate(inset1, inset1) { drawOutline(it, Color.White.copy(alpha = 0.18f), style = androidx.compose.ui.graphics.drawscope.Stroke(1.2.dp.toPx())) } }
+                drawContent()
+                translate(stroke / 2f, stroke / 2f) {
+                    drawOutline(borderOutline, rim, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke))
+                }
+            }
+        }
+}
+
 /** Superfície interna (cartões dentro de um painel). */
 fun Modifier.ultraInset(shape: Shape = ultraShape(16.dp, 6.dp), accent: Color? = null, selected: Boolean = false): Modifier {
     val ice = accent ?: CryoGlassColors.Ice
+    if (ultraLiquid) {
+        //Liquid Glass: placa de vidro dentro do painel (película clara + aro branco)
+        return this
+            .clip(shape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        Color.White.copy(alpha = if (selected) 0.16f else 0.09f),
+                        ice.copy(alpha = if (selected) 0.16f else 0.06f),
+                        CryoGlassColors.Deep.copy(alpha = 0.30f)
+                    )
+                )
+            )
+            .border(
+                if (selected) 1.8.dp else 1.2.dp,
+                if (selected) cryoGradient() else cryoLiquidRim(0.55f),
+                shape
+            )
+    }
     return this
         .clip(shape)
         .background(

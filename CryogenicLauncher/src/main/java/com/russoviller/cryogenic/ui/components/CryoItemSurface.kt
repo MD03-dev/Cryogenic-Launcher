@@ -44,15 +44,17 @@ fun CryoItemSurface(
     val deep = CryoGlassColors.Deep
     val navy = CryoGlassColors.Navy
     val aurora = CryoGlassColors.Aurora
+    //Liquid Glass: um pouco mais aberto (o vidro do painel aparece), ainda escuro para ler
+    val glassK = if (cryoLiquid && !CryoTheme.inGame) 0.72f else 1f
     Box(
         modifier = modifier
             .clip(itemShape)
             .background(
                 Brush.horizontalGradient(
                     listOf(
-                        accent.copy(alpha = 0.16f).compositeOverSafe(deep.copy(alpha = 0.88f)),
-                        navy.copy(alpha = 0.84f),
-                        deep.copy(alpha = 0.9f)
+                        accent.copy(alpha = 0.16f).compositeOverSafe(deep.copy(alpha = 0.88f * glassK)),
+                        navy.copy(alpha = 0.84f * glassK),
+                        deep.copy(alpha = 0.9f * glassK)
                     )
                 )
             )
@@ -68,9 +70,21 @@ fun CryoItemSurface(
                     cornerRadius = CornerRadius(w / 2f)
                 )
             }
+            .then(
+                //Liquid Glass: película e brilho de vidro, com aro claro
+                if (cryoLiquid && !CryoTheme.inGame) Modifier.drawBehind {
+                    drawRect(
+                        Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.03f), Color.Transparent),
+                            endY = size.height * 0.6f
+                        )
+                    )
+                } else Modifier
+            )
             .border(
-                1.dp,
-                Brush.linearGradient(listOf(accent.copy(alpha = 0.75f), accent.copy(alpha = 0.08f), aurora.copy(alpha = 0.4f))),
+                if (cryoLiquid && !CryoTheme.inGame) 1.4.dp else 1.dp,
+                if (cryoLiquid && !CryoTheme.inGame) cryoLiquidRim(0.6f)
+                else Brush.linearGradient(listOf(accent.copy(alpha = 0.75f), accent.copy(alpha = 0.08f), aurora.copy(alpha = 0.4f))),
                 itemShape
             )
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)

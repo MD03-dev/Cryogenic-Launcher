@@ -113,7 +113,15 @@ class UltraPreviewRender {
     }
 
     @Test
-    fun kit() {
+    fun kitLiquid() {
+        com.russoviller.cryogenic.setting.AllSettings.cryoInterface2.save(true)
+        try { kitBody("ultra_kit_liquid.png") } finally { com.russoviller.cryogenic.setting.AllSettings.cryoInterface2.save(false) }
+    }
+
+    @Test
+    fun kit() = kitBody("ultra_kit.png")
+
+    private fun kitBody(file: String) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
@@ -154,6 +162,6 @@ class UltraPreviewRender {
             }
         }
         repeat(8) { rule.mainClock.advanceTimeBy(250L); rule.waitForIdle() }
-        save("ultra_kit.png")
+        save(file)
     }
 }
