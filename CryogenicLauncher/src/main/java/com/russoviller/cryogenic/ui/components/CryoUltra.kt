@@ -64,9 +64,9 @@ val LocalCryoUltra = compositionLocalOf { false }
 val UltraRed = Color(0xFFFF6B8A)
 val UltraGreen = Color(0xFF7CF5A8)
 
-/** Forma assinatura do Ultra: dois cantos grandes e dois pequenos, na diagonal. */
-fun ultraShape(big: Dp = 22.dp, small: Dp = 8.dp): Shape =
-    RoundedCornerShape(topStart = big, topEnd = small, bottomEnd = big, bottomStart = small)
+/** Forma do Ultra: todos os cantos arredondados por igual ([small] é ignorado, mantido por compatibilidade). */
+@Suppress("UNUSED_PARAMETER")
+fun ultraShape(big: Dp = 22.dp, small: Dp = 8.dp): Shape = RoundedCornerShape(big)
 
 val UltraSquircle = RoundedCornerShape(12.dp)
 
@@ -77,7 +77,7 @@ val UltraSquircle = RoundedCornerShape(12.dp)
 fun Modifier.ultraPanel(
     shape: Shape = ultraShape(),
     accent: Color? = null,
-    corners: Boolean = true,
+    corners: Boolean = false,
     strength: Float = 1f
 ): Modifier {
     val ice = accent ?: CryoGlassColors.Ice

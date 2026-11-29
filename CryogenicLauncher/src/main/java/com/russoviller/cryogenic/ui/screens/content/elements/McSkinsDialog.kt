@@ -278,7 +278,7 @@ fun McSkinsDialog(
             modifier = Modifier
                 .padding(10.dp)
                 .fillMaxSize()
-                .cryoGlass(shape = cryoChamferShape(22.dp), cornerRadius = 22.dp, opaque = true)
+                .cryoGlass(shape = RoundedCornerShape(22.dp), cornerRadius = 22.dp, opaque = true)
                 .padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -466,7 +466,7 @@ private fun SkinModelPicker(
         Column(
             modifier = Modifier
                 .width(320.dp)
-                .cryoGlass(shape = cryoChamferShape(20.dp), cornerRadius = 20.dp, opaque = true)
+                .cryoGlass(shape = RoundedCornerShape(20.dp), cornerRadius = 20.dp, opaque = true)
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)

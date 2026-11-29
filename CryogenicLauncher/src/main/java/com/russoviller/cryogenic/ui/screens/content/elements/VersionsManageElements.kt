@@ -738,7 +738,7 @@ fun VersionItemLayout(
             modifier = modifier
                 .graphicsLayer { scaleY = scale.value; scaleX = scale.value }
                 .then(if (selected) Modifier.cryoGlow(16.dp, selected = true) else Modifier)
-                .ultraPanel(shape = shape, accent = accent, corners = selected)
+                .ultraPanel(shape = shape, accent = accent)
                 .then(if (selected) Modifier.border(2.dp, cryoGradient(), shape) else Modifier)
                 .clickable {
                     if (!selected) onSelected()

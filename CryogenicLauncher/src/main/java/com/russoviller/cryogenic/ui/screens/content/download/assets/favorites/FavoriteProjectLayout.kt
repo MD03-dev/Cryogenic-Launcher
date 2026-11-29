@@ -78,7 +78,7 @@ import kotlinx.coroutines.launch
 /** Cor do favorito no Cryogenic (mesma da pílula de favoritar). */
 internal val FavoriteHeart = Color(0xFFFF6B9A)
 
-private val CardShape = RoundedCornerShape(topStart = 20.dp, topEnd = 6.dp, bottomEnd = 20.dp, bottomStart = 6.dp)
+private val CardShape = RoundedCornerShape(20.dp)
 
 /** Ícone de cada categoria (os mesmos do menu de downloads). */
 internal fun PlatformClasses.categoryIcon(): Int = when (this) {

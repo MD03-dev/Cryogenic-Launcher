@@ -335,7 +335,7 @@ private fun FavoritesHeader(viewModel: FavoritesScreenViewModel) {
     val frost = CryoGlassColors.Frost
     val all = FavoriteProjectsRepository.projects.values
     val counts = remember(all.size, all.toList()) { all.groupingBy { it.project.classes }.eachCount() }
-    val shape = RoundedCornerShape(topStart = 22.dp, topEnd = 8.dp, bottomEnd = 22.dp, bottomStart = 8.dp)
+    val shape = RoundedCornerShape(22.dp)
 
     Column(
         modifier = Modifier
@@ -440,7 +440,7 @@ private fun FavoriteCategoryChip(
     val ice = CryoGlassColors.Ice
     val aurora = CryoGlassColors.Aurora
     val frost = CryoGlassColors.Frost
-    val shape = RoundedCornerShape(topStart = 12.dp, topEnd = 4.dp, bottomEnd = 12.dp, bottomStart = 4.dp)
+    val shape = RoundedCornerShape(12.dp)
     val fg = if (selected) CryoGlassColors.Deep else frost
     Row(
         modifier = Modifier

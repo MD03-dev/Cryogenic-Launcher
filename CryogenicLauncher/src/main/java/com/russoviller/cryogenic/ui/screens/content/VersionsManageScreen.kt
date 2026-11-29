@@ -725,16 +725,22 @@ private fun VersionsLayout(
                         }
                         .offset { IntOffset(x = 0, y = topAppBarState.heightOffset.roundToInt()) }
                 ) {
-                    Row(
+                    //duas linhas: título e botões em cima, categorias inteiras embaixo
+                    //(numa linha só as categorias ficavam espremidas e sobrava um pedaço verde)
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(all = 12.dp)
                             .ultraPanel(shape = ultraShape(20.dp, 7.dp), corners = false)
                             .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "VERSIONS // DECK",
                                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp),
@@ -749,11 +755,35 @@ private fun VersionsLayout(
                                 maxLines = 1
                             )
                         }
+                        //Estilo das versões: lista retangular ⇄ cartões quadrados
+                        com.russoviller.cryogenic.ui.components.IconTextButton(
+                            onClick = { AllSettings.cryoVersionsGrid.save(!gridStyle) },
+                            painter = painterResource(if (gridStyle) R.drawable.ic_cryo_view_grid else R.drawable.ic_cryo_view_rows),
+                            text = stringResource(R.string.cryo_versions_style)
+                        )
+                        com.russoviller.cryogenic.ui.components.UltraIconButton(
+                            icon = R.drawable.ic_refresh,
+                            onClick = onRefresh,
+                            size = 36.dp,
+                            contentDescription = stringResource(R.string.generic_refresh)
+                        )
+                        CryoButton(
+                            onClick = onInstall,
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(18.dp),
+                                painter = painterResource(R.drawable.ic_download),
+                                contentDescription = null
+                            )
+                            Text(text = stringResource(R.string.cryo_versions_install), maxLines = 1)
+                        }
+                    }
                         Row(
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
                                 .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(2.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             listOf(
                                 Triple(VersionCategory.ALL, allVersionsCount, R.drawable.ic_package_2_outlined),
@@ -790,29 +820,6 @@ private fun VersionsLayout(
                                     )
                                 }
                             }
-                        }
-                        //Estilo das versões: lista retangular ⇄ cartões quadrados
-                        com.russoviller.cryogenic.ui.components.IconTextButton(
-                            onClick = { AllSettings.cryoVersionsGrid.save(!gridStyle) },
-                            painter = painterResource(if (gridStyle) R.drawable.ic_cryo_view_grid else R.drawable.ic_cryo_view_rows),
-                            text = stringResource(R.string.cryo_versions_style)
-                        )
-                        com.russoviller.cryogenic.ui.components.UltraIconButton(
-                            icon = R.drawable.ic_refresh,
-                            onClick = onRefresh,
-                            size = 36.dp,
-                            contentDescription = stringResource(R.string.generic_refresh)
-                        )
-                        CryoButton(
-                            onClick = onInstall,
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
-                        ) {
-                            Icon(
-                                modifier = Modifier.size(18.dp),
-                                painter = painterResource(R.drawable.ic_download),
-                                contentDescription = null
-                            )
-                            Text(text = stringResource(R.string.cryo_versions_install), maxLines = 1)
                         }
                     }
                 }
