@@ -42,6 +42,8 @@ Updates:
   - Live microphone choice (phone, Bluetooth, wired)
 
 Adjustments:
+- Java:
+  - Built-in Java updated (8u482, 17.0.21.1, 21.0.13.1, 25.0.5.1)
 - In-game menu:
   - New CRYO-MODE menu opening animation
   - Lighter CRYO-MODE menu
