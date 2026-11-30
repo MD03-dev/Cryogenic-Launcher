@@ -1522,103 +1522,54 @@ fun ChangeSkinDialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
+        //fundo desfocado/escurecido atrás da janela: o que está atrás não atrapalha
+        WardrobeWindowBackdrop()
+        val liquid = com.russoviller.cryogenic.ui.components.cryoLiquid
         Row(
             modifier = Modifier
                 .padding(all = 14.dp)
-                .fillMaxWidth(0.82f)
+                .fillMaxWidth(0.86f)
                 .heightIn(max = rememberDialogMaxHeight())
                 .fillMaxHeight()
-                .cryoGlass(shape = RoundedCornerShape(26.dp), cornerRadius = 26.dp, opaque = true)
-                .padding(14.dp),
+                .wardrobeGlass(RoundedCornerShape(30.dp), 30.dp, liquid)
+                .padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Box(
+            WardrobeStage(
                 modifier = Modifier
-                    .weight(0.85f)
-                    .fillMaxHeight()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(CryoGlassColors.Navy, CryoGlassColors.Deep)
-                        )
-                    )
-                    .drawBehind {
-                        drawCircle(
-                            brush = safeRadialGradient(
-                                listOf(CryoGlassColors.Ice.copy(alpha = 0.45f), Color.Transparent),
-                                center = Offset(size.width / 2f, size.height * 0.9f),
-                                radius = size.width * 0.55f
-                            ),
-                            radius = size.width * 0.55f,
-                            center = Offset(size.width / 2f, size.height * 0.9f)
-                        )
-                    }
-                    .border(1.dp, cryoBorderBrush(), RoundedCornerShape(20.dp))
-            ) {
-                PetModelView(
-                    modifier = Modifier.fillMaxSize(),
-                    skin = previewSkin,
-                    cape = previewCape,
-                    arm = previewArm,
-                    animation = if (AllSettings.cryoWardrobeFrozen.state) null else PetAnimation.Walking,
-                    animationSpeed = 0.8f,
-                    gazeEnabled = false,
-                    //prévia grande: 30 FPS, sem supersampling e 2 threads para não esquentar o celular
-                    maxFps = 30,
-                    superSample = 1f,
-                    threadCap = 2,
-                    paused = showMcSkins || showOfflineCapes || showCapeSelector || showMsCapes
-                )
-                val frozen = AllSettings.cryoWardrobeFrozen.state
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(10.dp)
-                        .height(32.dp)
-                        .clip(RoundedCornerShape(50))
-                        .then(
-                            if (frozen) Modifier.cryoBackground(cryoGradient())
-                            else Modifier.background(CryoGlassColors.Deep.copy(alpha = 0.75f))
-                        )
-                        .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.6f), RoundedCornerShape(50))
-                        .clickable { AllSettings.cryoWardrobeFrozen.save(!frozen) }
-                        .padding(horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        modifier = Modifier.size(16.dp),
-                        painter = painterResource(if (frozen) R.drawable.ic_play_arrow_filled else R.drawable.ic_pause_filled),
-                        contentDescription = null,
-                        tint = if (frozen) CryoGlassColors.Deep else CryoGlassColors.Ice
-                    )
-                    Text(
-                        text = stringResource(if (frozen) R.string.cryo_wardrobe_animate else R.string.cryo_wardrobe_freeze),
-                        style = MaterialTheme.typography.labelMedium.copy(shadow = null),
-                        fontWeight = FontWeight.Black,
-                        color = if (frozen) CryoGlassColors.Deep else CryoGlassColors.Ice
-                    )
-                }
-                Text(
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(12.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(CryoGlassColors.Deep.copy(alpha = 0.7f))
-                        .padding(horizontal = 10.dp, vertical = 3.dp),
-                    text = stringResource(R.string.cryo_wardrobe_preview).uppercase(),
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.5.sp),
-                    color = CryoGlassColors.Ice
-                )
-            }
+                    .weight(0.9f)
+                    .fillMaxHeight(),
+                skin = previewSkin,
+                cape = previewCape,
+                arm = previewArm,
+                frozen = AllSettings.cryoWardrobeFrozen.state,
+                paused = showMcSkins || showOfflineCapes || showCapeSelector || showMsCapes,
+                modelLabel = if (previewArm == ArmModel.Slim) "SLIM" else "WIDE",
+                onToggleFrozen = { AllSettings.cryoWardrobeFrozen.save(!AllSettings.cryoWardrobeFrozen.state) }
+            )
 
             Column(
                 modifier = Modifier
                     .weight(1.15f)
                     .fillMaxHeight()
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PlayerFace(account = account, avatarSize = 34.dp)
+                Row(
+                    modifier = Modifier.padding(top = 2.dp, end = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(46.dp)
+                            .clip(RoundedCornerShape(15.dp))
+                            .cryoBackground(cryoGradient())
+                            .padding(2.dp)
+                            .clip(RoundedCornerShape(13.dp))
+                            .background(CryoGlassColors.Deep),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PlayerFace(account = account, avatarSize = 36.dp)
+                    }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.cryo_wardrobe_title),
@@ -2074,20 +2025,40 @@ private fun getSkinAvatar(
 
 @Composable
 private fun WardrobeSection(title: String, content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(22.dp)
+    val liquid = com.russoviller.cryogenic.ui.components.cryoLiquid
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.White.copy(alpha = 0.04f))
-            .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.18f), RoundedCornerShape(16.dp))
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .clip(shape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = if (liquid) 0.08f else 0.05f), Color.White.copy(alpha = 0.02f), CryoGlassColors.Deep.copy(alpha = 0.30f))
+                )
+            )
+            .border(
+                1.dp,
+                if (liquid) com.russoviller.cryogenic.ui.components.cryoLiquidRim(0.45f)
+                else Brush.linearGradient(listOf(CryoGlassColors.Ice.copy(alpha = 0.30f), CryoGlassColors.Ice.copy(alpha = 0.06f))),
+                shape
+            )
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text(
-            text = title.uppercase(),
-            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.5.sp, fontWeight = FontWeight.Black),
-            color = CryoGlassColors.Ice
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .size(width = 4.dp, height = 14.dp)
+                    .clip(CircleShape)
+                    .cryoBackground(cryoGradient())
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = title.uppercase(),
+                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.8.sp, fontWeight = FontWeight.Black),
+                color = CryoGlassColors.Ice
+            )
+        }
         content()
     }
 }
@@ -2125,10 +2096,11 @@ private fun WardrobeActionRow(iconRes: Int, text: String, loading: Boolean, onCl
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(CryoGlassColors.Ice.copy(alpha = 0.08f))
+            .clip(RoundedCornerShape(16.dp))
+            .background(Brush.horizontalGradient(listOf(CryoGlassColors.Ice.copy(alpha = 0.12f), CryoGlassColors.Ice.copy(alpha = 0.04f))))
+            .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.22f), RoundedCornerShape(16.dp))
             .clickable(enabled = !loading, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -2162,10 +2134,10 @@ private fun WardrobeActionRow(iconRes: Int, text: String, loading: Boolean, onCl
 private fun WardrobeAddTile(loading: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .size(64.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(CryoGlassColors.Ice.copy(alpha = 0.10f))
-            .border(1.5.dp, cryoBorderBrush(), RoundedCornerShape(14.dp))
+            .size(width = 76.dp, height = 92.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(Brush.verticalGradient(listOf(CryoGlassColors.Ice.copy(alpha = 0.16f), CryoGlassColors.Aurora.copy(alpha = 0.06f))))
+            .border(1.5.dp, cryoBorderBrush(), RoundedCornerShape(20.dp))
             .clickable(enabled = !loading, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -2211,45 +2183,61 @@ private fun WardrobeSkinTile(
             }.getOrNull()
         }
     }
-    Box(modifier = Modifier.size(64.dp)) {
-        Box(
+    Box(modifier = Modifier.size(width = 76.dp, height = 92.dp)) {
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .then(if (selected) Modifier.cryoGlow(14.dp, selected = true) else Modifier)
-                .clip(RoundedCornerShape(14.dp))
+                .then(if (selected) Modifier.cryoGlow(20.dp, selected = true) else Modifier)
+                .clip(RoundedCornerShape(20.dp))
                 .background(Brush.verticalGradient(listOf(CryoGlassColors.Navy, CryoGlassColors.Deep)))
                 .border(
                     if (selected) 2.dp else 1.dp,
-                    if (selected) cryoBorderBrush(1.5f) else Brush.linearGradient(listOf(CryoGlassColors.Ice.copy(alpha = 0.25f), CryoGlassColors.Ice.copy(alpha = 0.25f))),
-                    RoundedCornerShape(14.dp)
+                    if (selected) cryoBorderBrush(1.5f) else Brush.linearGradient(listOf(CryoGlassColors.Ice.copy(alpha = 0.30f), CryoGlassColors.Ice.copy(alpha = 0.10f))),
+                    RoundedCornerShape(20.dp)
                 )
-                .clickable(onClick = onClick),
-            contentAlignment = Alignment.Center
+                .clickable(onClick = onClick)
+                .padding(top = 12.dp, bottom = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            face?.let {
-                Image(
-                    modifier = Modifier.size(40.dp),
-                    bitmap = it,
-                    contentDescription = null,
-                    filterQuality = FilterQuality.None
-                )
+            Box(
+                modifier = Modifier
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color.Black.copy(alpha = 0.25f)),
+                contentAlignment = Alignment.Center
+            ) {
+                face?.let {
+                    Image(
+                        modifier = Modifier.size(40.dp),
+                        bitmap = it,
+                        contentDescription = null,
+                        filterQuality = FilterQuality.None
+                    )
+                }
             }
             Text(
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 2.dp),
+                    .clip(CircleShape)
+                    .then(
+                        if (selected) Modifier.cryoBackground(cryoGradient())
+                        else Modifier.background(CryoGlassColors.Ice.copy(alpha = 0.12f))
+                    )
+                    .padding(horizontal = 8.dp, vertical = 1.dp),
                 text = if (entry.model == SkinModelType.ALEX) "SLIM" else "WIDE",
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp, letterSpacing = 1.sp),
-                color = CryoGlassColors.Ice
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, letterSpacing = 1.sp, shadow = null),
+                fontWeight = FontWeight.Black,
+                color = if (selected) CryoGlassColors.Deep else CryoGlassColors.Ice
             )
         }
         Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(2.dp)
-                .size(18.dp)
+                .padding(4.dp)
+                .size(20.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.error.copy(alpha = 0.85f))
+                .background(Color(0xFFFF6B8A).copy(alpha = 0.9f))
+                .border(1.dp, Color.White.copy(alpha = 0.6f), CircleShape)
                 .clickable(onClick = onDelete),
             contentAlignment = Alignment.Center
         ) {

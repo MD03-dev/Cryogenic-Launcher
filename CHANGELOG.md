@@ -73,6 +73,7 @@ Adjustments:
   - New Accounts screen design
 - Skins:
   - Skin sites browser replaces MC Skins
+  - New wardrobe design
 - Versions:
   - New Versions screen design
   - New design for version Overview, Settings and content tabs

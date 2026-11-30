@@ -150,6 +150,8 @@ android {
                 System.getProperty("cryo.pojavSample")?.let { u -> it.systemProperty("cryo.pojavSample", u) }
                 //biblioteca do ChunkBase compilada para o PC (testes)
                 System.getProperty("cryoseed.path")?.let { lib -> it.systemProperty("cryoseed.path", lib) }
+                //PetLib compilada para o PC (prévias com o personagem 3D)
+                System.getProperty("petlib.dir")?.let { dir -> it.systemProperty("java.library.path", dir) }
                 System.getProperty("robolectric.dependency.repo.url")?.let { url -> it.systemProperty("robolectric.dependency.repo.url", url) }
                 it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
             }

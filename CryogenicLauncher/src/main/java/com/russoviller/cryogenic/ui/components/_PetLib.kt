@@ -95,6 +95,8 @@ fun PetModelView(
     threadCap: Int = 0,
     /** Pausa a renderização (ex.: outra janela aberta por cima). */
     paused: Boolean = false,
+    /** Tempo (s) da passagem suave de uma animação para a outra (null = padrão, 0,2 s). */
+    crossFadeSeconds: Float? = null,
 ) {
     val context = LocalContext.current
     val petController = remember {
@@ -108,6 +110,10 @@ fun PetModelView(
         petController.setMaxFps(maxFps)
         superSample?.let { petController.setSuperSample(it) }
         petController.setThreadCap(threadCap)
+    }
+    LaunchedEffect(petController, crossFadeSeconds) {
+        //mesmos tempos padrão da biblioteca, só a troca de animação muda
+        crossFadeSeconds?.let { petController.setTau(0.10f, 0.15f, it, 0.35f) }
     }
     LaunchedEffect(petController, paused) {
         petController.setRenderingPaused(paused)
