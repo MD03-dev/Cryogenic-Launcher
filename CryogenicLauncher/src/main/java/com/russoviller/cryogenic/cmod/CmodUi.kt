@@ -38,6 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -955,6 +956,26 @@ fun CryoModsScreen(
                 }
             }
         }
+
+        //barra lateral: abre a função do mod pedido (espera a área do mod existir)
+        val request by CmodManager.openRequest
+        LaunchedEffect(request, container.value, buttons.size) {
+            val id = request ?: return@LaunchedEffect
+            if (container.value == null) return@LaunchedEffect
+            val entry = buttons.firstOrNull { it.modId == id } ?: run {
+                CmodManager.openRequest.value = null
+                return@LaunchedEffect
+            }
+            CmodManager.openRequest.value = null
+            if (openEntry?.modId == entry.modId && openEntry?.button?.id == entry.button.id) return@LaunchedEffect
+            openEntry = entry
+            screenTitle = entry.button.title
+            headerVisible = true
+            container.value?.removeAllViews()
+            CmodManager.safeRun(entry) { entry.button.action.onClick(host) }
+        }
+        LaunchedEffect(openEntry) { CmodManager.openedModId.value = openEntry?.modId }
+        DisposableEffect(Unit) { onDispose { CmodManager.openedModId.value = null } }
 
         Row(
             modifier = Modifier

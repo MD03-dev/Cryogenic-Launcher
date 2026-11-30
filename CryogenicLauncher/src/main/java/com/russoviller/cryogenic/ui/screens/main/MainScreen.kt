@@ -104,6 +104,16 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.zIndex
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -328,13 +338,89 @@ fun MainScreen(
             color = Color.Transparent,
             contentColor = onBackgroundColor()
         ) {
-            Row(modifier = Modifier.fillMaxSize()) {
+            //barra lateral: esquerda ou direita (segurar 0,2 s e arrastar para trocar de lado)
+            val sidebarRight = AllSettings.cryoSidebarRight.state
+            val sidebarDragX = remember { androidx.compose.animation.core.Animatable(0f) }
+            var sidebarDragging by remember { mutableStateOf(false) }
+            val sidebarScope = rememberCoroutineScope()
+            val sidebarHaptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+            var rowWidth by remember { mutableIntStateOf(0) }
+            //botões de CryoMods que pediram lugar na barra lateral ("sidebar": true no cmod.json)
+            val openedMod by com.russoviller.cryogenic.cmod.CmodManager.openedModId
+            val modIconCache = remember { mutableMapOf<android.graphics.Bitmap, androidx.compose.ui.graphics.painter.Painter>() }
+            val modFallbackIcon = painterResource(R.drawable.ic_extension_outlined)
+            val sidebarModEntries = com.russoviller.cryogenic.cmod.CmodManager.sidebarButtons().map { e ->
+                val bitmap = e.button.icon ?: e.modIcon
+                CryoNavEntry(
+                    icon = bitmap?.let { b -> modIconCache.getOrPut(b) { androidx.compose.ui.graphics.painter.BitmapPainter(b.asImageBitmap()) } } ?: modFallbackIcon,
+                    label = e.button.title,
+                    selected = inCryoModsScreen && openedMod == e.modId,
+                    tintIcon = bitmap == null,
+                    onClick = {
+                        com.russoviller.cryogenic.cmod.CmodManager.openRequest.value = e.modId
+                        if (!inCryoModsScreen) {
+                            screenBackStackModel.mainScreen.navigateTo(screenKey = NormalNavKey.CryoMods)
+                        }
+                    }
+                )
+            }
+            val sidebarBlock: @Composable () -> Unit = {
                 AnimatedVisibility(
+                    modifier = Modifier.zIndex(if (sidebarDragging) 10f else 0f),
                     visible = !idle,
-                    enter = expandHorizontally(expandFrom = Alignment.Start) + fadeIn(),
-                    exit = shrinkHorizontally(shrinkTowards = Alignment.Start) + fadeOut()
+                    enter = expandHorizontally(expandFrom = if (sidebarRight) Alignment.End else Alignment.Start, clip = false) + fadeIn(),
+                    exit = shrinkHorizontally(shrinkTowards = if (sidebarRight) Alignment.End else Alignment.Start, clip = false) + fadeOut()
                 ) {
                     CryoSidebar(
+                        modifier = Modifier
+                            .graphicsLayer {
+                                translationX = sidebarDragX.value
+                                val lift = if (sidebarDragging) 1.04f else 1f
+                                scaleX = lift
+                                scaleY = lift
+                            }
+                            .pointerInput(sidebarRight, rowWidth) {
+                                //segurar 0,2 s e arrastar: a barra troca de lado ao soltar depois do meio da tela
+                                val slop = viewConfiguration.touchSlop
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                    var ended = false
+                                    withTimeoutOrNull(200L) {
+                                        while (!ended) {
+                                            val ev = awaitPointerEvent(PointerEventPass.Initial)
+                                            val ch = ev.changes.firstOrNull { it.id == down.id }
+                                            if (ch == null || !ch.pressed || (ch.position - down.position).getDistance() > slop) ended = true
+                                        }
+                                    }
+                                    if (ended) return@awaitEachGesture
+                                    sidebarDragging = true
+                                    sidebarHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                    val travel = (rowWidth - size.width).toFloat().coerceAtLeast(0f)
+                                    var x = sidebarDragX.value
+                                    while (true) {
+                                        val ev = awaitPointerEvent(PointerEventPass.Initial)
+                                        val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                                        if (!ch.pressed) {
+                                            ch.consume()
+                                            break
+                                        }
+                                        x = (x + ch.positionChange().x).let { if (sidebarRight) it.coerceIn(-travel, 0f) else it.coerceIn(0f, travel) }
+                                        sidebarScope.launch { sidebarDragX.snapTo(x) }
+                                        ch.consume()
+                                    }
+                                    sidebarDragging = false
+                                    val switch = travel > 0f && kotlin.math.abs(x) > travel / 2f
+                                    sidebarScope.launch {
+                                        if (switch) {
+                                            sidebarDragX.snapTo(0f)
+                                            AllSettings.cryoSidebarRight.save(!sidebarRight)
+                                        } else {
+                                            sidebarDragX.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.7f, stiffness = 500f))
+                                        }
+                                    }
+                                }
+                            },
+                        onRight = sidebarRight,
                         entries = listOf(
                             CryoNavEntry(
                                 icon = painterResource(R.drawable.ic_home_filled),
@@ -401,7 +487,7 @@ fun MainScreen(
                             )
                         ),
                         footer = BuildConfig.VERSION_NAME,
-                        moreEntries = listOf(
+                        moreEntries = sidebarModEntries.let { mods -> listOf(
                             CryoNavEntry(
                                 icon = painterResource(R.drawable.ic_cryo_stream),
                                 label = stringResource(R.string.cryo_nav_live),
@@ -432,11 +518,16 @@ fun MainScreen(
                                     }
                                 }
                             )
-                        ),
-                        moreLabel = stringResource(R.string.cryo_nav_more),
-                        backLabel = stringResource(R.string.cryo_nav_back)
+                        ) + mods }
                     )
                 }
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .onSizeChanged { rowWidth = it.width }
+            ) {
+                if (!sidebarRight) sidebarBlock()
 
                 Column(
                     modifier = Modifier
@@ -504,6 +595,8 @@ fun MainScreen(
                         }
                     }
                 }
+
+                if (sidebarRight) sidebarBlock()
             }
         }
 

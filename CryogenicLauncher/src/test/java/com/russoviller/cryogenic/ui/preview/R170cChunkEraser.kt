@@ -219,8 +219,6 @@ class R170cChunkEraser {
                         bottomEntries = listOf(com.russoviller.cryogenic.ui.components.CryoNavEntry(p, "WebPage", false) {}),
                         footer = "r1.7.0",
                         moreEntries = listOf(com.russoviller.cryogenic.ui.components.CryoNavEntry(c, "Apagar chunks", false) {}),
-                        moreLabel = "Mais",
-                        backLabel = "Voltar"
                     )
                 }
             }

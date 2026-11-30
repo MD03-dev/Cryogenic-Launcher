@@ -67,7 +67,9 @@ data class CmodInfo(
     /** Argumentos extras da JVM do jogo (-D, -X, -javaagent:...). */
     val jvmArgs: List<String> = emptyList(),
     /** Argumentos extras do Minecraft (no fim da linha de comando). */
-    val gameArgs: List<String> = emptyList()
+    val gameArgs: List<String> = emptyList(),
+    /** O botão da função do mod também aparece na barra lateral (páginas 2, 3...). */
+    val sidebar: Boolean = false
 ) {
     val hasLauncherSide: Boolean get() = main.isNotEmpty()
     val hasGameSide: Boolean get() = gameMain.isNotEmpty()
@@ -107,7 +109,8 @@ data class CmodInfo(
                 dependencies = o.strings("dependencies", 16, 64).filter { ID.matches(it) && it != id }.distinct(),
                 gameMain = gameMain,
                 jvmArgs = jvmArgs,
-                gameArgs = o.strings("gameArgs", 32, 1024)
+                gameArgs = o.strings("gameArgs", 32, 1024),
+                sidebar = o.optBoolean("sidebar", false)
             )
         }
     }
@@ -124,7 +127,7 @@ class CmodButtonEntry(val modId: String, val modName: String, val modIcon: Bitma
  *
  * Um .cmod é um zip com:
  * - cmod.json (id, name, version, author, description, main, gameMain, apiVersion, website,
- *   dependencies, jvmArgs, gameArgs);
+ *   dependencies, jvmArgs, gameArgs, sidebar);
  * - classes.dex (+ classes2.dex...) com o código (Java/Kotlin compilado com d8);
  * - icon.png (opcional), assets/ (opcional) e game/ (opcional: arquivos para o jogo, ex.: um
  *   -javaagent).
@@ -151,6 +154,18 @@ object CmodManager {
 
     /** Botões dos mods ativos (tela CryoMods). */
     val buttons = mutableStateListOf<CmodButtonEntry>()
+
+    /** Mod cuja função foi pedida pela barra lateral: a tela CryoMods abre e limpa. */
+    val openRequest = mutableStateOf<String?>(null)
+
+    /** Mod com a função aberta agora na tela CryoMods (para marcar o botão da barra lateral). */
+    val openedModId = mutableStateOf<String?>(null)
+
+    /** Botões que os mods pediram para aparecer na barra lateral ("sidebar": true no cmod.json). */
+    fun sidebarButtons(): List<CmodButtonEntry> {
+        val wanted = installed.filter { it.info.sidebar }.map { it.info.id }.toSet()
+        return buttons.filter { it.modId in wanted }
+    }
 
     /** Selo de cada mod na tela CryoMods (setButtonBadge). */
     val badges = mutableStateMapOf<String, String>()

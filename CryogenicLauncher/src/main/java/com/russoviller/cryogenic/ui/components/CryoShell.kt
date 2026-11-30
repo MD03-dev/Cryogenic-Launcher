@@ -61,8 +61,13 @@ class CryoNavEntry(
     val icon: Painter,
     val label: String,
     val selected: Boolean,
+    /** false: imagem colorida (ícone de CryoMod), desenhada sem tinta e recortada em círculo */
+    val tintIcon: Boolean = true,
     val onClick: () -> Unit
 )
+
+/** Botões por página da barra lateral. */
+private const val SIDEBAR_PAGE_SIZE = 5
 
 @Composable
 fun CryoSidebar(
@@ -70,16 +75,19 @@ fun CryoSidebar(
     bottomEntries: List<CryoNavEntry>,
     footer: String,
     modifier: Modifier = Modifier,
-    /** Segunda página de botões, aberta pela seta abaixo do último item. */
+    /**
+     * Botões das próximas páginas (funções extras e botões de CryoMods), 5 por página. As
+     * páginas aparecem como números ("1 2 3...") no lugar do antigo botão "Mais".
+     */
     moreEntries: List<CryoNavEntry> = emptyList(),
-    moreLabel: String = "",
-    backLabel: String = ""
+    /** Barra presa do lado direito da tela (o respiro fica do lado de fora). */
+    onRight: Boolean = false
 ) {
     Column(
         modifier = modifier
             .width(172.dp)
             .fillMaxHeight()
-            .padding(start = 10.dp, top = 6.dp, bottom = 10.dp),
+            .padding(start = if (onRight) 0.dp else 10.dp, end = if (onRight) 10.dp else 0.dp, top = 6.dp, bottom = 10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         CryoBrandHeader(version = footer)
@@ -88,20 +96,21 @@ fun CryoSidebar(
         blob?.Animate()
         val blobColors = CryoTheme.spec.gradient ?: listOf(CryoGlassColors.IceSoft, CryoGlassColors.Ice, CryoGlassColors.Aurora)
         val blobGlow = CryoGlassColors.Ice
-        val moreSelected = moreEntries.any { it.selected }
+        val pages = remember(entries, moreEntries) { listOf(entries) + moreEntries.chunked(SIDEBAR_PAGE_SIZE) }
         //abre na página onde está a tela atual
-        var page by remember { mutableIntStateOf(if (moreSelected) 1 else 0) }
-        LaunchedEffect(moreSelected) { if (moreSelected) page = 1 }
-        val pageEntries = if (page == 0 || moreEntries.isEmpty()) {
-            if (moreEntries.isEmpty()) entries
-            else entries + CryoNavEntry(painterResource(R.drawable.ic_keyboard_arrow_right), moreLabel, moreSelected) { page = 1 }
-        } else {
-            listOf(CryoNavEntry(painterResource(R.drawable.ic_keyboard_arrow_left), backLabel, false) { page = 0 }) + moreEntries
-        }
+        val selectedPage = pages.indexOfFirst { page -> page.any { it.selected } }
+        var page by remember { mutableIntStateOf(selectedPage.coerceAtLeast(0)) }
+        LaunchedEffect(selectedPage) { if (selectedPage >= 0) page = selectedPage }
+        if (page > pages.lastIndex) page = pages.lastIndex
+        val pageEntries = pages[page]
         //entrada da página: só transforma a camada (não mexe no layout nem na posição da gota)
-        val enter = remember(page) { Animatable(if (moreEntries.isEmpty()) 1f else 0f) }
-        LaunchedEffect(page) { enter.animateTo(1f, tween(240, easing = FastOutSlowInEasing)) }
-        val direction = if (page == 0) -1f else 1f
+        val enter = remember(page) { Animatable(if (pages.size <= 1) 1f else 0f) }
+        var lastPage by remember { mutableIntStateOf(page) }
+        val direction = if (page >= lastPage) 1f else -1f
+        LaunchedEffect(page) {
+            enter.animateTo(1f, tween(240, easing = FastOutSlowInEasing))
+            lastPage = page
+        }
         val pageLayer = Modifier.graphicsLayer {
             val t = enter.value
             alpha = t
@@ -120,6 +129,9 @@ fun CryoSidebar(
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             pageEntries.forEach { CryoSidebarItem(it, blob, pageLayer) }
+            if (pages.size > 1) {
+                SidebarPager(count = pages.size, page = page, onPage = { page = it })
+            }
             if (bottomEntries.isNotEmpty()) {
                 Row(
                     modifier = Modifier
@@ -148,6 +160,55 @@ fun CryoSidebar(
                     )
                 }
                 bottomEntries.forEach { CryoSidebarItem(it, blob) }
+            }
+        }
+    }
+}
+
+/**
+ * Números das páginas da barra lateral (no lugar do antigo "Mais"): rola para o lado quando há
+ * muitas páginas, e a página atual fica em destaque e visível.
+ */
+@Composable
+private fun SidebarPager(count: Int, page: Int, onPage: (Int) -> Unit) {
+    val state = androidx.compose.foundation.lazy.rememberLazyListState()
+    LaunchedEffect(page) { state.animateScrollToItem((page - 1).coerceAtLeast(0)) }
+    androidx.compose.foundation.lazy.LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(38.dp)
+            .clip(CircleShape)
+            .background(Brush.verticalGradient(listOf(CryoGlassColors.Deep.copy(alpha = 0.45f), CryoGlassColors.Navy.copy(alpha = 0.35f))))
+            .border(1.dp, cryoBorderBrush(), CircleShape),
+        state = state,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items(count) { index ->
+            val selected = index == page
+            val interaction = remember { MutableInteractionSource() }
+            Box(
+                modifier = Modifier
+                    .size(30.dp)
+                    .cryoLiquidPress(interaction)
+                    .clip(CircleShape)
+                    .then(
+                        if (selected) Modifier.cryoBackground(cryoGradient())
+                        else Modifier
+                            .background(CryoGlassColors.Ice.copy(alpha = 0.10f))
+                            .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.35f), CircleShape)
+                    )
+                    .clickable(interactionSource = interaction, indication = LocalIndication.current) { onPage(index) },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "${index + 1}",
+                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace, shadow = null),
+                    fontWeight = FontWeight.Black,
+                    color = if (selected) CryoGlassColors.Deep else CryoGlassColors.Frost,
+                    maxLines = 1
+                )
             }
         }
     }
@@ -336,16 +397,28 @@ private fun CryoSidebarItem(entry: CryoNavEntry, blob: LiquidBlob? = null, layer
                 .border(1.dp, CryoGlassColors.Ice.copy(alpha = if (entry.selected) 0.9f else 0.35f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                modifier = Modifier.size(17.dp),
-                painter = entry.icon,
-                contentDescription = null,
-                tint = if (entry.selected) CryoGlassColors.Ice else CryoGlassColors.Frost
-            )
+            if (entry.tintIcon) {
+                Icon(
+                    modifier = Modifier.size(17.dp),
+                    painter = entry.icon,
+                    contentDescription = null,
+                    tint = if (entry.selected) CryoGlassColors.Ice else CryoGlassColors.Frost
+                )
+            } else {
+                androidx.compose.foundation.Image(
+                    modifier = Modifier
+                        .size(26.dp)
+                        .clip(CircleShape),
+                    painter = entry.icon,
+                    contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                )
+            }
         }
         Text(
             text = entry.label,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             style = if (entry.selected) MaterialTheme.typography.labelLarge.copy(shadow = null) else MaterialTheme.typography.labelLarge,
             fontWeight = if (entry.selected) FontWeight.Black else FontWeight.SemiBold,
             color = if (entry.selected) CryoGlassColors.Deep else CryoGlassColors.Frost

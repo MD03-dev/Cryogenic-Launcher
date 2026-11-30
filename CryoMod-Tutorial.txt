@@ -95,6 +95,7 @@ API 2 adds optional fields:
     "dependencies": ["othername.othermod"],
     "jvmArgs": ["-Dmymod.enabled=true", "-javaagent:${modDir}/game/agent.jar"],
     "gameArgs": ["--quickPlayMultiplayer", "play.example.net"],
+    "sidebar": true,
     "apiVersion": 2
   }
 
@@ -112,6 +113,11 @@ API 2 adds optional fields:
               -X.., -javaagent:.., --add-opens, --add-exports and
               --enable-native-access. See 16.
   gameArgs    (API 2) Extra Minecraft arguments (end of the command).
+  sidebar     true = the mod's feature button also shows in the Launcher
+              sidebar (pages 2, 3... — the numbers under the main
+              buttons, 5 buttons per page). Tapping it opens the
+              CryoMods page with your feature already open. Optional,
+              default false. Launchers older than r1.8.0 ignore it.
   apiVersion  API version the mod uses. If it is higher than the
               launcher's, the mod won't start ("Failed to start").
 

@@ -11,6 +11,8 @@ Updates:
   - In-game Launcher Mods
   - CryoMod API 2
   - CryoMods page
+  - CryoMods buttons in the sidebar
+  - Sidebar on the right side (hold and drag)
 - Settings:
   - Launcher tab
   - CurseForge API key
@@ -54,6 +56,7 @@ Adjustments:
   - Missing translations completed in all languages
 - Interface:
   - New design for option menus
+  - Sidebar pages replace the More button
 - Downloads:
   - Faster CurseForge page with an API key
   - CurseForge downloads count for the authors with an API key

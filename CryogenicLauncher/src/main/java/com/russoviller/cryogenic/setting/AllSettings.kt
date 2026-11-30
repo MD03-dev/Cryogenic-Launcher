@@ -697,6 +697,9 @@ object AllSettings : SettingsRegistry() {
     /** Tela de versões em cartões quadrados (false = lista retangular) */
     val cryoVersionsGrid = boolSetting("cryoVersionsGrid", false)
 
+    /** Barra lateral do Launcher presa do lado direito (segurar e arrastar para trocar de lado) */
+    val cryoSidebarRight = boolSetting("cryoSidebarRight", false)
+
     val cryoAccountPanelSide = enumSetting("cryoAccountPanelSide", ActionMenuSide.START)
 
     /**
