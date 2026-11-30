@@ -261,7 +261,9 @@ fun OperatorSkinStage(
     skin: ByteArray?,
     cape: ByteArray?,
     arm: ArmModel?,
-    dragging: Boolean
+    dragging: Boolean,
+    /** false: sem caixa própria (o palco fica solto dentro do painel) */
+    framed: Boolean = true
 ) {
     //uma única animação lenta: girar a luz do pedestal e subir as partículas
     val transition = rememberInfiniteTransition(label = "stage")
@@ -278,12 +280,16 @@ fun OperatorSkinStage(
     Box(
         modifier = modifier
             .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(CryoGlassColors.Navy.copy(alpha = 0.35f), CryoGlassColors.Deep.copy(alpha = 0.9f))
-                )
+            .then(
+                if (framed) Modifier
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(CryoGlassColors.Navy.copy(alpha = 0.35f), CryoGlassColors.Deep.copy(alpha = 0.9f))
+                        )
+                    )
+                    .border(1.dp, cryoBorderBrush(if (dragging) 1.4f else 0.6f), shape)
+                else Modifier
             )
-            .border(1.dp, cryoBorderBrush(if (dragging) 1.4f else 0.6f), shape)
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = size.width

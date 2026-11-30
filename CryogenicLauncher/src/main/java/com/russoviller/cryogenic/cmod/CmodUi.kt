@@ -150,6 +150,43 @@ fun LauncherModsDialog(onDismiss: () -> Unit, onOpenCryoMods: (() -> Unit)? = nu
 
 private enum class ModFilter { ALL, ON, OFF }
 
+/** "Botões na barra lateral": liga os botões dos CryoMods nas páginas 2, 3... da barra lateral. */
+@Composable
+private fun SidebarButtonsToggle() {
+    val on = com.russoviller.cryogenic.setting.AllSettings.cryoModSidebarButtons.state
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Color.White.copy(alpha = 0.06f))
+            .border(1.dp, (if (on) CryoGlassColors.Ice else Color.White).copy(alpha = if (on) 0.7f else 0.14f), shape)
+            .clickable { com.russoviller.cryogenic.setting.AllSettings.cryoModSidebarButtons.save(!on) }
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.cryo_cmods_sidebar_title),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                maxLines = 1
+            )
+            Text(
+                text = stringResource(R.string.cryo_cmods_sidebar_summary, CmodManager.MAX_SIDEBAR_MODS),
+                style = MaterialTheme.typography.labelSmall,
+                color = CryoGlassColors.Frost.copy(alpha = 0.7f)
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        com.russoviller.cryogenic.ui.components.DefaultSwitch(
+            checked = on,
+            onCheckedChange = { com.russoviller.cryogenic.setting.AllSettings.cryoModSidebarButtons.save(it) }
+        )
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun LauncherModsContent(
@@ -289,6 +326,9 @@ internal fun LauncherModsContent(
                     )
                 }
             }
+            Spacer(Modifier.height(8.dp))
+            //opcional: botões dos mods nas páginas da barra lateral
+            SidebarButtonsToggle()
             Spacer(Modifier.height(8.dp))
             CryoButton(
                 modifier = Modifier.fillMaxWidth(),

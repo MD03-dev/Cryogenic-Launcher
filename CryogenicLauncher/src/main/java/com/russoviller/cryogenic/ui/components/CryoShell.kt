@@ -48,6 +48,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -67,7 +69,10 @@ class CryoNavEntry(
 )
 
 /** Botões por página da barra lateral. */
-private const val SIDEBAR_PAGE_SIZE = 5
+const val SIDEBAR_PAGE_SIZE = 5
+
+/** Limite de páginas da barra lateral (a primeira é a dos botões principais). */
+const val SIDEBAR_MAX_PAGES = 50
 
 @Composable
 fun CryoSidebar(
@@ -96,7 +101,10 @@ fun CryoSidebar(
         blob?.Animate()
         val blobColors = CryoTheme.spec.gradient ?: listOf(CryoGlassColors.IceSoft, CryoGlassColors.Ice, CryoGlassColors.Aurora)
         val blobGlow = CryoGlassColors.Ice
-        val pages = remember(entries, moreEntries) { listOf(entries) + moreEntries.chunked(SIDEBAR_PAGE_SIZE) }
+        //a cada 5 botões surge uma página nova, até o limite de páginas
+        val pages = remember(entries, moreEntries) {
+            (listOf(entries) + moreEntries.chunked(SIDEBAR_PAGE_SIZE)).take(SIDEBAR_MAX_PAGES)
+        }
         //abre na página onde está a tela atual
         val selectedPage = pages.indexOfFirst { page -> page.any { it.selected } }
         var page by remember { mutableIntStateOf(selectedPage.coerceAtLeast(0)) }
@@ -118,11 +126,30 @@ fun CryoSidebar(
         }
         //sem item selecionado nesta página, a gota some (não aponta para um botão de outra página)
         val showBlob = blob != null && (pageEntries.any { it.selected } || bottomEntries.any { it.selected })
+        val pageCount = pages.size
+        val swipeStep = with(androidx.compose.ui.platform.LocalDensity.current) { 44.dp.toPx() }
         Column(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .cryoGlass(shape = cryoGlassShape(20.dp), cornerRadius = 20.dp)
+                //deslizar para o lado troca de página (a rolagem para cima/baixo continua igual)
+                .pointerInput(pageCount) {
+                    if (pageCount <= 1) return@pointerInput
+                    var total = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { total = 0f },
+                        onDragEnd = {
+                            when {
+                                total <= -swipeStep && page < pageCount - 1 -> page += 1
+                                total >= swipeStep && page > 0 -> page -= 1
+                            }
+                        }
+                    ) { change, amount ->
+                        total += amount
+                        change.consume()
+                    }
+                }
                 .verticalScroll(rememberScrollState())
                 .padding(6.dp)
                 .then(if (showBlob && blob != null) Modifier.liquidBlob(blob, blobColors, blobGlow) else Modifier),
@@ -172,45 +199,75 @@ fun CryoSidebar(
 @Composable
 private fun SidebarPager(count: Int, page: Int, onPage: (Int) -> Unit) {
     val state = androidx.compose.foundation.lazy.rememberLazyListState()
-    LaunchedEffect(page) { state.animateScrollToItem((page - 1).coerceAtLeast(0)) }
-    androidx.compose.foundation.lazy.LazyRow(
+    //mantém a página atual no meio da faixa de números
+    LaunchedEffect(page, count) { state.animateScrollToItem((page - 1).coerceAtLeast(0)) }
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(38.dp)
+            .height(36.dp)
             .clip(CircleShape)
-            .background(Brush.verticalGradient(listOf(CryoGlassColors.Deep.copy(alpha = 0.45f), CryoGlassColors.Navy.copy(alpha = 0.35f))))
-            .border(1.dp, cryoBorderBrush(), CircleShape),
-        state = state,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+            .background(Brush.verticalGradient(listOf(CryoGlassColors.Deep.copy(alpha = 0.55f), CryoGlassColors.Navy.copy(alpha = 0.40f))))
+            .border(1.dp, cryoBorderBrush(), CircleShape)
+            .padding(3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        items(count) { index ->
-            val selected = index == page
-            val interaction = remember { MutableInteractionSource() }
-            Box(
-                modifier = Modifier
-                    .size(30.dp)
-                    .cryoLiquidPress(interaction)
-                    .clip(CircleShape)
-                    .then(
-                        if (selected) Modifier.cryoBackground(cryoGradient())
-                        else Modifier
-                            .background(CryoGlassColors.Ice.copy(alpha = 0.10f))
-                            .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.35f), CircleShape)
-                    )
-                    .clickable(interactionSource = interaction, indication = LocalIndication.current) { onPage(index) },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "${index + 1}",
-                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace, shadow = null),
-                    fontWeight = FontWeight.Black,
-                    color = if (selected) CryoGlassColors.Deep else CryoGlassColors.Frost,
-                    maxLines = 1
+        PagerArrow(left = true, enabled = page > 0) { onPage(page - 1) }
+        androidx.compose.foundation.lazy.LazyRow(
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            state = state,
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items(count) { index ->
+                val selected = index == page
+                val width by androidx.compose.animation.core.animateDpAsState(
+                    if (selected) 34.dp else 24.dp, tween(200), label = "pageW"
                 )
+                val interaction = remember { MutableInteractionSource() }
+                Box(
+                    modifier = Modifier
+                        .width(width)
+                        .height(24.dp)
+                        .cryoLiquidPress(interaction)
+                        .clip(CircleShape)
+                        .then(
+                            if (selected) Modifier.cryoBackground(cryoGradient())
+                            else Modifier.background(CryoGlassColors.Ice.copy(alpha = 0.08f))
+                        )
+                        .clickable(interactionSource = interaction, indication = LocalIndication.current) { onPage(index) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "${index + 1}",
+                        style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace, shadow = null),
+                        fontWeight = FontWeight.Black,
+                        color = if (selected) CryoGlassColors.Deep else CryoGlassColors.Frost.copy(alpha = 0.8f),
+                        maxLines = 1
+                    )
+                }
             }
         }
+        PagerArrow(left = false, enabled = page < count - 1) { onPage(page + 1) }
+    }
+}
+
+@Composable
+private fun PagerArrow(left: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(28.dp)
+            .clip(CircleShape)
+            .background(CryoGlassColors.Ice.copy(alpha = if (enabled) 0.16f else 0.05f))
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = painterResource(if (left) R.drawable.ic_keyboard_arrow_left else R.drawable.ic_keyboard_arrow_right),
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = CryoGlassColors.Ice.copy(alpha = if (enabled) 1f else 0.3f)
+        )
     }
 }
 

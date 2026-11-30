@@ -115,9 +115,14 @@ API 2 adds optional fields:
   gameArgs    (API 2) Extra Minecraft arguments (end of the command).
   sidebar     true = the mod's feature button also shows in the Launcher
               sidebar (pages 2, 3... — the numbers under the main
-              buttons, 5 buttons per page). Tapping it opens the
+              buttons, 5 buttons per page; every 5 buttons the launcher
+              creates a new page by itself). Tapping it opens the
               CryoMods page with your feature already open. Optional,
               default false. Launchers older than r1.8.0 ignore it.
+              The user decides: the buttons only show after turning on
+              "Buttons in the sidebar" in Launcher Mods (off by default).
+              Limits: buttons from up to 100 mods (in install order)
+              and 50 sidebar pages.
   apiVersion  API version the mod uses. If it is higher than the
               launcher's, the mod won't start ("Failed to start").
 

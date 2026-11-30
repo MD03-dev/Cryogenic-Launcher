@@ -161,10 +161,19 @@ object CmodManager {
     /** Mod com a função aberta agora na tela CryoMods (para marcar o botão da barra lateral). */
     val openedModId = mutableStateOf<String?>(null)
 
-    /** Botões que os mods pediram para aparecer na barra lateral ("sidebar": true no cmod.json). */
+    /** Máximo de mods com botão na barra lateral. */
+    const val MAX_SIDEBAR_MODS = 100
+
+    /**
+     * Botões que os mods pediram para aparecer na barra lateral ("sidebar": true no cmod.json).
+     * Só aparecem se a pessoa ativou "Botões na barra lateral" em Mods do Launcher; no máximo
+     * [MAX_SIDEBAR_MODS] mods, na ordem em que foram instalados.
+     */
     fun sidebarButtons(): List<CmodButtonEntry> {
-        val wanted = installed.filter { it.info.sidebar }.map { it.info.id }.toSet()
-        return buttons.filter { it.modId in wanted }
+        if (!com.russoviller.cryogenic.setting.AllSettings.cryoModSidebarButtons.state) return emptyList()
+        val wanted = installed.filter { it.info.sidebar }.take(MAX_SIDEBAR_MODS).map { it.info.id }
+        val order = wanted.withIndex().associate { (i, id) -> id to i }
+        return buttons.filter { it.modId in order }.sortedBy { order[it.modId] }
     }
 
     /** Selo de cada mod na tela CryoMods (setButtonBadge). */

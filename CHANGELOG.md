@@ -69,6 +69,8 @@ Adjustments:
   - Faster CurseForge page with an API key
   - CurseForge downloads count for the authors with an API key
   - New Favorites screen design
+- Accounts:
+  - New Accounts screen design
 - Skins:
   - Skin sites browser replaces MC Skins
 - Versions:

@@ -298,11 +298,6 @@ private fun ActionsLayout(
 ) {
     val ctx = rememberAnimatedContext(isVisible = isVisible)
 
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val panelShape = remember(density) {
-        with(density) { com.russoviller.cryogenic.ui.components.cryoTacticalPanelShape(true, 22.dp.toPx(), 12.dp.toPx()) }
-    }
-    val fill = 0.55f + 0.45f * com.russoviller.cryogenic.ui.components.cryoFillFactor().coerceAtMost(1f)
     val refreshWardrobe by AccountsManager.refreshWardrobe.collectAsStateWithLifecycle()
     val armModel = currentAccount?.skinModelType?.toArmModel()
     val skinStamp = currentAccount?.getSkinFile()?.lastModified()
@@ -324,48 +319,23 @@ private fun ActionsLayout(
     Box(
         modifier = modifier.animated(ctx, from = AnimatedDirection.Left)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(panelShape)
-                .cryoTacticalBackdrop(panelShape, true, fill)
-                .padding(start = 12.dp, end = 22.dp, top = 12.dp, bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            com.russoviller.cryogenic.ui.screens.content.elements.OperatorHeader(
-                name = currentAccount?.username ?: stringResource(R.string.account_no_account),
-                dragging = dragging
-            )
-            com.russoviller.cryogenic.ui.screens.content.elements.OperatorSkinStage(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                skin = skinBytes,
-                cape = capeBytes,
-                arm = armModel,
-                dragging = dragging
-            )
-            com.russoviller.cryogenic.ui.screens.content.elements.OperatorActionButton(
-                modifier = Modifier.fillMaxWidth(),
-                icon = R.drawable.ic_add,
-                text = stringResource(R.string.account_add_new_account),
-                primary = true,
-                onClick = {
-                    actions.onIntent(AccountManageIntent.UpdateLoginMenuOp(LoginMenuOperation.Login))
+        com.russoviller.cryogenic.ui.screens.content.elements.CryoPassPanel(
+            modifier = Modifier.fillMaxSize(),
+            account = currentAccount,
+            skin = skinBytes,
+            cape = capeBytes,
+            arm = armModel,
+            dragging = dragging,
+            wardrobeAllowed = currentAccount?.isCryoCapeAllowed() == true,
+            onAddAccount = {
+                actions.onIntent(AccountManageIntent.UpdateLoginMenuOp(LoginMenuOperation.Login))
+            },
+            onWardrobe = {
+                currentAccount?.let { account ->
+                    actions.onIntent(AccountManageIntent.UpdateAccountSkinOp(AccountSkinOperation.ChangeSkin(account)))
                 }
-            )
-            currentAccount?.takeIf { it.isCryoCapeAllowed() }?.let { account ->
-                com.russoviller.cryogenic.ui.screens.content.elements.OperatorActionButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    icon = R.drawable.ic_checkroom,
-                    text = stringResource(R.string.account_wardrobe),
-                    primary = false,
-                    onClick = {
-                        actions.onIntent(AccountManageIntent.UpdateAccountSkinOp(AccountSkinOperation.ChangeSkin(account)))
-                    }
-                )
             }
-        }
+        )
     }
 }
 
@@ -728,109 +698,24 @@ private fun AccountsLayout(
         actions = actions
     )
 
-    Column(
+    com.russoviller.cryogenic.ui.screens.content.elements.AccountDeck(
         modifier = modifier.animated(ctx, from = AnimatedDirection.Right),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .cryoGlass(shape = androidx.compose.foundation.shape.RoundedCornerShape(50), glow = false, cornerRadius = 24.dp)
-                .padding(horizontal = 6.dp, vertical = 5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(androidx.compose.foundation.shape.CircleShape)
-                    .cryoBackground(com.russoviller.cryogenic.ui.components.cryoGradient()),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    modifier = Modifier.size(18.dp),
-                    painter = painterResource(R.drawable.ic_person_outlined),
-                    contentDescription = null,
-                    tint = CryoGlassColors.Deep
-                )
-            }
-            Text(
-                modifier = Modifier.weight(1f),
-                text = stringResource(R.string.cryo_account_list_title),
-                style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 1.5.sp),
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
-                color = androidx.compose.ui.graphics.Color.White,
-                maxLines = 1
-            )
-            Text(
-                modifier = Modifier.padding(end = 10.dp),
-                text = "%02d".format(accounts.size),
-                style = MaterialTheme.typography.titleMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
-                color = CryoGlassColors.Ice
-            )
+        accounts = accounts,
+        currentAccount = currentAccount,
+        onAddAccount = {
+            actions.onIntent(AccountManageIntent.UpdateLoginMenuOp(LoginMenuOperation.Login))
+        },
+        onSelect = { AccountsManager.setCurrentAccount(it) },
+        onWardrobe = { account ->
+            actions.onIntent(AccountManageIntent.UpdateAccountSkinOp(AccountSkinOperation.ChangeSkin(account)))
+        },
+        wardrobeAllowed = { it.isCryoCapeAllowed() },
+        onRefresh = { account -> actions.onIntent(AccountManageIntent.RefreshAccount(account)) },
+        onCopyUUID = { account -> copyText(COPY_LABEL_ACCOUNT_UUID, account.profileId, context, true) },
+        onDelete = { account ->
+            actions.onIntent(AccountManageIntent.UpdateAccountOp(AccountOperation.Delete(account)))
         }
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-        if (accounts.isNotEmpty()) {
-            val scrollState = rememberLazyListState()
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .nonInteractiveScrollbar(
-                        state = scrollState.scrollIndicatorState!!,
-                        orientation = Orientation.Vertical,
-                    )
-                    .clip(MaterialTheme.shapes.extraLarge),
-                contentPadding = PaddingValues(horizontal = 2.dp, vertical = 2.dp),
-                state = scrollState,
-            ) {
-                items(accounts, key = { it.uniqueUUID }) { account ->
-                    AccountItem(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 5.dp),
-                        currentAccount = currentAccount,
-                        account = account,
-                        onSelected = { AccountsManager.setCurrentAccount(it) },
-                        openChangeSkinDialog = {
-                            if (account.isCryoCapeAllowed()) {
-                                actions.onIntent(
-                                    AccountManageIntent.UpdateAccountSkinOp(
-                                        AccountSkinOperation.ChangeSkin(account)
-                                    )
-                                )
-                            }
-                        },
-                        onRefreshClick = {
-                            actions.onIntent(
-                                AccountManageIntent.RefreshAccount(
-                                    account
-                                )
-                            )
-                        },
-                        onCopyUUID = {
-                            copyText(COPY_LABEL_ACCOUNT_UUID, account.profileId, context, true)
-                        },
-                        onDeleteClick = {
-                            actions.onIntent(
-                                AccountManageIntent.UpdateAccountOp(
-                                    AccountOperation.Delete(account)
-                                )
-                            )
-                        }
-                    )
-                }
-            }
-        } else {
-            Box(modifier = Modifier.fillMaxSize()) {
-                ScalingLabel(
-                    modifier = Modifier.align(Alignment.Center),
-                    text = stringResource(R.string.account_no_account)
-                )
-            }
-        }
-        }
-    }
+    )
 }
 
 /**

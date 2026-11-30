@@ -700,6 +700,9 @@ object AllSettings : SettingsRegistry() {
     /** Barra lateral do Launcher presa do lado direito (segurar e arrastar para trocar de lado) */
     val cryoSidebarRight = boolSetting("cryoSidebarRight", false)
 
+    /** Botões dos CryoMods nas páginas da barra lateral (desligado até a pessoa ativar em Mods do Launcher) */
+    val cryoModSidebarButtons = boolSetting("cryoModSidebarButtons", false)
+
     /** Versão Secundária (janela flutuante): RAM escolhida e última versão usada */
     val cryoSecondaryRam = intSetting("cryoSecondaryRam", 1250, 1024..3500)
     val cryoSecondaryVersion = stringSetting("cryoSecondaryVersion", "")
