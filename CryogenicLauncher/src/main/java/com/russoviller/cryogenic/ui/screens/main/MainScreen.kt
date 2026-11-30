@@ -342,6 +342,17 @@ fun MainScreen(
             val sidebarRight = AllSettings.cryoSidebarRight.state
             val sidebarDragX = remember { androidx.compose.animation.core.Animatable(0f) }
             var sidebarDragging by remember { mutableStateOf(false) }
+            //barra "solta" por cima da página: enquanto arrasta e enquanto desliza até o lugar novo
+            var sidebarFloating by remember { mutableStateOf(false) }
+            //levantar ao segurar (sobe, cresce e ganha sombra)
+            val sidebarLift by androidx.compose.animation.core.animateFloatAsState(
+                if (sidebarDragging) 1f else 0f,
+                androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 420f),
+                label = "sidebarLift"
+            )
+            //página empurrada para o lado ao trocar a barra de lado (efeito gelatina)
+            val contentShift = remember { androidx.compose.animation.core.Animatable(0f) }
+            var sidebarWidthPx by remember { mutableIntStateOf(0) }
             val sidebarScope = rememberCoroutineScope()
             val sidebarHaptic = androidx.compose.ui.platform.LocalHapticFeedback.current
             var rowWidth by remember { mutableIntStateOf(0) }
@@ -366,18 +377,27 @@ fun MainScreen(
             }
             val sidebarBlock: @Composable () -> Unit = {
                 AnimatedVisibility(
-                    modifier = Modifier.zIndex(if (sidebarDragging) 10f else 0f),
+                    modifier = Modifier.zIndex(if (sidebarDragging || sidebarFloating) 10f else 0f),
                     visible = !idle,
                     enter = expandHorizontally(expandFrom = if (sidebarRight) Alignment.End else Alignment.Start, clip = false) + fadeIn(),
                     exit = shrinkHorizontally(shrinkTowards = if (sidebarRight) Alignment.End else Alignment.Start, clip = false) + fadeOut()
                 ) {
+                    //arrastando: o vidro mostra a página que está embaixo (não o wallpaper refratado)
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        com.russoviller.cryogenic.ui.components.LocalCryoLensOff provides (sidebarDragging || sidebarFloating)
+                    ) {
                     CryoSidebar(
                         modifier = Modifier
+                            .onSizeChanged { sidebarWidthPx = it.width }
                             .graphicsLayer {
                                 translationX = sidebarDragX.value
-                                val lift = if (sidebarDragging) 1.04f else 1f
-                                scaleX = lift
-                                scaleY = lift
+                                val l = sidebarLift
+                                translationY = -10.dp.toPx() * l
+                                scaleX = 1f + 0.05f * l
+                                scaleY = 1f + 0.05f * l
+                                shadowElevation = 28.dp.toPx() * l.coerceIn(0f, 1f)
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp)
+                                clip = false
                             }
                             .pointerInput(sidebarRight, rowWidth) {
                                 //segurar 0,2 s e arrastar: a barra troca de lado ao soltar depois do meio da tela
@@ -394,6 +414,7 @@ fun MainScreen(
                                     }
                                     if (ended) return@awaitEachGesture
                                     sidebarDragging = true
+                                    sidebarFloating = true
                                     sidebarHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                                     val travel = (rowWidth - size.width).toFloat().coerceAtLeast(0f)
                                     var x = sidebarDragX.value
@@ -412,11 +433,23 @@ fun MainScreen(
                                     val switch = travel > 0f && kotlin.math.abs(x) > travel / 2f
                                     sidebarScope.launch {
                                         if (switch) {
-                                            sidebarDragX.snapTo(0f)
+                                            //a barra continua de onde foi solta e desliza até o lado novo;
+                                            //a página é empurrada para o outro lado e balança como gelatina
+                                            val sidebarW = size.width.toFloat()
+                                            sidebarDragX.snapTo(if (sidebarRight) travel + x else x - travel)
+                                            contentShift.snapTo(if (sidebarRight) -sidebarW else sidebarW)
                                             AllSettings.cryoSidebarRight.save(!sidebarRight)
+                                            launch {
+                                                contentShift.animateTo(
+                                                    0f,
+                                                    androidx.compose.animation.core.spring(dampingRatio = 0.42f, stiffness = 230f)
+                                                )
+                                            }
+                                            sidebarDragX.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.62f, stiffness = 320f))
                                         } else {
                                             sidebarDragX.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.7f, stiffness = 500f))
                                         }
+                                        sidebarFloating = false
                                     }
                                 }
                             },
@@ -520,6 +553,7 @@ fun MainScreen(
                             )
                         ) + mods }
                     )
+                    }
                 }
             }
             Row(
@@ -533,6 +567,24 @@ fun MainScreen(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
+                        .graphicsLayer {
+                            //gelatina: a página escorrega para o lado novo, estica na direção do
+                            //movimento e balança até assentar
+                            val shift = contentShift.value
+                            if (shift != 0f) {
+                                translationX = shift
+                                val w = sidebarWidthPx.toFloat().coerceAtLeast(1f)
+                                val v = (contentShift.velocity / (w * 9f)).coerceIn(-0.09f, 0.09f)
+                                val stretch = kotlin.math.abs(v)
+                                scaleX = 1f + stretch
+                                scaleY = 1f - stretch * 0.6f
+                                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(if (shift > 0f) 0f else 1f, 0.5f)
+                            } else {
+                                translationX = 0f
+                                scaleX = 1f
+                                scaleY = 1f
+                            }
+                        }
                 ) {
                     val bannerContext = androidx.compose.ui.platform.LocalContext.current
                     com.russoviller.cryogenic.legal.CryoUnofficialBanner(

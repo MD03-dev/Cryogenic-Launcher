@@ -3082,4 +3082,6 @@
     <string name="cryo_account_kind_server">เซิร์ฟเวอร์</string>
     <string name="cryo_cmods_sidebar_title">ปุ่มในแถบด้านข้าง</string>
     <string name="cryo_cmods_sidebar_summary">ปุ่มของม็อดในหน้า 2, 3… ของแถบด้านข้าง (หน้าละ 5 ปุ่ม สูงสุด %1$d ม็อด)</string>
+    <string name="language_simplified_chinese">简体中文 · จีนตัวย่อ</string>
+    <string name="language_traditional_chinese">繁體中文 · จีนตัวเต็ม</string>
 </resources>

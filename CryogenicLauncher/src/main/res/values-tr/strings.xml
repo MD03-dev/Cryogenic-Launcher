@@ -3082,4 +3082,6 @@
     <string name="cryo_account_kind_server">Sunucu</string>
     <string name="cryo_cmods_sidebar_title">Kenar çubuğundaki düğmeler</string>
     <string name="cryo_cmods_sidebar_summary">Modların düğmeleri kenar çubuğunun 2, 3… sayfalarında (sayfa başına 5, en fazla %1$d mod).</string>
+    <string name="language_simplified_chinese">简体中文 · Çince (Basitleştirilmiş)</string>
+    <string name="language_traditional_chinese">繁體中文 · Çince (Geleneksel)</string>
 </resources>

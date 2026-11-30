@@ -3082,4 +3082,6 @@
     <string name="cryo_account_kind_server">Máy chủ</string>
     <string name="cryo_cmods_sidebar_title">Nút ở thanh bên</string>
     <string name="cryo_cmods_sidebar_summary">Nút của mod ở trang 2, 3… của thanh bên (5 nút mỗi trang, tối đa %1$d mod).</string>
+    <string name="language_simplified_chinese">简体中文 · Tiếng Trung (Giản thể)</string>
+    <string name="language_traditional_chinese">繁體中文 · Tiếng Trung (Phồn thể)</string>
 </resources>

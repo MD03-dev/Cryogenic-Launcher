@@ -700,6 +700,10 @@ object AllSettings : SettingsRegistry() {
     /** Barra lateral do Launcher presa do lado direito (segurar e arrastar para trocar de lado) */
     val cryoSidebarRight = boolSetting("cryoSidebarRight", false)
 
+    /** Tela inicial: trocar de lado "Suas versões" ⇄ "Conta" e "Funções extras" ⇄ "Configurações rápidas" */
+    val cryoHomeSwapAccount = boolSetting("cryoHomeSwapAccount", false)
+    val cryoHomeSwapExtras = boolSetting("cryoHomeSwapExtras", false)
+
     /** Botões dos CryoMods nas páginas da barra lateral (desligado até a pessoa ativar em Mods do Launcher) */
     val cryoModSidebarButtons = boolSetting("cryoModSidebarButtons", false)
 

@@ -3083,4 +3083,6 @@
     <string name="cryo_account_kind_server">Serwer</string>
     <string name="cryo_cmods_sidebar_title">Przyciski na pasku bocznym</string>
     <string name="cryo_cmods_sidebar_summary">Przyciski modów na stronach 2, 3… paska bocznego (5 na stronę, do %1$d modów).</string>
+    <string name="language_simplified_chinese">简体中文 · Chiński uproszczony</string>
+    <string name="language_traditional_chinese">繁體中文 · Chiński tradycyjny</string>
 </resources>

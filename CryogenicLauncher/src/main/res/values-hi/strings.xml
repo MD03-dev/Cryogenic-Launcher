@@ -3083,4 +3083,6 @@
     <string name="cryo_account_kind_server">सर्वर</string>
     <string name="cryo_cmods_sidebar_title">साइडबार में बटन</string>
     <string name="cryo_cmods_sidebar_summary">साइडबार के पेज 2, 3… पर मॉड के बटन (हर पेज पर 5, ज़्यादा से ज़्यादा %1$d मॉड)।</string>
+    <string name="language_simplified_chinese">简体中文 · चीनी (सरलीकृत)</string>
+    <string name="language_traditional_chinese">繁體中文 · चीनी (पारंपरिक)</string>
 </resources>

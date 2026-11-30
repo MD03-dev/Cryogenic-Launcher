@@ -3082,4 +3082,6 @@
     <string name="cryo_account_kind_server">Server</string>
     <string name="cryo_cmods_sidebar_title">Buttons in der Seitenleiste</string>
     <string name="cryo_cmods_sidebar_summary">Mod-Buttons auf den Seiten 2, 3… der Seitenleiste (5 pro Seite, bis zu %1$d Mods).</string>
+    <string name="language_simplified_chinese">简体中文 · Chinesisch (vereinfacht)</string>
+    <string name="language_traditional_chinese">繁體中文 · Chinesisch (traditionell)</string>
 </resources>

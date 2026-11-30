@@ -3083,4 +3083,6 @@
     <string name="cryo_account_kind_server">서버</string>
     <string name="cryo_cmods_sidebar_title">사이드바 버튼</string>
     <string name="cryo_cmods_sidebar_summary">사이드바 2, 3… 페이지에 모드 버튼 표시 (페이지당 5개, 최대 %1$d개 모드).</string>
+    <string name="language_simplified_chinese">简体中文 · 중국어(간체)</string>
+    <string name="language_traditional_chinese">繁體中文 · 중국어(번체)</string>
 </resources>

@@ -3082,4 +3082,6 @@
     <string name="cryo_account_kind_server">サーバー</string>
     <string name="cryo_cmods_sidebar_title">サイドバーのボタン</string>
     <string name="cryo_cmods_sidebar_summary">サイドバーの 2、3… ページに MOD のボタンを表示(1 ページ 5 個、最大 %1$d 個の MOD)。</string>
+    <string name="language_simplified_chinese">简体中文 · 中国語（簡体字）</string>
+    <string name="language_traditional_chinese">繁體中文 · 中国語（繁体字）</string>
 </resources>

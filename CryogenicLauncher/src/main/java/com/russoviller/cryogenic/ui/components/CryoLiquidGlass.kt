@@ -124,6 +124,12 @@ private class BackdropSourceNode : Modifier.Node(), DrawModifierNode, GlobalPosi
 
 private object LensTraverseKey
 
+/**
+ * true: os vidros abaixo deste ponto deixam de refratar o wallpaper e mostram o que está realmente
+ * atrás deles (ex.: a barra lateral sendo arrastada por cima da página).
+ */
+val LocalCryoLensOff = androidx.compose.runtime.compositionLocalOf { false }
+
 /** Lente de vidro: desenha o fundo refratado dentro do elemento (usar depois do clip da forma). */
 internal fun Modifier.cryoLens(cornerRadius: Dp): Modifier =
     if (!CryoBackdrop.supported) this else this then LensElement(cornerRadius)
@@ -199,7 +205,8 @@ private class LensNode(var cornerRadius: Dp) : Modifier.Node(), DrawModifierNode
     override fun ContentDrawScope.draw() {
         val backdrop = CryoBackdrop.layer
         val from = CryoBackdrop.origin
-        if (nested || backdrop == null || !CryoLiquid.on || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        if (nested || backdrop == null || !CryoLiquid.on || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            currentValueOf(LocalCryoLensOff)) {
             drawContent()
             return
         }

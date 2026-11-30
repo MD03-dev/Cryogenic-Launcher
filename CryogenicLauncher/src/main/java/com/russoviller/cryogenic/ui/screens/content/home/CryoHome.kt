@@ -231,29 +231,32 @@ fun CryoHome(
                         .fillMaxHeight(),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Row(
+                    //segurar e arrastar um dos dois cartões troca a ordem
+                    com.russoviller.cryogenic.ui.components.SwappablePair(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(182.dp),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        VersionsListCard(
-                            modifier = Modifier
-                                .weight(1.2f)
-                                .fillMaxHeight(),
-                            versions = versions,
-                            current = version,
-                            actions = actions
-                        )
-                        AccountCard(
-                            modifier = Modifier
-                                .weight(0.95f)
-                                .fillMaxHeight(),
-                            account = account,
-                            onManage = actions.openAccounts,
-                            onSkins = if (account != null) actions.openWardrobe else actions.openAccounts
-                        )
-                    }
+                        swapped = AllSettings.cryoHomeSwapAccount.state,
+                        onSwap = { AllSettings.cryoHomeSwapAccount.save(it) },
+                        weightFirst = 1.2f,
+                        weightSecond = 0.95f,
+                        first = { m ->
+                            VersionsListCard(
+                                modifier = m,
+                                versions = versions,
+                                current = version,
+                                actions = actions
+                            )
+                        },
+                        second = { m ->
+                            AccountCard(
+                                modifier = m,
+                                account = account,
+                                onManage = actions.openAccounts,
+                                onSkins = if (account != null) actions.openWardrobe else actions.openAccounts
+                            )
+                        }
+                    )
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -301,25 +304,16 @@ fun CryoHome(
             }
         }
         item {
-            Row(
+            com.russoviller.cryogenic.ui.components.SwappablePair(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(182.dp)
                     .animated(ctx3, from = AnimatedDirection.Bottom),
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                ExtrasCard(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                )
-                QuickSettingsCard(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    actions = actions
-                )
-            }
+                swapped = AllSettings.cryoHomeSwapExtras.state,
+                onSwap = { AllSettings.cryoHomeSwapExtras.save(it) },
+                first = { m -> ExtrasCard(modifier = m) },
+                second = { m -> QuickSettingsCard(modifier = m, actions = actions) }
+            )
         }
     }
 }
@@ -415,22 +409,34 @@ private fun CryoIdleHome(
                             .height(182.dp),
                         horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        VersionsListCard(
-                            modifier = Modifier
-                                .weight(1.2f)
-                                .fillMaxHeight(),
-                            versions = versions,
-                            current = version,
-                            actions = actions
-                        )
-                        AccountCard(
-                            modifier = Modifier
-                                .weight(0.95f)
-                                .fillMaxHeight(),
-                            account = account,
-                            onManage = actions.openAccounts,
-                            onSkins = if (account != null) actions.openWardrobe else actions.openAccounts
-                        )
+                        val versionsCard: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+                            VersionsListCard(
+                                modifier = Modifier
+                                    .weight(1.2f)
+                                    .fillMaxHeight(),
+                                versions = versions,
+                                current = version,
+                                actions = actions
+                            )
+                        }
+                        val accountCard: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+                            AccountCard(
+                                modifier = Modifier
+                                    .weight(0.95f)
+                                    .fillMaxHeight(),
+                                account = account,
+                                onManage = actions.openAccounts,
+                                onSkins = if (account != null) actions.openWardrobe else actions.openAccounts
+                            )
+                        }
+                        //mesma ordem escolhida na tela normal
+                        if (AllSettings.cryoHomeSwapAccount.state) {
+                            accountCard()
+                            versionsCard()
+                        } else {
+                            versionsCard()
+                            accountCard()
+                        }
                     }
                 }
             }

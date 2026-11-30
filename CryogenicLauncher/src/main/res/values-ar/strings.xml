@@ -3083,4 +3083,6 @@
     <string name="cryo_account_kind_server">خادم</string>
     <string name="cryo_cmods_sidebar_title">أزرار في الشريط الجانبي</string>
     <string name="cryo_cmods_sidebar_summary">أزرار المودات في صفحات الشريط الجانبي 2، 3… (5 لكل صفحة، حتى %1$d مود).</string>
+    <string name="language_simplified_chinese">简体中文 · الصينية المبسطة</string>
+    <string name="language_traditional_chinese">繁體中文 · الصينية التقليدية</string>
 </resources>

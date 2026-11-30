@@ -3083,4 +3083,6 @@
     <string name="cryo_account_kind_server">Server</string>
     <string name="cryo_cmods_sidebar_title">Knoppen in de zijbalk</string>
     <string name="cryo_cmods_sidebar_summary">Modknoppen op pagina 2, 3… van de zijbalk (5 per pagina, tot %1$d mods).</string>
+    <string name="language_simplified_chinese">简体中文 · Chinees (vereenvoudigd)</string>
+    <string name="language_traditional_chinese">繁體中文 · Chinees (traditioneel)</string>
 </resources>

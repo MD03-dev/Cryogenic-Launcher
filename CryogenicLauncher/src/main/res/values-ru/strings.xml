@@ -3082,4 +3082,6 @@
     <string name="cryo_account_kind_server">Сервер</string>
     <string name="cryo_cmods_sidebar_title">Кнопки на боковой панели</string>
     <string name="cryo_cmods_sidebar_summary">Кнопки модов на страницах 2, 3… боковой панели (5 на страницу, до %1$d модов).</string>
+    <string name="language_simplified_chinese">简体中文 · Китайский (упрощённый)</string>
+    <string name="language_traditional_chinese">繁體中文 · Китайский (традиционный)</string>
 </resources>

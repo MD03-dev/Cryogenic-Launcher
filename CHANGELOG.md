@@ -20,6 +20,8 @@ Updates:
   - CurseForge API key
 - Downloads:
   - Optimization tab
+- Home:
+  - Swap the home cards (hold and drag)
 - Versions:
   - Version style option (list or cards)
 - HUDs:
@@ -61,6 +63,7 @@ Adjustments:
   - Sponsors list updates every 3 days
 - Languages:
   - Missing translations completed in all languages
+  - Clearer Simplified and Traditional Chinese names
 - Interface:
   - New design for option menus
   - Sidebar pages replace the More button

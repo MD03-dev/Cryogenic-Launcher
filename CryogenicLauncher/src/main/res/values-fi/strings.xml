@@ -3083,4 +3083,6 @@
     <string name="cryo_account_kind_server">Palvelin</string>
     <string name="cryo_cmods_sidebar_title">Painikkeet sivupalkissa</string>
     <string name="cryo_cmods_sidebar_summary">Modien painikkeet sivupalkin sivuilla 2, 3… (5 per sivu, enintään %1$d modia).</string>
+    <string name="language_simplified_chinese">简体中文 · Kiina (yksinkertaistettu)</string>
+    <string name="language_traditional_chinese">繁體中文 · Kiina (perinteinen)</string>
 </resources>

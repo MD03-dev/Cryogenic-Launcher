@@ -101,8 +101,8 @@ import kotlin.random.Random
  */
 
 /**
- * Janela do guarda-roupa sobre um fundo desfocado (Android 12+, quando o aparelho permite) e
- * escurecido: o que está atrás não compete com a tela.
+ * Janela do guarda-roupa sobre o fundo escurecido: o que está atrás não compete com a tela.
+ * (Sem desfoque da janela de trás: ele refazia o fundo a cada quadro da prévia e derrubava o FPS.)
  */
 @Composable
 fun WardrobeWindowBackdrop() {
@@ -110,14 +110,8 @@ fun WardrobeWindowBackdrop() {
     DisposableEffect(view) {
         val window = (view.parent as? DialogWindowProvider)?.window
         if (window != null) {
-            window.setDimAmount(0.55f)
             window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                runCatching {
-                    window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-                    window.attributes = window.attributes.apply { blurBehindRadius = 48 }
-                }
-            }
+            window.setDimAmount(0.62f)
         }
         onDispose { }
     }
@@ -190,51 +184,13 @@ private fun cryoLiquidRimBrush(): Brush = Brush.verticalGradient(
     listOf(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0.18f), CryoGlassColors.Ice.copy(alpha = 0.55f))
 )
 
-/**
- * Personagem vivo: fica parado respirando e, de tempos em tempos, olha para os lados ou acena.
- * As trocas são suaves (passagem longa entre as animações).
- */
-@Composable
-private fun rememberIdleAct(enabled: Boolean): Pair<PetAnimation?, Float> {
-    var anim by remember { mutableStateOf(PetAnimation.Idle) }
-    var speed by remember { mutableFloatStateOf(1f) }
-    LaunchedEffect(enabled) {
-        if (!enabled) return@LaunchedEffect
-        val rnd = Random(System.nanoTime())
-        anim = PetAnimation.Idle
-        speed = 1f
-        delay(2200)
-        var waveTurn = false
-        while (true) {
-            if (waveTurn) {
-                //acena com calma
-                anim = PetAnimation.Waving
-                speed = 0.55f
-                delay(3000L + rnd.nextLong(800))
-            } else {
-                //olha para um lado e para o outro
-                anim = PetAnimation.LookAround
-                speed = 0.62f
-                delay(4600L + rnd.nextLong(1400))
-            }
-            anim = PetAnimation.Idle
-            speed = 1f
-            delay(4200L + rnd.nextLong(3200))
-            waveTurn = !waveTurn || rnd.nextFloat() < 0.25f
-        }
-    }
-    return (if (enabled) anim else null) to speed
-}
-
-private val FEET_INSET = 46.dp
-private val HEAD_INSET = 40.dp
 private const val MODEL_HEIGHT_FRACTION = 0.75f
 private const val MODEL_FEET_FRACTION = 0.85f
-private const val MODEL_WIDTH_FRACTION = 0.40f
 
 /**
- * Palco do guarda-roupa: parede com luz de estúdio, piso em perspectiva e um pedestal de vidro onde
- * o personagem pisa (com sombra de contato embaixo dos pés).
+ * Palco do guarda-roupa ("vitrine"): luz de cima, um disco giratório de vidro onde o personagem
+ * anda (mesma animação do Zalith Launcher 2: caminhando, 0,8x) e, embaixo, a barra com o modelo
+ * do braço e o botão de pausar. O cenário é desenhado uma vez; só o personagem se mexe.
  */
 @Composable
 fun WardrobeStage(
@@ -248,227 +204,161 @@ fun WardrobeStage(
     onToggleFrozen: () -> Unit
 ) {
     val liquid = cryoLiquid
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(26.dp)
     val ice = CryoGlassColors.Ice
     val aurora = CryoGlassColors.Aurora
-    val transition = rememberInfiniteTransition(label = "wardrobeStage")
-    //uma única animação lenta (luz do pedestal); parada quando a prévia está pausada
-    val time by if (paused) remember { mutableFloatStateOf(0f) } else transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(14000, easing = LinearEasing)),
-        label = "t"
-    )
-    val (animation, speed) = rememberIdleAct(enabled = !frozen && !paused)
 
     Box(
         modifier = modifier
             .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(CryoGlassColors.Navy.copy(alpha = 0.95f), CryoGlassColors.Deep, Color(0xFF02060B))
-                )
-            )
-            .border(1.2.dp, if (liquid) cryoLiquidRim(0.7f) else Brush.linearGradient(listOf(ice.copy(alpha = 0.55f), ice.copy(alpha = 0.06f))), shape)
+            .background(Brush.verticalGradient(listOf(CryoGlassColors.Navy, CryoGlassColors.Deep, Color(0xFF03070C))))
+            .border(1.2.dp, if (liquid) cryoLiquidRim(0.7f) else Brush.linearGradient(listOf(ice.copy(alpha = 0.5f), ice.copy(alpha = 0.06f))), shape)
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val feetY = maxHeight - FEET_INSET
-            //cenário fixo: gravado uma vez; só a luz do pedestal anda
+            val dock = 58.dp
+            //o personagem ocupa ~58% da altura do palco (menor, como no Zalith)
+            val stageH = maxHeight - dock
+            val modelH = (stageH * 0.58f).coerceAtMost(maxWidth * 1.1f)
+            val viewSize = modelH / MODEL_HEIGHT_FRACTION
+            val feetY = stageH - 40.dp
             Canvas(modifier = Modifier.fillMaxSize().graphicsLayer()) {
                 val w = size.width
                 val h = size.height
                 val cx = w / 2f
                 val floor = feetY.toPx()
-                val horizon = floor - (h - floor) * 0.9f - 30.dp.toPx()
-
-                //luz de estúdio na parede, atrás do personagem
+                //luz de cima, bem aberta
                 drawCircle(
-                    safeRadialGradient(listOf(aurora.copy(alpha = 0.30f), ice.copy(alpha = 0.10f), Color.Transparent), center = Offset(cx, h * 0.42f), radius = h * 0.62f),
-                    radius = h * 0.62f,
-                    center = Offset(cx, h * 0.42f)
+                    safeRadialGradient(listOf(ice.copy(alpha = 0.22f), aurora.copy(alpha = 0.08f), Color.Transparent), center = Offset(cx, floor * 0.45f), radius = h * 0.6f),
+                    radius = h * 0.6f,
+                    center = Offset(cx, floor * 0.45f)
                 )
-                //feixe de cima
                 val beam = Path().apply {
-                    moveTo(cx - w * 0.06f, 0f)
-                    lineTo(cx + w * 0.06f, 0f)
-                    lineTo(cx + w * 0.30f, floor)
-                    lineTo(cx - w * 0.30f, floor)
+                    moveTo(cx - w * 0.05f, 0f)
+                    lineTo(cx + w * 0.05f, 0f)
+                    lineTo(cx + w * 0.26f, floor)
+                    lineTo(cx - w * 0.26f, floor)
                     close()
                 }
-                drawPath(beam, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.12f), ice.copy(alpha = 0.04f), Color.Transparent), startY = 0f, endY = floor))
-
-                //piso: faixa mais clara e linhas em perspectiva até o horizonte
-                val floorTop = horizon.coerceAtLeast(h * 0.55f)
-                drawRect(
-                    Brush.verticalGradient(listOf(Color.Transparent, ice.copy(alpha = 0.06f), ice.copy(alpha = 0.12f)), startY = floorTop, endY = h),
-                    topLeft = Offset(0f, floorTop),
-                    size = Size(w, h - floorTop)
-                )
-                val vanish = Offset(cx, floorTop)
-                val lines = 9
-                for (i in -lines..lines) {
-                    val x = cx + i * w * 0.16f
-                    val a = (0.10f - kotlin.math.abs(i) * 0.008f).coerceAtLeast(0.02f)
-                    drawLine(ice.copy(alpha = a), vanish, Offset(x, h), 1.dp.toPx())
-                }
-                var y = floorTop
-                var step = 6.dp.toPx()
-                while (y < h) {
-                    val k = (y - floorTop) / (h - floorTop).coerceAtLeast(1f)
-                    drawLine(ice.copy(alpha = 0.05f + 0.07f * k), Offset(0f, y), Offset(w, y), 1.dp.toPx())
-                    step *= 1.35f
-                    y += step
-                }
-
-                //pedestal de vidro
-                val rw = (w * 0.30f).coerceAtMost(h * 0.36f)
-                val rh = rw * 0.24f
-                val thick = 10.dp.toPx()
+                drawPath(beam, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.Transparent), startY = 0f, endY = floor))
+                //disco giratório
+                val rw = (w * 0.34f).coerceAtMost(modelH.toPx() * 0.62f)
+                val rh = rw * 0.22f
+                val thick = 6.dp.toPx()
                 drawOval(
-                    brush = safeRadialGradient(listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent), center = Offset(cx, floor + rh), radius = rw * 1.25f),
-                    topLeft = Offset(cx - rw * 1.25f, floor - rh * 0.2f),
-                    size = Size(rw * 2.5f, rh * 2.4f)
+                    safeRadialGradient(listOf(Color.Black.copy(alpha = 0.55f), Color.Transparent), center = Offset(cx, floor + rh * 0.8f), radius = rw * 1.3f),
+                    topLeft = Offset(cx - rw * 1.3f, floor - rh * 0.1f),
+                    size = Size(rw * 2.6f, rh * 2.2f)
                 )
                 drawOval(
-                    brush = Brush.verticalGradient(listOf(ice.copy(alpha = 0.50f), aurora.copy(alpha = 0.22f)), startY = floor - rh, endY = floor + rh + thick),
+                    Brush.verticalGradient(listOf(ice.copy(alpha = 0.35f), aurora.copy(alpha = 0.15f)), startY = floor, endY = floor + rh + thick),
                     topLeft = Offset(cx - rw, floor - rh + thick),
                     size = Size(rw * 2f, rh * 2f)
                 )
                 drawOval(
-                    brush = Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = 0.34f), ice.copy(alpha = 0.16f), CryoGlassColors.Deep.copy(alpha = 0.7f)),
-                        startY = floor - rh, endY = floor + rh
+                    Brush.radialGradient(
+                        listOf(ice.copy(alpha = 0.30f), CryoGlassColors.Navy.copy(alpha = 0.85f)),
+                        center = Offset(cx, floor),
+                        radius = rw
                     ),
                     topLeft = Offset(cx - rw, floor - rh),
                     size = Size(rw * 2f, rh * 2f)
                 )
-                drawOval(ice.copy(alpha = 0.40f), Offset(cx - rw * 0.64f, floor - rh * 0.64f), Size(rw * 1.28f, rh * 1.28f), style = Stroke(1.3.dp.toPx()))
-                drawOval(Color.White.copy(alpha = 0.6f), Offset(cx - rw, floor - rh), Size(rw * 2f, rh * 2f), style = Stroke(1.6.dp.toPx()))
-                //sombra de contato: onde os pés encostam no pedestal
+                for (k in 1..3) {
+                    val f = k / 4f
+                    drawOval(
+                        ice.copy(alpha = 0.10f + 0.06f * k),
+                        Offset(cx - rw * f, floor - rh * f),
+                        Size(rw * 2f * f, rh * 2f * f),
+                        style = Stroke(1.dp.toPx())
+                    )
+                }
+                drawOval(Color.White.copy(alpha = 0.55f), Offset(cx - rw, floor - rh), Size(rw * 2f, rh * 2f), style = Stroke(1.5.dp.toPx()))
+                //sombra de contato dos pés
                 drawOval(
-                    brush = safeRadialGradient(listOf(Color.Black.copy(alpha = 0.55f), Color.Transparent), center = Offset(cx, floor), radius = rw * 0.42f),
-                    topLeft = Offset(cx - rw * 0.42f, floor - rh * 0.34f),
-                    size = Size(rw * 0.84f, rh * 0.68f)
-                )
-            }
-            //luz que corre na borda do pedestal: camada própria, o cenário não é redesenhado a cada quadro
-            Canvas(modifier = Modifier.fillMaxSize().graphicsLayer()) {
-                val w = size.width
-                val h = size.height
-                val cx = w / 2f
-                val floor = feetY.toPx()
-                val rw = (w * 0.30f).coerceAtMost(h * 0.36f)
-                val rh = rw * 0.24f
-                val angle = time * 6.2832f
-                val gx = cx + cos(angle) * rw
-                val gy = floor + sin(angle) * rh
-                val front = (sin(angle) + 1f) / 2f
-                drawCircle(
-                    safeRadialGradient(listOf(Color.White.copy(alpha = 0.85f * (0.35f + 0.65f * front)), ice.copy(alpha = 0.35f * front), Color.Transparent), center = Offset(gx, gy), radius = 24.dp.toPx()),
-                    radius = 24.dp.toPx(),
-                    center = Offset(gx, gy)
+                    safeRadialGradient(listOf(Color.Black.copy(alpha = 0.5f), Color.Transparent), center = Offset(cx, floor), radius = rw * 0.38f),
+                    topLeft = Offset(cx - rw * 0.38f, floor - rh * 0.3f),
+                    size = Size(rw * 0.76f, rh * 0.6f)
                 )
             }
 
-            //personagem grande, com os pés no centro do pedestal
-            val viewSize = ((feetY - HEAD_INSET) / MODEL_HEIGHT_FRACTION).coerceAtMost(maxWidth / MODEL_WIDTH_FRACTION)
-            val viewTop = feetY - viewSize * MODEL_FEET_FRACTION
             PetModelView(
                 modifier = Modifier
                     .requiredSize(viewSize)
                     .align(Alignment.TopCenter)
-                    .offset(y = viewTop + ((viewSize - maxHeight) / 2).coerceAtLeast(0.dp)),
+                    .offset(y = feetY - viewSize * MODEL_FEET_FRACTION + ((viewSize - maxHeight) / 2).coerceAtLeast(0.dp)),
                 skin = skin,
                 cape = cape,
                 arm = arm,
-                yaw = Math.toRadians(28.0).toFloat(),
-                animation = animation,
-                animationSpeed = speed,
+                animation = if (frozen) null else PetAnimation.Walking,
+                animationSpeed = 0.8f,
                 tapReaction = PetTapReaction.Squash,
                 gazeEnabled = false,
-                //prévia grande: 30 FPS, sem supersampling e 2 threads para não esquentar o celular
-                maxFps = 30,
+                //personagem menor: dá para rodar a 60 FPS sem pesar
+                maxFps = 60,
                 superSample = 1f,
-                threadCap = 2,
-                paused = paused,
-                crossFadeSeconds = 0.75f
+                threadCap = 3,
+                paused = paused
             )
-        }
 
-        //etiqueta e botão de pausa (pílulas de vidro)
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            StagePill {
-                Box(Modifier.size(7.dp).clip(CircleShape).background(if (frozen) Color(0xFFFFC46B) else Color(0xFF7CF5A8)))
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = stringResource(R.string.cryo_wardrobe_preview).uppercase(),
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.5.sp, shadow = null),
-                    fontWeight = FontWeight.Black,
-                    color = Color.White,
-                    maxLines = 1
-                )
-            }
-            modelLabel?.let { label ->
-                StagePill {
+            //barra de baixo: modelo do braço + pausar/animar
+            Row(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 10.dp)
+                    .height(40.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.35f))
+                    .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+                    .padding(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                modelLabel?.let { label ->
+                    Box(
+                        modifier = Modifier
+                            .height(32.dp)
+                            .clip(CircleShape)
+                            .background(ice.copy(alpha = 0.12f))
+                            .padding(horizontal = 14.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.5.sp, shadow = null),
+                            fontWeight = FontWeight.Black,
+                            color = ice,
+                            maxLines = 1
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .height(32.dp)
+                        .clip(CircleShape)
+                        .then(
+                            if (frozen) Modifier.cryoBackground(cryoGradient())
+                            else Modifier.background(Color.White.copy(alpha = 0.08f))
+                        )
+                        .clickable(onClick = onToggleFrozen)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        modifier = Modifier.size(16.dp),
+                        painter = painterResource(if (frozen) R.drawable.ic_play_arrow_filled else R.drawable.ic_pause_filled),
+                        contentDescription = null,
+                        tint = if (frozen) CryoGlassColors.Deep else ice
+                    )
                     Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.sp, shadow = null),
+                        text = stringResource(if (frozen) R.string.cryo_wardrobe_animate else R.string.cryo_wardrobe_freeze),
+                        style = MaterialTheme.typography.labelMedium.copy(shadow = null),
                         fontWeight = FontWeight.Black,
-                        color = ice,
+                        color = if (frozen) CryoGlassColors.Deep else Color.White,
                         maxLines = 1
                     )
                 }
             }
         }
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(12.dp)
-                .height(34.dp)
-                .clip(CircleShape)
-                .then(
-                    if (frozen) Modifier.cryoBackground(cryoGradient())
-                    else Modifier.background(Color.White.copy(alpha = 0.08f))
-                )
-                .border(1.dp, if (frozen) Color.White.copy(alpha = 0.6f) else ice.copy(alpha = 0.6f), CircleShape)
-                .clickable(onClick = onToggleFrozen)
-                .padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Icon(
-                modifier = Modifier.size(16.dp),
-                painter = painterResource(if (frozen) R.drawable.ic_play_arrow_filled else R.drawable.ic_pause_filled),
-                contentDescription = null,
-                tint = if (frozen) CryoGlassColors.Deep else ice
-            )
-            Text(
-                text = stringResource(if (frozen) R.string.cryo_wardrobe_animate else R.string.cryo_wardrobe_freeze),
-                style = MaterialTheme.typography.labelMedium.copy(shadow = null),
-                fontWeight = FontWeight.Black,
-                color = if (frozen) CryoGlassColors.Deep else ice
-            )
-        }
-    }
-}
-
-@Composable
-private fun StagePill(content: @Composable () -> Unit) {
-    Row(
-        modifier = Modifier
-            .height(30.dp)
-            .clip(CircleShape)
-            .background(Color.Black.copy(alpha = 0.35f))
-            .border(1.dp, Color.White.copy(alpha = 0.16f), CircleShape)
-            .padding(horizontal = 11.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        content()
     }
 }

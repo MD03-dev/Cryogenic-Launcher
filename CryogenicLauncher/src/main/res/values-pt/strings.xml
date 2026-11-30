@@ -3082,4 +3082,6 @@
     <string name="cryo_account_kind_server">Servidor</string>
     <string name="cryo_cmods_sidebar_title">Botões na barra lateral</string>
     <string name="cryo_cmods_sidebar_summary">Botões dos mods nas páginas 2, 3… da barra lateral (5 por página, até %1$d mods).</string>
+    <string name="language_simplified_chinese">简体中文 · Chinês Simplificado</string>
+    <string name="language_traditional_chinese">繁體中文 · Chinês Tradicional</string>
 </resources>

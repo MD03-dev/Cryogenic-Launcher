@@ -1522,10 +1522,10 @@ fun ChangeSkinDialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        //fundo desfocado/escurecido atrás da janela: o que está atrás não atrapalha
+        //fundo escurecido atrás da janela: o que está atrás não atrapalha
         WardrobeWindowBackdrop()
         val liquid = com.russoviller.cryogenic.ui.components.cryoLiquid
-        Row(
+        Column(
             modifier = Modifier
                 .padding(all = 14.dp)
                 .fillMaxWidth(0.86f)
@@ -1533,28 +1533,19 @@ fun ChangeSkinDialog(
                 .fillMaxHeight()
                 .wardrobeGlass(RoundedCornerShape(30.dp), 30.dp, liquid)
                 .padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            WardrobeStage(
+            //barra de cima: conta, título e sites de skins
+            Box(
                 modifier = Modifier
-                    .weight(0.9f)
-                    .fillMaxHeight(),
-                skin = previewSkin,
-                cape = previewCape,
-                arm = previewArm,
-                frozen = AllSettings.cryoWardrobeFrozen.state,
-                paused = showMcSkins || showOfflineCapes || showCapeSelector || showMsCapes,
-                modelLabel = if (previewArm == ArmModel.Slim) "SLIM" else "WIDE",
-                onToggleFrozen = { AllSettings.cryoWardrobeFrozen.save(!AllSettings.cryoWardrobeFrozen.state) }
-            )
-
-            Column(
-                modifier = Modifier
-                    .weight(1.15f)
-                    .fillMaxHeight()
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(Brush.horizontalGradient(listOf(CryoGlassColors.Ice.copy(alpha = 0.10f), Color.White.copy(alpha = 0.03f), CryoGlassColors.Aurora.copy(alpha = 0.08f))))
+                    .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.22f), RoundedCornerShape(26.dp))
+                    .padding(horizontal = 6.dp, vertical = 5.dp)
             ) {
                 Row(
-                    modifier = Modifier.padding(top = 2.dp, end = 2.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -1611,6 +1602,31 @@ fun ChangeSkinDialog(
                         )
                     }
                 }
+            }
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+            WardrobeStage(
+                modifier = Modifier
+                    .weight(0.8f)
+                    .fillMaxHeight(),
+                skin = previewSkin,
+                cape = previewCape,
+                arm = previewArm,
+                frozen = AllSettings.cryoWardrobeFrozen.state,
+                paused = showMcSkins || showOfflineCapes || showCapeSelector || showMsCapes,
+                modelLabel = if (previewArm == ArmModel.Slim) "SLIM" else "WIDE",
+                onToggleFrozen = { AllSettings.cryoWardrobeFrozen.save(!AllSettings.cryoWardrobeFrozen.state) }
+            )
+
+            Column(
+                modifier = Modifier
+                    .weight(1.2f)
+                    .fillMaxHeight()
+            ) {
                 Spacer(Modifier.height(10.dp))
                 Column(
                     modifier = Modifier
@@ -1725,7 +1741,8 @@ fun ChangeSkinDialog(
                         }
                     }
                 }
-                Spacer(Modifier.height(10.dp))
+            }
+            }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -1754,7 +1771,6 @@ fun ChangeSkinDialog(
                         Text(text = stringResource(R.string.cryo_wardrobe_apply))
                     }
                 }
-            }
         }
     }
 

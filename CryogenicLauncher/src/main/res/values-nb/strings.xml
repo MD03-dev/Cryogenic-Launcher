@@ -3083,4 +3083,6 @@
     <string name="cryo_account_kind_server">Server</string>
     <string name="cryo_cmods_sidebar_title">Knapper i sidefeltet</string>
     <string name="cryo_cmods_sidebar_summary">Mod-knapper på sidefeltets sider 2, 3… (5 per side, opptil %1$d mods).</string>
+    <string name="language_simplified_chinese">简体中文 · Kinesisk (forenklet)</string>
+    <string name="language_traditional_chinese">繁體中文 · Kinesisk (tradisjonell)</string>
 </resources>
