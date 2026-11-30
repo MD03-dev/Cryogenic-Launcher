@@ -3054,4 +3054,20 @@
     <string name="cryo_ov_summary_desc">Text unter dem Versionsnamen</string>
     <string name="cryo_ov_log_desc">Neuestes Spielprotokoll teilen</string>
     <string name="cryo_versions_style">Versionsstil</string>
+    <string name="cryo_secondary_title">Zweitversion</string>
+    <string name="cryo_secondary_toggle_hud">HUD wechseln</string>
+    <string name="cryo_secondary_desc">Öffnet eine andere installierte Version in einem schwebenden Fenster über dem Spiel.</string>
+    <string name="cryo_secondary_renderer">Renderer: %1$s (derselbe wie bei der Hauptversion)</string>
+    <string name="cryo_secondary_ram">Arbeitsspeicher</string>
+    <string name="cryo_secondary_versions">Version wählen</string>
+    <string name="cryo_secondary_empty">Keine andere Version installiert.</string>
+    <string name="cryo_secondary_sdl">MC 26.3+ kann nicht im schwebenden Fenster öffnen</string>
+    <string name="cryo_secondary_start">Im schwebenden Fenster starten</string>
+    <string name="cryo_secondary_stop">Schließen</string>
+    <string name="cryo_secondary_starting">Wird gestartet…</string>
+    <string name="cryo_secondary_running">Läuft im schwebenden Fenster</string>
+    <string name="cryo_secondary_hud_main">HUD im Hauptspiel</string>
+    <string name="cryo_secondary_hud_secondary">HUD in der Zweitversion</string>
+    <string name="cryo_secondary_exited">Die Zweitversion wurde beendet (Code %1$d). Sieh dir ihr latest_game.log an.</string>
+    <string name="cryo_secondary_tip">Ziehe die obere Leiste, um das Fenster zu verschieben, und die Ecke, um die Größe zu ändern. Ziehe HUD wechseln an den Bildschirmrand, um es auszublenden.</string>
 </resources>

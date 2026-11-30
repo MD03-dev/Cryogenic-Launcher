@@ -3055,4 +3055,20 @@
     <string name="cryo_ov_summary_desc">Tekst onder de versienaam</string>
     <string name="cryo_ov_log_desc">Deel het nieuwste spellogboek</string>
     <string name="cryo_versions_style">Versiestijl</string>
+    <string name="cryo_secondary_title">Tweede versie</string>
+    <string name="cryo_secondary_toggle_hud">HUD wisselen</string>
+    <string name="cryo_secondary_desc">Opent een andere geïnstalleerde versie in een zwevend venster boven het spel.</string>
+    <string name="cryo_secondary_renderer">Renderer: %1$s (dezelfde als de hoofdversie)</string>
+    <string name="cryo_secondary_ram">RAM-geheugen</string>
+    <string name="cryo_secondary_versions">Kies de versie</string>
+    <string name="cryo_secondary_empty">Geen andere versie geïnstalleerd.</string>
+    <string name="cryo_secondary_sdl">MC 26.3+ kan niet in het zwevende venster openen</string>
+    <string name="cryo_secondary_start">Starten in zwevend venster</string>
+    <string name="cryo_secondary_stop">Sluiten</string>
+    <string name="cryo_secondary_starting">Starten…</string>
+    <string name="cryo_secondary_running">Draait in het zwevende venster</string>
+    <string name="cryo_secondary_hud_main">HUD in het hoofdspel</string>
+    <string name="cryo_secondary_hud_secondary">HUD in de tweede versie</string>
+    <string name="cryo_secondary_exited">De tweede versie is gesloten (code %1$d). Bekijk de latest_game.log ervan.</string>
+    <string name="cryo_secondary_tip">Sleep de bovenste balk om het venster te verplaatsen en de hoek om het formaat te wijzigen. Sleep HUD wisselen naar de schermrand om het te verbergen.</string>
 </resources>

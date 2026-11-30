@@ -3054,4 +3054,20 @@
     <string name="cryo_ov_summary_desc">顯示在版本名稱下方的文字</string>
     <string name="cryo_ov_log_desc">分享最新的遊戲日誌</string>
     <string name="cryo_versions_style">版本樣式</string>
+    <string name="cryo_secondary_title">副版本</string>
+    <string name="cryo_secondary_toggle_hud">切換 HUD</string>
+    <string name="cryo_secondary_desc">在遊戲上方的懸浮視窗中開啟另一個已安裝的版本。</string>
+    <string name="cryo_secondary_renderer">渲染器:%1$s(與主版本相同)</string>
+    <string name="cryo_secondary_ram">記憶體</string>
+    <string name="cryo_secondary_versions">選擇版本</string>
+    <string name="cryo_secondary_empty">沒有其他已安裝的版本。</string>
+    <string name="cryo_secondary_sdl">MC 26.3+ 無法在懸浮視窗中開啟</string>
+    <string name="cryo_secondary_start">在懸浮視窗中啟動</string>
+    <string name="cryo_secondary_stop">關閉</string>
+    <string name="cryo_secondary_starting">正在啟動…</string>
+    <string name="cryo_secondary_running">正在懸浮視窗中執行</string>
+    <string name="cryo_secondary_hud_main">HUD 在主遊戲</string>
+    <string name="cryo_secondary_hud_secondary">HUD 在副版本</string>
+    <string name="cryo_secondary_exited">副版本已關閉(代碼 %1$d)。請查看它的 latest_game.log。</string>
+    <string name="cryo_secondary_tip">拖曳頂部橫條移動視窗,拖曳角落調整大小。把「切換 HUD」拖到螢幕邊緣即可隱藏。</string>
 </resources>

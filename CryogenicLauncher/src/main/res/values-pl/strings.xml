@@ -3055,4 +3055,20 @@
     <string name="cryo_ov_summary_desc">Tekst pod nazwą wersji</string>
     <string name="cryo_ov_log_desc">Udostępnij najnowszy log gry</string>
     <string name="cryo_versions_style">Styl wersji</string>
+    <string name="cryo_secondary_title">Wersja dodatkowa</string>
+    <string name="cryo_secondary_toggle_hud">Przełącz HUD</string>
+    <string name="cryo_secondary_desc">Otwiera inną zainstalowaną wersję w pływającym oknie nad grą.</string>
+    <string name="cryo_secondary_renderer">Renderer: %1$s (ten sam co w wersji głównej)</string>
+    <string name="cryo_secondary_ram">Pamięć RAM</string>
+    <string name="cryo_secondary_versions">Wybierz wersję</string>
+    <string name="cryo_secondary_empty">Brak innej zainstalowanej wersji.</string>
+    <string name="cryo_secondary_sdl">MC 26.3+ nie otworzy się w pływającym oknie</string>
+    <string name="cryo_secondary_start">Uruchom w pływającym oknie</string>
+    <string name="cryo_secondary_stop">Zamknij</string>
+    <string name="cryo_secondary_starting">Uruchamianie…</string>
+    <string name="cryo_secondary_running">Działa w pływającym oknie</string>
+    <string name="cryo_secondary_hud_main">HUD w grze głównej</string>
+    <string name="cryo_secondary_hud_secondary">HUD w wersji dodatkowej</string>
+    <string name="cryo_secondary_exited">Wersja dodatkowa została zamknięta (kod %1$d). Sprawdź jej latest_game.log.</string>
+    <string name="cryo_secondary_tip">Przeciągnij górny pasek, aby przesunąć okno, a róg, aby zmienić rozmiar. Przeciągnij Przełącz HUD do krawędzi ekranu, aby go ukryć.</string>
 </resources>

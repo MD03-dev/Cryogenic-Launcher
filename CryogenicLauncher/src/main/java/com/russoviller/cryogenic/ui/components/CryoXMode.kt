@@ -11,6 +11,10 @@ import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -138,6 +142,25 @@ private val CenterShape = object : Shape {
 
 private val TabShape = RoundedCornerShape(50)
 
+private val IntroEase = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
+
+/** Parte [start]..[end] do progresso de abertura, normalizada para 0..1. */
+private fun introStage(p: Float, start: Float, end: Float): Float = ((p - start) / (end - start)).coerceIn(0f, 1f)
+
+/** Sobe e desce dentro de [start]..[end] (0 nas pontas, 1 no meio). */
+private fun introBell(p: Float, start: Float, end: Float): Float {
+    val t = introStage(p, start, end)
+    return if (t <= 0f || t >= 1f) 0f else kotlin.math.sin(t * Math.PI.toFloat())
+}
+
+/** Saída com pequeno exagero no fim (efeito de "encaixe"). */
+private fun backOut(t: Float, overshoot: Float = 1.70158f): Float {
+    if (t <= 0f) return 0f
+    if (t >= 1f) return 1f
+    val u = t - 1f
+    return 1f + (overshoot + 1f) * u * u * u + overshoot * u * u
+}
+
 @Composable
 private fun rememberClockText(): String {
     val context = LocalContext.current
@@ -229,17 +252,24 @@ fun XModeMenu(
             )
         }
 
-        AnimatedVisibility(
+        //Abertura do dock: um único progresso (0..1) dirige todas as etapas, lido só na fase de
+        //desenho/camada (graphicsLayer), sem recompor nada durante a animação
+        val intro = remember { Animatable(0f) }
+        val dockOpen = visible && expanded == null
+        LaunchedEffect(dockOpen) {
+            if (dockOpen) intro.animateTo(1f, tween(if (intro.value > 0f) 420 else 680, easing = LinearEasing))
+            else intro.animateTo(0f, tween(if (visible) 170 else 260, easing = LinearEasing))
+        }
+        val dockShown by remember { derivedStateOf { intro.value > 0f } }
+        if (dockShown || dockOpen) Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .widthIn(max = 860.dp)
                 .fillMaxWidth(0.94f)
-                .padding(bottom = 6.dp),
-            visible = visible && expanded == null,
-            enter = fadeIn(tween(220)) + slideInVertically(tween(260)) { it / 3 },
-            exit = fadeOut(tween(160)) + slideOutVertically(tween(200)) { it / 4 }
+                .padding(bottom = 6.dp)
         ) {
             XModeDock(
+                intro = { intro.value },
                 topLabel = topLabel,
                 onTopAction = onTopAction,
                 leftButtons = leftButtons,
@@ -506,6 +536,7 @@ private class PlateShape(private val cut: Dp) : Shape {
 
 @Composable
 private fun XModeDock(
+    intro: () -> Float,
     topLabel: String,
     onTopAction: () -> Unit,
     leftButtons: List<XModeButton>,
@@ -537,10 +568,22 @@ private fun XModeDock(
     val ice = CryoGlassColors.Ice
     val aurora = CryoGlassColors.Aurora
 
+    val density0 = LocalDensity.current
+    val rise = with(density0) { 46.dp.toPx() }
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
             .height(DockHeight)
+            .graphicsLayer {
+                //casco abre do centro para as pontas e sobe, com leve "respiro" no fim
+                val p = intro()
+                val t = IntroEase.transform(introStage(p, 0f, 0.55f))
+                alpha = introStage(p, 0f, 0.28f)
+                scaleX = 0.58f + 0.42f * backOut(introStage(p, 0.04f, 0.6f), 1.1f)
+                scaleY = 0.7f + 0.3f * t
+                translationY = (1f - t) * rise
+                transformOrigin = TransformOrigin(0.5f, 1f)
+            }
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() },
@@ -574,6 +617,8 @@ private fun XModeDock(
         Spacer(
             modifier = Modifier
                 .fillMaxSize()
+                //camada própria: as luzes animadas redesenham só o casco, não os textos e botões
+                .graphicsLayer()
                 .drawWithCache {
                     val shell = geo.shell()
                     val center = geo.center()
@@ -596,6 +641,32 @@ private fun XModeDock(
                         drawLayer(art)
                         val p = pulse.value
                         val w = geo.w
+                        //abertura: duas faixas de gelo saem do centro e varrem o casco até as pontas
+                        val ip = intro()
+                        if (ip < 1f) {
+                            val sc = introStage(ip, 0.16f, 0.82f)
+                            if (sc > 0f && sc < 1f) {
+                                val band = w * 0.10f
+                                val fade = 1f - sc
+                                clipPath(shell) {
+                                    for (dir in intArrayOf(-1, 1)) {
+                                        val x = geo.cx + dir * sc * (w / 2f + band)
+                                        drawRect(
+                                            Brush.horizontalGradient(
+                                                listOf(Color.Transparent, ice.copy(alpha = 0.55f * fade), Color.White.copy(alpha = 0.7f * fade), Color.Transparent),
+                                                startX = x - band,
+                                                endX = x + band
+                                            ),
+                                            topLeft = Offset(x - band, 0f),
+                                            size = Size(band * 2f, geo.h)
+                                        )
+                                    }
+                                }
+                            }
+                            //clarão do contorno quando o casco termina de abrir
+                            val flash = introBell(ip, 0.48f, 0.9f)
+                            if (flash > 0f) drawPath(shell, Color.White.copy(alpha = 0.55f * flash), style = Stroke(2.4.dp.toPx()))
+                        }
                         //brilho das pontas respirando
                         clipPath(shell) {
                             for ((c, brush) in tipGlows) drawCircle(brush, glowR, c, alpha = p)
@@ -629,11 +700,19 @@ private fun XModeDock(
 
         //Aba de cima: forçar saída
         val tabShape = remember(liquid) { if (liquid) TabShape else PlateShape(12.dp) }
+        val tabDrop = with(density) { 22.dp.toPx() }
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .width(centerTopWDp * 0.86f)
                 .height(DockTabHeight)
+                .graphicsLayer {
+                    val ip = intro()
+                    val t = backOut(introStage(ip, 0.38f, 0.82f), 1.6f)
+                    alpha = introStage(ip, 0.38f, 0.6f)
+                    translationY = (1f - t) * tabDrop
+                    scaleX = 0.55f + 0.45f * t
+                }
                 .clip(tabShape)
                 .background(
                     if (liquid) Brush.verticalGradient(listOf(CryoDanger.copy(alpha = 0.85f), Color(0xFF8E0F30).copy(alpha = 0.75f)))
@@ -679,7 +758,13 @@ private fun XModeDock(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = DockCenterBottomInset)
                 .width(centerTopWDp)
-                .height(maxHeight - DockCenterTop - DockCenterBottomInset),
+                .height(maxHeight - DockCenterTop - DockCenterBottomInset)
+                .graphicsLayer {
+                    val t = IntroEase.transform(introStage(intro(), 0.22f, 0.7f))
+                    alpha = t
+                    scaleX = 0.9f + 0.1f * t
+                    scaleY = 0.9f + 0.1f * t
+                },
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             val bannerShape = remember(liquid) { if (liquid) TabShape else PlateShape(11.dp) }
@@ -709,7 +794,8 @@ private fun XModeDock(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -743,7 +829,9 @@ private fun XModeDock(
                 .width(wingWidth)
                 .height(maxHeight - DockShoulder - DockCenterBottomInset - 4.dp),
             buttons = leftButtons,
-            onOpen = { onOpen(it, true) }
+            onOpen = { onOpen(it, true) },
+            intro = intro,
+            left = true
         )
         RogWing(
             modifier = Modifier
@@ -753,7 +841,9 @@ private fun XModeDock(
                 .height(maxHeight - DockShoulder - DockCenterBottomInset - 4.dp),
             buttons = rightButtons,
             pageButtons = rightPageButtons,
-            onOpen = { onOpen(it, false) }
+            onOpen = { onOpen(it, false) },
+            intro = intro,
+            left = false
         )
     }
 }
@@ -1026,17 +1116,20 @@ private fun RogWing(
     modifier: Modifier,
     buttons: List<XModeButton>,
     onOpen: (XModeButton) -> Unit,
-    pageButtons: List<XModeButton> = emptyList()
+    pageButtons: List<XModeButton> = emptyList(),
+    intro: () -> Float = { 1f },
+    left: Boolean = true
 ) {
     val all = buttons + pageButtons
-    BoxWithConstraints(modifier = modifier) {
+    //botões estáticos: a asa inteira fica guardada numa textura e só é refeita quando muda
+    BoxWithConstraints(modifier = modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
         val cellWidth = 63.dp
         val gap = 2.dp
         val columns = ((maxWidth + gap) / (cellWidth + gap)).toInt().coerceAtLeast(1)
         val perPage = columns * 2
         val pages = all.chunked(perPage)
         if (pages.size <= 1) {
-            WingPage(buttons = all, onOpen = onOpen)
+            WingPage(buttons = all, onOpen = onOpen, intro = intro, left = left)
             return@BoxWithConstraints
         }
         val pagerState = rememberPagerState(pageCount = { pages.size })
@@ -1046,7 +1139,7 @@ private fun RogWing(
             beyondViewportPageCount = 1,
             key = { it }
         ) { page ->
-            WingPage(buttons = pages[page], onOpen = onOpen)
+            WingPage(buttons = pages[page], onOpen = onOpen, intro = intro, left = left)
         }
         //indicador de página
         Row(
@@ -1071,19 +1164,38 @@ private fun RogWing(
 
 /** Uma página da asa: colunas de 2 botões, centralizadas, sem rolagem. */
 @Composable
-private fun WingPage(buttons: List<XModeButton>, onOpen: (XModeButton) -> Unit) {
+private fun WingPage(
+    buttons: List<XModeButton>,
+    onOpen: (XModeButton) -> Unit,
+    intro: () -> Float = { 1f },
+    left: Boolean = true
+) {
+    val pop = with(LocalDensity.current) { 14.dp.toPx() }
+    val columns = buttons.chunked(2)
     Row(
         modifier = Modifier.fillMaxSize(),
         horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally)
     ) {
-        buttons.chunked(2).forEach { column ->
+        columns.forEachIndexed { col, column ->
+            //os botões acendem do centro do dock para as pontas
+            val order = if (left) columns.size - 1 - col else col
             Column(
                 modifier = Modifier.fillMaxHeight(),
                 verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
             ) {
-                column.forEach { button ->
+                column.forEachIndexed { row, button ->
+                    val start = 0.34f + order * 0.07f + row * 0.035f
                     RogButton(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .graphicsLayer {
+                                val ip = intro()
+                                val t = backOut(introStage(ip, start, start + 0.3f), 2.2f)
+                                alpha = introStage(ip, start, start + 0.16f)
+                                scaleX = 0.35f + 0.65f * t
+                                scaleY = 0.35f + 0.65f * t
+                                translationY = (1f - t) * pop
+                            },
                         button = button,
                         onClick = { onOpen(button) }
                     )

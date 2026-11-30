@@ -3083,4 +3083,20 @@
     <string name="cryo_ov_summary_desc">Text shown under the version name</string>
     <string name="cryo_ov_log_desc">Share the latest game log</string>
     <string name="cryo_versions_style">Version style</string>
+    <string name="cryo_secondary_title">Secondary Version</string>
+    <string name="cryo_secondary_toggle_hud">Switch HUD</string>
+    <string name="cryo_secondary_desc">Opens another installed version in a floating window over the game.</string>
+    <string name="cryo_secondary_renderer">Renderer: %1$s (same as the main version)</string>
+    <string name="cryo_secondary_ram">RAM</string>
+    <string name="cryo_secondary_versions">Choose the version</string>
+    <string name="cryo_secondary_empty">No other version installed.</string>
+    <string name="cryo_secondary_sdl">MC 26.3+ can\'t open in the floating window</string>
+    <string name="cryo_secondary_start">Start in floating window</string>
+    <string name="cryo_secondary_stop">Close</string>
+    <string name="cryo_secondary_starting">Starting…</string>
+    <string name="cryo_secondary_running">Running in the floating window</string>
+    <string name="cryo_secondary_hud_main">HUD on the main game</string>
+    <string name="cryo_secondary_hud_secondary">HUD on the secondary version</string>
+    <string name="cryo_secondary_exited">The secondary version closed (code %1$d). Check its latest_game.log.</string>
+    <string name="cryo_secondary_tip">Drag the top bar to move the window and the corner to resize it. Drag Switch HUD to the screen edge to hide it.</string>
 </resources>

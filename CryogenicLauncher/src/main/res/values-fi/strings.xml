@@ -3055,4 +3055,20 @@
     <string name="cryo_ov_summary_desc">Version nimen alla näkyvä teksti</string>
     <string name="cryo_ov_log_desc">Jaa uusin peliloki</string>
     <string name="cryo_versions_style">Versioiden tyyli</string>
+    <string name="cryo_secondary_title">Toissijainen versio</string>
+    <string name="cryo_secondary_toggle_hud">Vaihda HUD</string>
+    <string name="cryo_secondary_desc">Avaa toisen asennetun version kelluvaan ikkunaan pelin päälle.</string>
+    <string name="cryo_secondary_renderer">Renderöijä: %1$s (sama kuin pääversiossa)</string>
+    <string name="cryo_secondary_ram">RAM-muisti</string>
+    <string name="cryo_secondary_versions">Valitse versio</string>
+    <string name="cryo_secondary_empty">Muita versioita ei ole asennettu.</string>
+    <string name="cryo_secondary_sdl">MC 26.3+ ei avaudu kelluvaan ikkunaan</string>
+    <string name="cryo_secondary_start">Käynnistä kelluvassa ikkunassa</string>
+    <string name="cryo_secondary_stop">Sulje</string>
+    <string name="cryo_secondary_starting">Käynnistetään…</string>
+    <string name="cryo_secondary_running">Käynnissä kelluvassa ikkunassa</string>
+    <string name="cryo_secondary_hud_main">HUD pääpelissä</string>
+    <string name="cryo_secondary_hud_secondary">HUD toissijaisessa versiossa</string>
+    <string name="cryo_secondary_exited">Toissijainen versio sulkeutui (koodi %1$d). Katso sen latest_game.log.</string>
+    <string name="cryo_secondary_tip">Siirrä ikkunaa vetämällä yläpalkista ja muuta kokoa vetämällä kulmasta. Piilota Vaihda HUD vetämällä se näytön reunaan.</string>
 </resources>

@@ -3054,4 +3054,20 @@
     <string name="cryo_ov_summary_desc">Текст под названием версии</string>
     <string name="cryo_ov_log_desc">Поделиться последним журналом игры</string>
     <string name="cryo_versions_style">Стиль версий</string>
+    <string name="cryo_secondary_title">Вторая версия</string>
+    <string name="cryo_secondary_toggle_hud">Переключить HUD</string>
+    <string name="cryo_secondary_desc">Открывает другую установленную версию в плавающем окне поверх игры.</string>
+    <string name="cryo_secondary_renderer">Рендерер: %1$s (тот же, что у основной версии)</string>
+    <string name="cryo_secondary_ram">ОЗУ</string>
+    <string name="cryo_secondary_versions">Выберите версию</string>
+    <string name="cryo_secondary_empty">Других версий не установлено.</string>
+    <string name="cryo_secondary_sdl">MC 26.3+ не открывается в плавающем окне</string>
+    <string name="cryo_secondary_start">Запустить в плавающем окне</string>
+    <string name="cryo_secondary_stop">Закрыть</string>
+    <string name="cryo_secondary_starting">Запуск…</string>
+    <string name="cryo_secondary_running">Работает в плавающем окне</string>
+    <string name="cryo_secondary_hud_main">HUD в основной игре</string>
+    <string name="cryo_secondary_hud_secondary">HUD во второй версии</string>
+    <string name="cryo_secondary_exited">Вторая версия закрылась (код %1$d). Посмотрите её latest_game.log.</string>
+    <string name="cryo_secondary_tip">Перетащите верхнюю полосу, чтобы переместить окно, и угол, чтобы изменить размер. Перетащите «Переключить HUD» к краю экрана, чтобы скрыть.</string>
 </resources>

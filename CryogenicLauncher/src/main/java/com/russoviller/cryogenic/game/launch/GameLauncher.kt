@@ -20,7 +20,7 @@ package com.russoviller.cryogenic.game.launch
 
 import com.russoviller.cryogenic.game.media.MprisBridge
 import com.russoviller.cryogenic.game.media.PhoneMedia
-import android.app.Activity
+import android.content.Context
 import android.os.Build
 import android.os.Parcelable
 import android.widget.Toast
@@ -81,11 +81,15 @@ class LaunchConfig(
 ): Parcelable
 
 class GameLauncher(
-    private val activity: Activity,
+    private val activity: Context,
     config: LaunchConfig,
     onExit: (code: Int, isSignal: Boolean) -> Unit,
-    openPath: (folder: File) -> Unit
+    openPath: (folder: File) -> Unit,
+    /** Versão Secundária (janela flutuante): RAM fixa e sem serviços que só podem existir uma vez no aparelho */
+    private val secondaryRamMb: Int? = null
 ) : Launcher(onExit, openPath) {
+    private val isSecondary get() = secondaryRamMb != null
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private lateinit var gameManifest: GameManifest
     private var jnaDir: File? = null
     private var configuredRendererEnv: Map<String, String>? = null
@@ -246,11 +250,11 @@ class GameLauncher(
         envMap.putAll(plan.env())
 
         //barramento de mídia: mods que leem a música atual (MPRIS) passam a ver o Spotify/YouTube do celular
-        if (!envMap.containsKey("DBUS_SESSION_BUS_ADDRESS")) {
+        if (!isSecondary && !envMap.containsKey("DBUS_SESSION_BUS_ADDRESS")) {
             MprisBridge.start(activity)?.let { envMap["DBUS_SESSION_BUS_ADDRESS"] = it }
         }
-        if (version.mediaModDetected && !PhoneMedia.hasAccess(activity)) {
-            activity.runOnUiThread {
+        if (!isSecondary && version.mediaModDetected && !PhoneMedia.hasAccess(activity)) {
+            mainHandler.post {
                 Toast.makeText(activity, R.string.cryo_phone_media_toast, Toast.LENGTH_LONG).show()
             }
         }
@@ -284,7 +288,7 @@ class GameLauncher(
     }
 
     override fun progressFinalUserArgs(args: MutableList<String>, ramAllocation: Int) {
-        super.progressFinalUserArgs(args, version.getRamAllocation(activity))
+        super.progressFinalUserArgs(args, secondaryRamMb ?: version.getRamAllocation(activity))
         if (Renderers.isCurrentRendererValid()) {
             val glLibrary = if (sfpewEnabled) getSfpewLibraryPath() else getRendererLibrary()
             args.add("-Dorg.lwjgl.opengl.libname=$glLibrary")
@@ -359,7 +363,8 @@ class GameLauncher(
     }
 
     private fun tryStartTouchProxy() {
-        if (version.enableTouchProxy) {
+        //o soquete do TouchController tem nome fixo: só o jogo principal pode abrir
+        if (version.enableTouchProxy && !isSecondary) {
             ControllerProxy.startProxy(
                 context = activity,
                 vibrateDuration = version.getTouchVibrateDuration(),
@@ -417,7 +422,7 @@ class GameLauncher(
                 if (runtime0 != null) {
                     return runtime0
                 } else {
-                    activity.runOnUiThread {
+                    mainHandler.post {
                         Toast.makeText(activity, activity.getString(R.string.game_auto_pick_runtime_failed), Toast.LENGTH_SHORT).show()
                     }
                 }

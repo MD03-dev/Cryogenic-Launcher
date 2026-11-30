@@ -3055,4 +3055,20 @@
     <string name="cryo_ov_summary_desc">نص يظهر أسفل اسم الإصدار</string>
     <string name="cryo_ov_log_desc">مشاركة أحدث سجل للعبة</string>
     <string name="cryo_versions_style">نمط الإصدارات</string>
+    <string name="cryo_secondary_title">الإصدار الثانوي</string>
+    <string name="cryo_secondary_toggle_hud">تبديل الواجهة</string>
+    <string name="cryo_secondary_desc">يفتح إصدارًا مثبتًا آخر في نافذة عائمة فوق اللعبة.</string>
+    <string name="cryo_secondary_renderer">المُصيِّر: %1$s (نفس الإصدار الرئيسي)</string>
+    <string name="cryo_secondary_ram">ذاكرة RAM</string>
+    <string name="cryo_secondary_versions">اختر الإصدار</string>
+    <string name="cryo_secondary_empty">لا يوجد إصدار آخر مثبت.</string>
+    <string name="cryo_secondary_sdl">لا يمكن فتح MC 26.3+ في النافذة العائمة</string>
+    <string name="cryo_secondary_start">التشغيل في نافذة عائمة</string>
+    <string name="cryo_secondary_stop">إغلاق</string>
+    <string name="cryo_secondary_starting">جارٍ التشغيل…</string>
+    <string name="cryo_secondary_running">يعمل في النافذة العائمة</string>
+    <string name="cryo_secondary_hud_main">الواجهة على اللعبة الرئيسية</string>
+    <string name="cryo_secondary_hud_secondary">الواجهة على الإصدار الثانوي</string>
+    <string name="cryo_secondary_exited">أُغلق الإصدار الثانوي (الرمز %1$d). راجع ملف latest_game.log الخاص به.</string>
+    <string name="cryo_secondary_tip">اسحب الشريط العلوي لتحريك النافذة والزاوية لتغيير حجمها. اسحب زر تبديل الواجهة إلى حافة الشاشة لإخفائه.</string>
 </resources>

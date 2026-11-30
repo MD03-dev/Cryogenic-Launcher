@@ -3055,4 +3055,20 @@
     <string name="cryo_ov_summary_desc">Texti undir nafni útgáfunnar</string>
     <string name="cryo_ov_log_desc">Deila nýjasta leikjaskránni</string>
     <string name="cryo_versions_style">Útlit útgáfna</string>
+    <string name="cryo_secondary_title">Aukaútgáfa</string>
+    <string name="cryo_secondary_toggle_hud">Skipta um HUD</string>
+    <string name="cryo_secondary_desc">Opnar aðra uppsetta útgáfu í fljótandi glugga yfir leiknum.</string>
+    <string name="cryo_secondary_renderer">Teiknari: %1$s (sá sami og í aðalútgáfunni)</string>
+    <string name="cryo_secondary_ram">Vinnsluminni</string>
+    <string name="cryo_secondary_versions">Veldu útgáfu</string>
+    <string name="cryo_secondary_empty">Engin önnur útgáfa uppsett.</string>
+    <string name="cryo_secondary_sdl">MC 26.3+ opnast ekki í fljótandi glugganum</string>
+    <string name="cryo_secondary_start">Ræsa í fljótandi glugga</string>
+    <string name="cryo_secondary_stop">Loka</string>
+    <string name="cryo_secondary_starting">Ræsir…</string>
+    <string name="cryo_secondary_running">Keyrir í fljótandi glugganum</string>
+    <string name="cryo_secondary_hud_main">HUD í aðalleiknum</string>
+    <string name="cryo_secondary_hud_secondary">HUD í aukaútgáfunni</string>
+    <string name="cryo_secondary_exited">Aukaútgáfan lokaðist (kóði %1$d). Skoðaðu latest_game.log hennar.</string>
+    <string name="cryo_secondary_tip">Dragðu efri stikuna til að færa gluggann og hornið til að breyta stærðinni. Dragðu Skipta um HUD að skjábrúninni til að fela hann.</string>
 </resources>

@@ -3055,4 +3055,20 @@
     <string name="cryo_ov_summary_desc">Texte affiché sous le nom de la version</string>
     <string name="cryo_ov_log_desc">Partager le dernier journal du jeu</string>
     <string name="cryo_versions_style">Style des versions</string>
+    <string name="cryo_secondary_title">Version secondaire</string>
+    <string name="cryo_secondary_toggle_hud">Basculer le HUD</string>
+    <string name="cryo_secondary_desc">Ouvre une autre version installée dans une fenêtre flottante au-dessus du jeu.</string>
+    <string name="cryo_secondary_renderer">Moteur de rendu : %1$s (le même que la version principale)</string>
+    <string name="cryo_secondary_ram">Mémoire RAM</string>
+    <string name="cryo_secondary_versions">Choisissez la version</string>
+    <string name="cryo_secondary_empty">Aucune autre version installée.</string>
+    <string name="cryo_secondary_sdl">MC 26.3+ ne s\'ouvre pas dans la fenêtre flottante</string>
+    <string name="cryo_secondary_start">Lancer en fenêtre flottante</string>
+    <string name="cryo_secondary_stop">Fermer</string>
+    <string name="cryo_secondary_starting">Démarrage…</string>
+    <string name="cryo_secondary_running">En cours dans la fenêtre flottante</string>
+    <string name="cryo_secondary_hud_main">HUD sur le jeu principal</string>
+    <string name="cryo_secondary_hud_secondary">HUD sur la version secondaire</string>
+    <string name="cryo_secondary_exited">La version secondaire s\'est fermée (code %1$d). Consultez son latest_game.log.</string>
+    <string name="cryo_secondary_tip">Faites glisser la barre du haut pour déplacer la fenêtre et le coin pour la redimensionner. Faites glisser Basculer le HUD au bord de l\'écran pour le masquer.</string>
 </resources>

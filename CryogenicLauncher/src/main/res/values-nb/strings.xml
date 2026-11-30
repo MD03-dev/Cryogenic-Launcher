@@ -3055,4 +3055,20 @@
     <string name="cryo_ov_summary_desc">Tekst under versjonsnavnet</string>
     <string name="cryo_ov_log_desc">Del den nyeste spilloggen</string>
     <string name="cryo_versions_style">Versjonsstil</string>
+    <string name="cryo_secondary_title">Sekundær versjon</string>
+    <string name="cryo_secondary_toggle_hud">Bytt HUD</string>
+    <string name="cryo_secondary_desc">Åpner en annen installert versjon i et flytende vindu over spillet.</string>
+    <string name="cryo_secondary_renderer">Renderer: %1$s (samme som hovedversjonen)</string>
+    <string name="cryo_secondary_ram">RAM-minne</string>
+    <string name="cryo_secondary_versions">Velg versjon</string>
+    <string name="cryo_secondary_empty">Ingen annen versjon installert.</string>
+    <string name="cryo_secondary_sdl">MC 26.3+ kan ikke åpnes i det flytende vinduet</string>
+    <string name="cryo_secondary_start">Start i flytende vindu</string>
+    <string name="cryo_secondary_stop">Lukk</string>
+    <string name="cryo_secondary_starting">Starter…</string>
+    <string name="cryo_secondary_running">Kjører i det flytende vinduet</string>
+    <string name="cryo_secondary_hud_main">HUD i hovedspillet</string>
+    <string name="cryo_secondary_hud_secondary">HUD i den sekundære versjonen</string>
+    <string name="cryo_secondary_exited">Den sekundære versjonen ble lukket (kode %1$d). Se latest_game.log for den.</string>
+    <string name="cryo_secondary_tip">Dra den øverste linjen for å flytte vinduet og hjørnet for å endre størrelse. Dra Bytt HUD til skjermkanten for å skjule den.</string>
 </resources>

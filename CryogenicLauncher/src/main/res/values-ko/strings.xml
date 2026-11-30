@@ -3055,4 +3055,20 @@
     <string name="cryo_ov_summary_desc">버전 이름 아래에 표시되는 텍스트</string>
     <string name="cryo_ov_log_desc">최신 게임 로그 공유</string>
     <string name="cryo_versions_style">버전 스타일</string>
+    <string name="cryo_secondary_title">보조 버전</string>
+    <string name="cryo_secondary_toggle_hud">HUD 전환</string>
+    <string name="cryo_secondary_desc">설치된 다른 버전을 게임 위 플로팅 창에서 엽니다.</string>
+    <string name="cryo_secondary_renderer">렌더러: %1$s (메인 버전과 동일)</string>
+    <string name="cryo_secondary_ram">RAM 메모리</string>
+    <string name="cryo_secondary_versions">버전 선택</string>
+    <string name="cryo_secondary_empty">설치된 다른 버전이 없습니다.</string>
+    <string name="cryo_secondary_sdl">MC 26.3+는 플로팅 창에서 열 수 없습니다</string>
+    <string name="cryo_secondary_start">플로팅 창에서 시작</string>
+    <string name="cryo_secondary_stop">닫기</string>
+    <string name="cryo_secondary_starting">시작 중…</string>
+    <string name="cryo_secondary_running">플로팅 창에서 실행 중</string>
+    <string name="cryo_secondary_hud_main">HUD: 메인 게임</string>
+    <string name="cryo_secondary_hud_secondary">HUD: 보조 버전</string>
+    <string name="cryo_secondary_exited">보조 버전이 종료되었습니다(코드 %1$d). 해당 latest_game.log를 확인하세요.</string>
+    <string name="cryo_secondary_tip">위쪽 막대를 끌어 창을 옮기고 모서리를 끌어 크기를 바꾸세요. HUD 전환 버튼을 화면 가장자리로 끌면 숨겨집니다.</string>
 </resources>

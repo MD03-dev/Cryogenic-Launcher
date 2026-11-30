@@ -3054,4 +3054,20 @@
     <string name="cryo_ov_summary_desc">Văn bản hiện dưới tên phiên bản</string>
     <string name="cryo_ov_log_desc">Chia sẻ nhật ký trò chơi mới nhất</string>
     <string name="cryo_versions_style">Kiểu phiên bản</string>
+    <string name="cryo_secondary_title">Phiên bản phụ</string>
+    <string name="cryo_secondary_toggle_hud">Chuyển HUD</string>
+    <string name="cryo_secondary_desc">Mở một phiên bản đã cài khác trong cửa sổ nổi trên trò chơi.</string>
+    <string name="cryo_secondary_renderer">Trình kết xuất: %1$s (giống phiên bản chính)</string>
+    <string name="cryo_secondary_ram">Bộ nhớ RAM</string>
+    <string name="cryo_secondary_versions">Chọn phiên bản</string>
+    <string name="cryo_secondary_empty">Không có phiên bản nào khác được cài.</string>
+    <string name="cryo_secondary_sdl">MC 26.3+ không mở được trong cửa sổ nổi</string>
+    <string name="cryo_secondary_start">Bắt đầu trong cửa sổ nổi</string>
+    <string name="cryo_secondary_stop">Đóng</string>
+    <string name="cryo_secondary_starting">Đang khởi động…</string>
+    <string name="cryo_secondary_running">Đang chạy trong cửa sổ nổi</string>
+    <string name="cryo_secondary_hud_main">HUD ở trò chơi chính</string>
+    <string name="cryo_secondary_hud_secondary">HUD ở phiên bản phụ</string>
+    <string name="cryo_secondary_exited">Phiên bản phụ đã đóng (mã %1$d). Xem latest_game.log của nó.</string>
+    <string name="cryo_secondary_tip">Kéo thanh trên cùng để di chuyển cửa sổ và kéo góc để đổi kích thước. Kéo nút Chuyển HUD ra mép màn hình để ẩn.</string>
 </resources>

@@ -197,6 +197,13 @@
                 android:value="Run Java Virtual Machine for game or server tasks" />
         </service>
 
+        <!-- Versão Secundária: segundo jogo (outra JVM) desenhando numa janela flutuante do jogo principal -->
+        <service
+            android:name=".game.secondary.SecondaryGameService"
+            android:enabled="true"
+            android:exported="false"
+            android:process=":game2" />
+
         <service
             android:name=".game.launch.GameService"
             android:enabled="true"

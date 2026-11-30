@@ -490,7 +490,10 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
         )
 
         if (bundle.getBoolean(INTENT_RUN_GAME)) {
-            bundle.getParcelableSafely(INTENT_GAME_CONFIG, LaunchConfig::class.java)?.version?.let { version ->
+            bundle.getParcelableSafely(INTENT_GAME_CONFIG, LaunchConfig::class.java)?.also { config ->
+                //Versão Secundária: usa a mesma conta do jogo principal
+                com.russoviller.cryogenic.game.secondary.SecondaryGame.mainAccount = config.account
+            }?.version?.let { version ->
                 com.russoviller.cryogenic.ui.screens.game.CryoGraphicsError.gameVersion =
                     runCatching { version.getVersionInfo()?.minecraftVersion }.getOrNull() ?: version.getVersionName()
                 //Discord: só o nome da instância; a segunda linha aparece apenas com o servidor
@@ -671,6 +674,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
         applyMaxRefreshRatePolicy()
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_FOCUSED, 1)
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 1)
+        com.russoviller.cryogenic.game.secondary.SecondaryGame.setFocused(true)
     }
 
     override fun onPause() {
@@ -679,6 +683,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
         CallbackBridge.resetInputState()
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_FOCUSED, 0)
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 0)
+        com.russoviller.cryogenic.game.secondary.SecondaryGame.setFocused(false)
     }
 
     override fun onStart() {
@@ -781,6 +786,8 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
     }
 
     override fun onDestroy() {
+        //Versão Secundária: fecha junto com o jogo principal
+        com.russoviller.cryogenic.game.secondary.SecondaryGame.stop()
         com.russoviller.cryogenic.game.input.GameFileDialog.detach(this)
         runCatching { com.russoviller.cryogenic.cmod.CmodGameHost.stop() }
         com.russoviller.cryogenic.discord.CryoDiscordPresence.stop()
@@ -1209,6 +1216,9 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
                 }
             )
 
+            //Versão Secundária: janela flutuante por cima do jogo principal e por baixo do HUD
+            com.russoviller.cryogenic.ui.screens.game.elements.SecondaryGameWindowLayer(modifier = Modifier.fillMaxSize())
+
             //Modo streamer: sobreposições por cima do jogo e por baixo dos controles
             com.russoviller.cryogenic.streamer.StreamOverlayLayer(modifier = Modifier.fillMaxSize())
             //PNGs e textos na tela (também por baixo dos controles)
@@ -1217,6 +1227,9 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
             com.russoviller.cryogenic.live.LiveChatOverlay(modifier = Modifier.fillMaxSize())
 
             content()
+
+            //Versão Secundária: alças da janela e botão "Alternar HUD" (precisam ficar por cima do HUD)
+            com.russoviller.cryogenic.ui.screens.game.elements.SecondaryGameControls(modifier = Modifier.fillMaxSize())
 
             //Player de música flutuante (por cima dos controles para poder ser tocado)
             com.russoviller.cryogenic.ui.screens.game.CryoMusicFloatingPlayer(modifier = Modifier.fillMaxSize())

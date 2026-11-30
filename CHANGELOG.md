@@ -3,6 +3,7 @@
 Updates:
 - In-game menu:
   - Live Panel (TikTok live + Streamer mode)
+  - Secondary Version (second game in a floating window)
 - Launcher:
   - TikTok Live screen
   - Quick themes in Rest Mode
@@ -41,6 +42,9 @@ Updates:
   - Live microphone choice (phone, Bluetooth, wired)
 
 Adjustments:
+- In-game menu:
+  - New CRYO-MODE menu opening animation
+  - Lighter CRYO-MODE menu
 - HUDs:
   - Redesigned HUD menu
 - Presets:

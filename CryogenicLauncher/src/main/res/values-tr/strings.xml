@@ -3054,4 +3054,20 @@
     <string name="cryo_ov_summary_desc">Sürüm adının altında görünen metin</string>
     <string name="cryo_ov_log_desc">En son oyun günlüğünü paylaş</string>
     <string name="cryo_versions_style">Sürüm stili</string>
+    <string name="cryo_secondary_title">İkincil Sürüm</string>
+    <string name="cryo_secondary_toggle_hud">HUD Değiştir</string>
+    <string name="cryo_secondary_desc">Yüklü başka bir sürümü oyunun üzerinde yüzen bir pencerede açar.</string>
+    <string name="cryo_secondary_renderer">Oluşturucu: %1$s (ana sürümle aynı)</string>
+    <string name="cryo_secondary_ram">RAM</string>
+    <string name="cryo_secondary_versions">Sürümü seçin</string>
+    <string name="cryo_secondary_empty">Yüklü başka sürüm yok.</string>
+    <string name="cryo_secondary_sdl">MC 26.3+ yüzen pencerede açılamaz</string>
+    <string name="cryo_secondary_start">Yüzen pencerede başlat</string>
+    <string name="cryo_secondary_stop">Kapat</string>
+    <string name="cryo_secondary_starting">Başlatılıyor…</string>
+    <string name="cryo_secondary_running">Yüzen pencerede çalışıyor</string>
+    <string name="cryo_secondary_hud_main">HUD ana oyunda</string>
+    <string name="cryo_secondary_hud_secondary">HUD ikincil sürümde</string>
+    <string name="cryo_secondary_exited">İkincil sürüm kapandı (kod %1$d). latest_game.log dosyasına bakın.</string>
+    <string name="cryo_secondary_tip">Pencereyi taşımak için üst çubuğu, boyutlandırmak için köşeyi sürükleyin. Gizlemek için HUD Değiştir düğmesini ekran kenarına sürükleyin.</string>
 </resources>

@@ -156,6 +156,36 @@ public class CallbackBridge {
     // Use a weak reference here to avoid possibly statically referencing a Context.
     private static @Nullable WeakReference<DirectGamepadEnableHandler> sDirectGamepadEnableHandler;
 
+    /**
+     * Versão Secundária: quando o HUD/touch é alternado para o jogo da janela flutuante, toda a entrada
+     * que passaria pelos métodos nativos deste processo é entregue a [InputRedirect] (outro processo).
+     */
+    public interface InputRedirect {
+        void cursorPos(float mainX, float mainY);
+        void cursorDelta(float dx, float dy);
+        void key(int keycode, char keychar, int scancode, int modifiers, boolean isDown);
+        void character(char keychar, int modifiers);
+        void mouseButton(int button, int modifiers, boolean isDown);
+        void scroll(double xoffset, double yoffset);
+        void resetInput();
+        boolean isGrabbing();
+    }
+
+    private static volatile @Nullable InputRedirect sRedirect;
+
+    public static void setInputRedirect(@Nullable InputRedirect redirect) {
+        sRedirect = redirect;
+    }
+
+    public static @Nullable InputRedirect getInputRedirect() {
+        return sRedirect;
+    }
+
+    /** Estado de captura do cursor do jogo deste processo (ignora o redirecionamento). */
+    public static boolean isLocalGrabbing() {
+        return isGrabbing;
+    }
+
     public static void putMouseEventWithCoords(int button, float x, float y) {
         sendCursorPos(x, y);
         putMouseEvent(button);
@@ -176,6 +206,11 @@ public class CallbackBridge {
         mouseY = y;
         deltaX = 0f;
         deltaY = 0f;
+        InputRedirect redirect = sRedirect;
+        if (redirect != null) {
+            redirect.cursorPos(mouseX, mouseY);
+            return;
+        }
         nativeSendCursorPos(mouseX, mouseY);
         if (!SdlBridge.getSdlEnabled()) return;
         SDLActivity.onNativeMouse(0, MotionEvent.ACTION_MOVE, x, y, false);
@@ -186,12 +221,23 @@ public class CallbackBridge {
         deltaY = y;
         mouseX += x;
         mouseY += y;
+        InputRedirect redirect = sRedirect;
+        if (redirect != null) {
+            if (redirect.isGrabbing()) redirect.cursorDelta(x, y);
+            else redirect.cursorPos(mouseX, mouseY);
+            return;
+        }
         nativeSendCursorPos(mouseX, mouseY);
         if (!SdlBridge.getSdlEnabled()) return;
         SDLActivity.onNativeMouse(0, MotionEvent.ACTION_MOVE, x, y, true);
     }
 
     public static void sendKeycode(int keycode, char keychar, int scancode, int modifiers, boolean isDown) {
+        InputRedirect redirect = sRedirect;
+        if (redirect != null) {
+            redirect.key(keycode, keychar, scancode, modifiers, isDown);
+            return;
+        }
         if (keycode > LwjglGlfwKeycode.GLFW_KEY_UNKNOWN && keycode <= LwjglGlfwKeycode.GLFW_KEY_LAST) {
             nativeSendKey(keycode, scancode, isDown ? 1 : 0, modifiers);
         }
@@ -222,6 +268,11 @@ public class CallbackBridge {
     }
 
     public static void sendChar(char keychar, int modifiers){
+        InputRedirect redirect = sRedirect;
+        if (redirect != null) {
+            redirect.character(keychar, modifiers);
+            return;
+        }
         nativeSendCharMods(keychar, modifiers);
         nativeSendChar(keychar);
         if (!SdlBridge.getSdlEnabled()) return;
@@ -254,6 +305,11 @@ public class CallbackBridge {
 
     public static void sendMouseKeycode(int button, int modifiers, boolean isDown) {
         // if (isGrabbing()) DEBUG_STRING.append("MouseGrabStrace: " + android.util.Log.getStackTraceString(new Throwable()) + "\n");
+        InputRedirect redirect = sRedirect;
+        if (redirect != null) {
+            redirect.mouseButton(button, modifiers, isDown);
+            return;
+        }
         nativeSendMouseButton(button, isDown ? 1 : 0, modifiers);
         // SDL 输入双路（按键状态累积后一次性上报，SDL 需要 MotionEvent.getButtonState()）
         if (!SdlBridge.getSdlEnabled()) return;
@@ -292,6 +348,11 @@ public class CallbackBridge {
     }
     
     public static void sendScroll(double xoffset, double yoffset) {
+        InputRedirect redirect = sRedirect;
+        if (redirect != null) {
+            redirect.scroll(xoffset, yoffset);
+            return;
+        }
         nativeSendScroll(xoffset, yoffset);
         // SDL 输入双路
         if (!SdlBridge.getSdlEnabled()) return;
@@ -306,10 +367,24 @@ public class CallbackBridge {
 
     public static boolean isGrabbing() {
         // Avoid going through the JNI each time.
+        InputRedirect redirect = sRedirect;
+        if (redirect != null) return redirect.isGrabbing();
         return isGrabbing;
     }
 
     public static void resetInputState() {
+        InputRedirect redirect = sRedirect;
+        if (redirect != null) {
+            redirect.resetInput();
+            deltaX = 0f;
+            deltaY = 0f;
+            holdingAlt = false;
+            holdingCapslock = false;
+            holdingCtrl = false;
+            holdingNumlock = false;
+            holdingShift = false;
+            return;
+        }
         nativeResetInputState();
         if (SdlBridge.getSdlEnabled() && sMouseButtonState != 0) {
             SDLActivity.onNativeMouse(0, MotionEvent.ACTION_UP, mouseX, mouseY, false);
@@ -445,6 +520,8 @@ public class CallbackBridge {
         postFrameCallbackDelayed((time) -> {
             // If the grab re-changed, skip notify process
             if(isGrabbing != grabbing) return;
+            // HUD alternado para a Versão Secundária: o modo do cursor segue o jogo da janela flutuante
+            if (sRedirect != null) return;
 
             System.out.println("Grab changed : " + grabbing);
             synchronized (grabListener) {

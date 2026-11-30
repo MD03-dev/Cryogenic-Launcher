@@ -3054,4 +3054,20 @@
     <string name="cryo_ov_summary_desc">Texto que aparece abaixo do nome da versão</string>
     <string name="cryo_ov_log_desc">Compartilhar o último log do jogo</string>
     <string name="cryo_versions_style">Estilo das versões</string>
+    <string name="cryo_secondary_title">Versão Secundária</string>
+    <string name="cryo_secondary_toggle_hud">Alternar HUD</string>
+    <string name="cryo_secondary_desc">Abre outra versão instalada numa janela flutuante por cima do jogo.</string>
+    <string name="cryo_secondary_renderer">Renderizador: %1$s (o mesmo da versão principal)</string>
+    <string name="cryo_secondary_ram">Memória RAM</string>
+    <string name="cryo_secondary_versions">Escolha a versão</string>
+    <string name="cryo_secondary_empty">Nenhuma outra versão instalada.</string>
+    <string name="cryo_secondary_sdl">MC 26.3+ não abre na janela flutuante</string>
+    <string name="cryo_secondary_start">Iniciar na janela flutuante</string>
+    <string name="cryo_secondary_stop">Encerrar</string>
+    <string name="cryo_secondary_starting">Iniciando…</string>
+    <string name="cryo_secondary_running">Rodando na janela flutuante</string>
+    <string name="cryo_secondary_hud_main">HUD no jogo principal</string>
+    <string name="cryo_secondary_hud_secondary">HUD na versão secundária</string>
+    <string name="cryo_secondary_exited">A versão secundária fechou (código %1$d). Veja o latest_game.log dela.</string>
+    <string name="cryo_secondary_tip">Arraste a barra de cima para mover a janela e o canto para mudar o tamanho. Arraste o Alternar HUD até a borda da tela para escondê-lo.</string>
 </resources>

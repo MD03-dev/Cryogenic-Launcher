@@ -3054,4 +3054,20 @@
     <string name="cryo_ov_summary_desc">Teks yang tampil di bawah nama versi</string>
     <string name="cryo_ov_log_desc">Bagikan log game terbaru</string>
     <string name="cryo_versions_style">Gaya versi</string>
+    <string name="cryo_secondary_title">Versi Sekunder</string>
+    <string name="cryo_secondary_toggle_hud">Ganti HUD</string>
+    <string name="cryo_secondary_desc">Membuka versi terpasang lain di jendela mengambang di atas game.</string>
+    <string name="cryo_secondary_renderer">Renderer: %1$s (sama dengan versi utama)</string>
+    <string name="cryo_secondary_ram">Memori RAM</string>
+    <string name="cryo_secondary_versions">Pilih versi</string>
+    <string name="cryo_secondary_empty">Tidak ada versi lain yang terpasang.</string>
+    <string name="cryo_secondary_sdl">MC 26.3+ tidak bisa dibuka di jendela mengambang</string>
+    <string name="cryo_secondary_start">Mulai di jendela mengambang</string>
+    <string name="cryo_secondary_stop">Tutup</string>
+    <string name="cryo_secondary_starting">Memulai…</string>
+    <string name="cryo_secondary_running">Berjalan di jendela mengambang</string>
+    <string name="cryo_secondary_hud_main">HUD di game utama</string>
+    <string name="cryo_secondary_hud_secondary">HUD di versi sekunder</string>
+    <string name="cryo_secondary_exited">Versi sekunder tertutup (kode %1$d). Lihat latest_game.log miliknya.</string>
+    <string name="cryo_secondary_tip">Seret bilah atas untuk memindahkan jendela dan sudutnya untuk mengubah ukuran. Seret Ganti HUD ke tepi layar untuk menyembunyikannya.</string>
 </resources>

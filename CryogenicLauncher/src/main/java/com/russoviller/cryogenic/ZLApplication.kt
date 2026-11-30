@@ -102,7 +102,10 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
 
             initializeData()
             //Artes grandes do APK já decodificadas antes da primeira tela
-            com.russoviller.cryogenic.ui.components.CryoArtCache.prewarm(this)
+            //(o processo da Versão Secundária, :game2, não mostra telas do Launcher)
+            if (android.os.Build.VERSION.SDK_INT < 28 || !getProcessName().endsWith(":game2")) {
+                com.russoviller.cryogenic.ui.components.CryoArtCache.prewarm(this)
+            }
             //Restos das versões de teste da Área Rust (removida): arquivos do jogo e a sessão
             //salva ficavam em files/rust; a pasta é apagada uma vez, em segundo plano
             java.io.File(filesDir, "rust").takeIf { it.exists() }?.let { leftover ->

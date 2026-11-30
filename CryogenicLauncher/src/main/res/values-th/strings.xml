@@ -3054,4 +3054,20 @@
     <string name="cryo_ov_summary_desc">ข้อความที่แสดงใต้ชื่อเวอร์ชัน</string>
     <string name="cryo_ov_log_desc">แชร์บันทึกเกมล่าสุด</string>
     <string name="cryo_versions_style">สไตล์เวอร์ชัน</string>
+    <string name="cryo_secondary_title">เวอร์ชันรอง</string>
+    <string name="cryo_secondary_toggle_hud">สลับ HUD</string>
+    <string name="cryo_secondary_desc">เปิดเวอร์ชันอื่นที่ติดตั้งไว้ในหน้าต่างลอยเหนือเกม</string>
+    <string name="cryo_secondary_renderer">ตัวเรนเดอร์: %1$s (เหมือนเวอร์ชันหลัก)</string>
+    <string name="cryo_secondary_ram">หน่วยความจำ RAM</string>
+    <string name="cryo_secondary_versions">เลือกเวอร์ชัน</string>
+    <string name="cryo_secondary_empty">ไม่มีเวอร์ชันอื่นที่ติดตั้ง</string>
+    <string name="cryo_secondary_sdl">MC 26.3+ เปิดในหน้าต่างลอยไม่ได้</string>
+    <string name="cryo_secondary_start">เริ่มในหน้าต่างลอย</string>
+    <string name="cryo_secondary_stop">ปิด</string>
+    <string name="cryo_secondary_starting">กำลังเริ่ม…</string>
+    <string name="cryo_secondary_running">กำลังทำงานในหน้าต่างลอย</string>
+    <string name="cryo_secondary_hud_main">HUD อยู่ที่เกมหลัก</string>
+    <string name="cryo_secondary_hud_secondary">HUD อยู่ที่เวอร์ชันรอง</string>
+    <string name="cryo_secondary_exited">เวอร์ชันรองปิดแล้ว (รหัส %1$d) ดู latest_game.log ของเวอร์ชันนั้น</string>
+    <string name="cryo_secondary_tip">ลากแถบด้านบนเพื่อย้ายหน้าต่าง และลากมุมเพื่อปรับขนาด ลากปุ่มสลับ HUD ไปที่ขอบจอเพื่อซ่อน</string>
 </resources>

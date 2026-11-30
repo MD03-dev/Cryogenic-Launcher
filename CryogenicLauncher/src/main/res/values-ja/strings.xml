@@ -3054,4 +3054,20 @@
     <string name="cryo_ov_summary_desc">バージョン名の下に表示されるテキスト</string>
     <string name="cryo_ov_log_desc">最新のゲームログを共有</string>
     <string name="cryo_versions_style">バージョンの表示スタイル</string>
+    <string name="cryo_secondary_title">セカンダリバージョン</string>
+    <string name="cryo_secondary_toggle_hud">HUD切り替え</string>
+    <string name="cryo_secondary_desc">インストール済みの別バージョンをゲームの上のフローティングウィンドウで開きます。</string>
+    <string name="cryo_secondary_renderer">レンダラー: %1$s(メインバージョンと同じ)</string>
+    <string name="cryo_secondary_ram">RAM</string>
+    <string name="cryo_secondary_versions">バージョンを選択</string>
+    <string name="cryo_secondary_empty">ほかにインストールされたバージョンはありません。</string>
+    <string name="cryo_secondary_sdl">MC 26.3+ はフローティングウィンドウで開けません</string>
+    <string name="cryo_secondary_start">フローティングウィンドウで起動</string>
+    <string name="cryo_secondary_stop">閉じる</string>
+    <string name="cryo_secondary_starting">起動中…</string>
+    <string name="cryo_secondary_running">フローティングウィンドウで実行中</string>
+    <string name="cryo_secondary_hud_main">HUD: メインゲーム</string>
+    <string name="cryo_secondary_hud_secondary">HUD: セカンダリバージョン</string>
+    <string name="cryo_secondary_exited">セカンダリバージョンが終了しました(コード %1$d)。latest_game.log を確認してください。</string>
+    <string name="cryo_secondary_tip">上部のバーをドラッグしてウィンドウを移動し、角をドラッグしてサイズを変更します。HUD切り替えを画面の端までドラッグすると隠れます。</string>
 </resources>

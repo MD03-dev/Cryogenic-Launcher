@@ -134,6 +134,7 @@ fun GameMenuSubscreen(
 ) {
     val color = cardColor(false)
     val contentColor = onCardColor()
+    val secondarySupported = rememberSecondaryGameSupported()
     XModeMenu(
         visible = state == MenuState.SHOW,
         closeScreen = closeScreen,
@@ -230,6 +231,18 @@ fun GameMenuSubscreen(
             XModeButton(R.drawable.ic_public, stringResource(R.string.cryo_nav_chunkbase), wide = true, panel = {
                 com.russoviller.cryogenic.ui.screens.content.chunks.CryoChunkBaseGamePanel(version)
             })
+        ) + (
+            //Versão Secundária (abaixo do ChunkBase): só em aparelhos de 12 GB de RAM ou mais
+            if (secondarySupported) listOf(
+                XModeButton(
+                    R.drawable.ic_cryo_pip,
+                    stringResource(R.string.cryo_secondary_title),
+                    active = com.russoviller.cryogenic.game.secondary.SecondaryGame.phase != com.russoviller.cryogenic.game.secondary.SecondaryGame.Phase.IDLE,
+                    panel = {
+                        SecondaryVersionPanel(mainVersion = version, closeScreen = closeScreen)
+                    }
+                )
+            ) else emptyList()
         )
     )
 }

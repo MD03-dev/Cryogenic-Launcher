@@ -3055,4 +3055,20 @@
     <string name="cryo_ov_summary_desc">वर्ज़न नाम के नीचे दिखने वाला टेक्स्ट</string>
     <string name="cryo_ov_log_desc">गेम का नवीनतम लॉग शेयर करें</string>
     <string name="cryo_versions_style">वर्ज़न स्टाइल</string>
+    <string name="cryo_secondary_title">सेकेंडरी वर्ज़न</string>
+    <string name="cryo_secondary_toggle_hud">HUD बदलें</string>
+    <string name="cryo_secondary_desc">गेम के ऊपर फ़्लोटिंग विंडो में कोई दूसरा इंस्टॉल वर्ज़न खोलता है।</string>
+    <string name="cryo_secondary_renderer">रेंडरर: %1$s (मुख्य वर्ज़न वाला ही)</string>
+    <string name="cryo_secondary_ram">RAM मेमोरी</string>
+    <string name="cryo_secondary_versions">वर्ज़न चुनें</string>
+    <string name="cryo_secondary_empty">कोई दूसरा वर्ज़न इंस्टॉल नहीं है।</string>
+    <string name="cryo_secondary_sdl">MC 26.3+ फ़्लोटिंग विंडो में नहीं खुलता</string>
+    <string name="cryo_secondary_start">फ़्लोटिंग विंडो में शुरू करें</string>
+    <string name="cryo_secondary_stop">बंद करें</string>
+    <string name="cryo_secondary_starting">शुरू हो रहा है…</string>
+    <string name="cryo_secondary_running">फ़्लोटिंग विंडो में चल रहा है</string>
+    <string name="cryo_secondary_hud_main">HUD मुख्य गेम पर</string>
+    <string name="cryo_secondary_hud_secondary">HUD सेकेंडरी वर्ज़न पर</string>
+    <string name="cryo_secondary_exited">सेकेंडरी वर्ज़न बंद हो गया (कोड %1$d)। उसका latest_game.log देखें।</string>
+    <string name="cryo_secondary_tip">विंडो हिलाने के लिए ऊपर की पट्टी और आकार बदलने के लिए कोना खींचें। छिपाने के लिए HUD बदलें बटन को स्क्रीन के किनारे तक खींचें।</string>
 </resources>
