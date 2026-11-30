@@ -3085,4 +3085,10 @@
     <string name="cryo_cmods_sidebar_summary">Modknoppen op pagina 2, 3… van de zijbalk (5 per pagina, tot %1$d mods).</string>
     <string name="language_simplified_chinese">简体中文 · Chinees (vereenvoudigd)</string>
     <string name="language_traditional_chinese">繁體中文 · Chinees (traditioneel)</string>
+    <string name="cryo_login_subtitle">Kies hoe je wilt inloggen</string>
+    <string name="cryo_login_ms_desc">Origineel Minecraft-account</string>
+    <string name="cryo_login_offline_desc">Spelen zonder in te loggen</string>
+    <string name="cryo_login_ely_desc">Inloggen en skins via Ely.by</string>
+    <string name="cryo_login_server_desc">Voeg je eigen inlogserver toe</string>
+    <string name="cryo_login_servers">Authenticatieservers</string>
 </resources>

@@ -119,6 +119,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -461,134 +462,260 @@ fun LoginMenuDialog(
     onDeleteAuthServer: (server: AuthServer) -> Unit,
     onElyByLogin: () -> Unit = {},
 ) {
+    WardrobePopup(onDismissRequest = onDismissRequest, widthFraction = 0.64f) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            //cabeçalho
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(CircleShape)
+                        .cryoBackground(cryoGradient()),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(painterResource(R.drawable.ic_add), null, Modifier.size(22.dp), tint = CryoGlassColors.Deep)
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.account_add_new_account),
+                        style = MaterialTheme.typography.titleLarge.copy(brush = Brush.horizontalGradient(listOf(Color.White, CryoGlassColors.Ice))),
+                        fontWeight = FontWeight.Black,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = stringResource(R.string.cryo_login_subtitle),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.65f),
+                        maxLines = 1
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.08f))
+                        .border(1.dp, Color.White.copy(alpha = 0.2f), CircleShape)
+                        .clickable(onClick = onDismissRequest),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(painterResource(R.drawable.ic_close), stringResource(R.string.generic_close), Modifier.size(16.dp), tint = Color.White)
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LoginOptionCard(
+                        modifier = Modifier.weight(1f),
+                        title = stringResource(R.string.account_type_microsoft),
+                        text = stringResource(R.string.cryo_login_ms_desc),
+                        accent = Color(0xFF7FD4FF),
+                        badge = { MicrosoftLogo(Modifier.size(20.dp)) },
+                        onClick = {
+                            onMicrosoftLogin()
+                            onDismissRequest()
+                        }
+                    )
+                    LoginOptionCard(
+                        modifier = Modifier.weight(1f),
+                        title = stringResource(R.string.account_type_local),
+                        text = stringResource(R.string.cryo_login_offline_desc),
+                        accent = Color(0xFFFFC46B),
+                        badge = { Icon(painterResource(R.drawable.ic_person_outlined), null, Modifier.size(20.dp), tint = Color(0xFFFFC46B)) },
+                        onClick = {
+                            onLocalLogin()
+                            onDismissRequest()
+                        }
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LoginOptionCard(
+                        modifier = Modifier.weight(1f),
+                        title = stringResource(R.string.cryo_elyby_login),
+                        text = stringResource(R.string.cryo_login_ely_desc),
+                        accent = Color(0xFFC79BFF),
+                        badge = { Icon(painterResource(R.drawable.ic_public), null, Modifier.size(20.dp), tint = Color(0xFFC79BFF)) },
+                        onClick = {
+                            onElyByLogin()
+                            onDismissRequest()
+                        }
+                    )
+                    LoginOptionCard(
+                        modifier = Modifier.weight(1f),
+                        title = stringResource(R.string.account_add_new_server_button),
+                        text = stringResource(R.string.cryo_login_server_desc),
+                        accent = CryoGlassColors.Ice,
+                        badge = { Icon(painterResource(R.drawable.ic_dns_outlined), null, Modifier.size(20.dp), tint = CryoGlassColors.Ice) },
+                        trailing = R.drawable.ic_add,
+                        onClick = {
+                            onAddAuthServer()
+                            onDismissRequest()
+                        }
+                    )
+                }
+                //servidores de autenticação já adicionados
+                val servers = authServers.filterNot { it.baseUrl.contains("ely.by", ignoreCase = true) }
+                if (servers.isNotEmpty()) {
+                    Text(
+                        modifier = Modifier.padding(start = 6.dp, top = 2.dp),
+                        text = stringResource(R.string.cryo_login_servers).uppercase(),
+                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.6.sp, fontWeight = FontWeight.Black),
+                        color = CryoGlassColors.Ice
+                    )
+                    servers.forEach { server ->
+                        val shape = RoundedCornerShape(20.dp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(shape)
+                                .background(Color.White.copy(alpha = 0.05f))
+                                .border(1.dp, Color.White.copy(alpha = 0.12f), shape)
+                                .clickable {
+                                    onAuthServerLogin(server)
+                                    onDismissRequest()
+                                }
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(painterResource(R.drawable.ic_dns_outlined), null, Modifier.size(18.dp), tint = CryoGlassColors.Ice)
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                modifier = Modifier.weight(1f),
+                                text = server.serverName,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(30.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFFFF6B8A).copy(alpha = 0.14f))
+                                    .clickable { onDeleteAuthServer(server) },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(painterResource(R.drawable.ic_delete_outlined), stringResource(R.string.generic_delete), Modifier.size(16.dp), tint = Color(0xFFFF6B8A))
+                            }
+                            Spacer(Modifier.width(6.dp))
+                            Icon(painterResource(R.drawable.ic_login), null, Modifier.size(18.dp), tint = Color.White.copy(alpha = 0.8f))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Janela no estilo do guarda-roupa: fundo escurecido e vidro denso (Liquid Glass quando ligado). */
+@Composable
+fun WardrobePopup(
+    onDismissRequest: () -> Unit,
+    widthFraction: Float = 0.6f,
+    content: @Composable () -> Unit
+) {
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        BoxWithConstraints(
+        WardrobeWindowBackdrop()
+        Box(
             modifier = Modifier
-                .padding(all = 16.dp)
+                .padding(16.dp)
+                .fillMaxWidth(widthFraction)
                 .heightIn(max = rememberDialogMaxHeight())
-                .fillMaxHeight()
-                .fillMaxWidth(0.6f),
+                .wardrobeGlass(RoundedCornerShape(30.dp), 30.dp, com.russoviller.cryogenic.ui.components.cryoLiquid)
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun LoginOptionCard(
+    modifier: Modifier = Modifier,
+    title: String,
+    text: String,
+    accent: Color,
+    badge: @Composable () -> Unit,
+    trailing: Int = R.drawable.ic_login,
+    onClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(22.dp)
+    Row(
+        modifier = modifier
+            .height(84.dp)
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    listOf(accent.copy(alpha = 0.16f), Color.White.copy(alpha = 0.03f), CryoGlassColors.Deep.copy(alpha = 0.25f))
+                )
+            )
+            .border(1.dp, Brush.linearGradient(listOf(accent.copy(alpha = 0.7f), accent.copy(alpha = 0.10f))), shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(accent.copy(alpha = 0.14f))
+                .border(1.dp, accent.copy(alpha = 0.55f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            Surface(
-                modifier = Modifier
-                    .padding(all = 6.dp)
-                    .fillMaxWidth()
-                    .heightIn(max = (maxHeight - 12.dp).coerceAtMost(rememberDialogMaxHeight())),
-                shape = MaterialTheme.shapes.extraLarge,
-                color = cardColor(false),
-                contentColor = onCardColor(),
-                shadowElevation = 6.dp
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .verticalScroll(rememberScrollState())
-                                .padding(vertical = 12.dp)
-                                .padding(start = 12.dp, end = 6.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            //微软登录
-                            LoginItem(
-                                modifier = Modifier.fillMaxWidth(),
-                                title = stringResource(R.string.account_type_microsoft),
-                                onClick = {
-                                    onMicrosoftLogin()
-                                    onDismissRequest()
-                                }
-                            )
-                            //离线登录
-                            LoginItem(
-                                modifier = Modifier.fillMaxWidth(),
-                                title = stringResource(R.string.account_type_local),
-                                onClick = {
-                                    onLocalLogin()
-                                    onDismissRequest()
-                                }
-                            )
-                        }
+            badge()
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Black,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White.copy(alpha = 0.65f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .clip(CircleShape)
+                .background(accent.copy(alpha = 0.18f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(painterResource(trailing), null, Modifier.size(16.dp), tint = accent)
+        }
+    }
+}
 
-                        LazyColumn(
-                            modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(
-                                start = 6.dp,
-                                top = 12.dp,
-                                end = 12.dp,
-                                bottom = 12.dp
-                            ),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            item {
-                                //添加认证服务器
-                                InfoLayoutTextItem(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    title = stringResource(R.string.account_add_new_server_button),
-                                    showArrow = true,
-                                    onClick = {
-                                        onAddAuthServer()
-                                        onDismissRequest()
-                                    }
-                                )
-                            }
-
-                            item {
-                                LoginItem(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    title = stringResource(R.string.cryo_elyby_login),
-                                    onClick = {
-                                        onElyByLogin()
-                                        onDismissRequest()
-                                    }
-                                )
-                            }
-
-                            items(authServers.filterNot { it.baseUrl.contains("ely.by", ignoreCase = true) }) { server ->
-                                LoginItem(
-                                    title = server.serverName,
-                                    icon = {
-                                        IconButton(
-                                            modifier = Modifier.size(22.dp),
-                                            onClick = {
-                                                onDeleteAuthServer(server)
-                                            }
-                                        ) {
-                                            Icon(
-                                                painter = painterResource(R.drawable.ic_delete_outlined),
-                                                contentDescription = stringResource(R.string.generic_delete)
-                                            )
-                                        }
-                                    },
-                                    onClick = {
-                                        onAuthServerLogin(server)
-                                        onDismissRequest()
-                                    }
-                                )
-                            }
-                        }
-                    }
-
-                    CryoButton(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp)
-                            .padding(bottom = 8.dp),
-                        onClick = onDismissRequest
-                    ) {
-                        Text(stringResource(R.string.generic_close))
-                    }
-                }
-            }
+/** Logo da Microsoft (quatro quadrados). */
+@Composable
+private fun MicrosoftLogo(modifier: Modifier = Modifier) {
+    androidx.compose.foundation.Canvas(modifier = modifier) {
+        val gap = size.minDimension * 0.08f
+        val q = (size.minDimension - gap) / 2f
+        val colors = listOf(Color(0xFFF25022), Color(0xFF7FBA00), Color(0xFF00A4EF), Color(0xFFFFB900))
+        for (i in 0..3) {
+            val x = (i % 2) * (q + gap)
+            val y = (i / 2) * (q + gap)
+            drawRect(colors[i], topLeft = Offset(x, y), size = androidx.compose.ui.geometry.Size(q, q))
         }
     }
 }

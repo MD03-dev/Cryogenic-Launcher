@@ -3085,4 +3085,10 @@
     <string name="cryo_cmods_sidebar_summary">Hnappar viðbóta á síðum 2, 3… í hliðarstikunni (5 á síðu, allt að %1$d viðbætur).</string>
     <string name="language_simplified_chinese">简体中文 · Kínverska (einfölduð)</string>
     <string name="language_traditional_chinese">繁體中文 · Kínverska (hefðbundin)</string>
+    <string name="cryo_login_subtitle">Veldu hvernig þú skráir þig inn</string>
+    <string name="cryo_login_ms_desc">Upprunalegur Minecraft-aðgangur</string>
+    <string name="cryo_login_offline_desc">Spila án innskráningar</string>
+    <string name="cryo_login_ely_desc">Innskráning og skinn í gegnum Ely.by</string>
+    <string name="cryo_login_server_desc">Bættu við eigin innskráningarþjóni</string>
+    <string name="cryo_login_servers">Auðkenningarþjónar</string>
 </resources>

@@ -3085,4 +3085,10 @@
     <string name="cryo_cmods_sidebar_summary">Moddarnas knappar på sidofältets sidor 2, 3… (5 per sida, upp till %1$d moddar).</string>
     <string name="language_simplified_chinese">简体中文 · Kinesiska (förenklad)</string>
     <string name="language_traditional_chinese">繁體中文 · Kinesiska (traditionell)</string>
+    <string name="cryo_login_subtitle">Välj hur du vill logga in</string>
+    <string name="cryo_login_ms_desc">Originalt Minecraft-konto</string>
+    <string name="cryo_login_offline_desc">Spela utan att logga in</string>
+    <string name="cryo_login_ely_desc">Inloggning och skins via Ely.by</string>
+    <string name="cryo_login_server_desc">Lägg till en egen inloggningsserver</string>
+    <string name="cryo_login_servers">Autentiseringsservrar</string>
 </resources>

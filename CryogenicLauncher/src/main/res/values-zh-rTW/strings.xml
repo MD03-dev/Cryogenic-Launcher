@@ -3084,4 +3084,10 @@
     <string name="cryo_cmods_sidebar_summary">在側邊欄第 2、3… 頁顯示模組按鈕(每頁 5 個,最多 %1$d 個模組)。</string>
     <string name="language_simplified_chinese">简体中文</string>
     <string name="language_traditional_chinese">繁體中文</string>
+    <string name="cryo_login_subtitle">選擇登入方式</string>
+    <string name="cryo_login_ms_desc">正版 Minecraft 帳號</string>
+    <string name="cryo_login_offline_desc">不需登入即可遊玩</string>
+    <string name="cryo_login_ely_desc">透過 Ely.by 登入和使用外觀</string>
+    <string name="cryo_login_server_desc">新增你自己的登入伺服器</string>
+    <string name="cryo_login_servers">認證伺服器</string>
 </resources>

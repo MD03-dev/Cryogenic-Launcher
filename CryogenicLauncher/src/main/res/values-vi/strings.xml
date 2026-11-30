@@ -3084,4 +3084,10 @@
     <string name="cryo_cmods_sidebar_summary">Nút của mod ở trang 2, 3… của thanh bên (5 nút mỗi trang, tối đa %1$d mod).</string>
     <string name="language_simplified_chinese">简体中文 · Tiếng Trung (Giản thể)</string>
     <string name="language_traditional_chinese">繁體中文 · Tiếng Trung (Phồn thể)</string>
+    <string name="cryo_login_subtitle">Chọn cách đăng nhập</string>
+    <string name="cryo_login_ms_desc">Tài khoản Minecraft chính hãng</string>
+    <string name="cryo_login_offline_desc">Chơi không cần đăng nhập</string>
+    <string name="cryo_login_ely_desc">Đăng nhập và skin qua Ely.by</string>
+    <string name="cryo_login_server_desc">Thêm máy chủ đăng nhập riêng</string>
+    <string name="cryo_login_servers">Máy chủ xác thực</string>
 </resources>

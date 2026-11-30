@@ -3085,4 +3085,10 @@
     <string name="cryo_cmods_sidebar_summary">Przyciski modów na stronach 2, 3… paska bocznego (5 na stronę, do %1$d modów).</string>
     <string name="language_simplified_chinese">简体中文 · Chiński uproszczony</string>
     <string name="language_traditional_chinese">繁體中文 · Chiński tradycyjny</string>
+    <string name="cryo_login_subtitle">Wybierz sposób logowania</string>
+    <string name="cryo_login_ms_desc">Oryginalne konto Minecraft</string>
+    <string name="cryo_login_offline_desc">Graj bez logowania</string>
+    <string name="cryo_login_ely_desc">Logowanie i skiny przez Ely.by</string>
+    <string name="cryo_login_server_desc">Dodaj własny serwer logowania</string>
+    <string name="cryo_login_servers">Serwery uwierzytelniania</string>
 </resources>

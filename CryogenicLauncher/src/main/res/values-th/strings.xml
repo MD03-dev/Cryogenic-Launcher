@@ -3084,4 +3084,10 @@
     <string name="cryo_cmods_sidebar_summary">ปุ่มของม็อดในหน้า 2, 3… ของแถบด้านข้าง (หน้าละ 5 ปุ่ม สูงสุด %1$d ม็อด)</string>
     <string name="language_simplified_chinese">简体中文 · จีนตัวย่อ</string>
     <string name="language_traditional_chinese">繁體中文 · จีนตัวเต็ม</string>
+    <string name="cryo_login_subtitle">เลือกวิธีเข้าสู่ระบบ</string>
+    <string name="cryo_login_ms_desc">บัญชี Minecraft แท้</string>
+    <string name="cryo_login_offline_desc">เล่นโดยไม่ต้องเข้าสู่ระบบ</string>
+    <string name="cryo_login_ely_desc">เข้าสู่ระบบและสกินผ่าน Ely.by</string>
+    <string name="cryo_login_server_desc">เพิ่มเซิร์ฟเวอร์ล็อกอินของคุณเอง</string>
+    <string name="cryo_login_servers">เซิร์ฟเวอร์ยืนยันตัวตน</string>
 </resources>

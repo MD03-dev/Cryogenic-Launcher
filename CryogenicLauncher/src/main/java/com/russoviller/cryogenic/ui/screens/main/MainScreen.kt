@@ -350,7 +350,7 @@ fun MainScreen(
                 androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 420f),
                 label = "sidebarLift"
             )
-            //página empurrada para o lado ao trocar a barra de lado (efeito gelatina)
+            //página indo para o lado novo enquanto a barra é arrastada até lá
             val contentShift = remember { androidx.compose.animation.core.Animatable(0f) }
             var sidebarWidthPx by remember { mutableIntStateOf(0) }
             val sidebarScope = rememberCoroutineScope()
@@ -418,6 +418,12 @@ fun MainScreen(
                                     sidebarHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                                     val travel = (rowWidth - size.width).toFloat().coerceAtLeast(0f)
                                     var x = sidebarDragX.value
+                                    val sidebarW = size.width.toFloat()
+                                    //a página já vai para o outro lado quando a barra chega perto do destino
+                                    var crossed = false
+                                    val smooth = androidx.compose.animation.core.tween<Float>(
+                                        320, easing = androidx.compose.animation.core.FastOutSlowInEasing
+                                    )
                                     while (true) {
                                         val ev = awaitPointerEvent(PointerEventPass.Initial)
                                         val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
@@ -428,26 +434,30 @@ fun MainScreen(
                                         x = (x + ch.positionChange().x).let { if (sidebarRight) it.coerceIn(-travel, 0f) else it.coerceIn(0f, travel) }
                                         sidebarScope.launch { sidebarDragX.snapTo(x) }
                                         ch.consume()
+                                        val nowCrossed = travel > 0f && kotlin.math.abs(x) > travel / 2f
+                                        if (nowCrossed != crossed) {
+                                            crossed = nowCrossed
+                                            val target = if (!nowCrossed) 0f else if (sidebarRight) sidebarW else -sidebarW
+                                            sidebarScope.launch { contentShift.animateTo(target, smooth) }
+                                        }
                                     }
                                     sidebarDragging = false
                                     val switch = travel > 0f && kotlin.math.abs(x) > travel / 2f
                                     sidebarScope.launch {
                                         if (switch) {
-                                            //a barra continua de onde foi solta e desliza até o lado novo;
-                                            //a página é empurrada para o outro lado e balança como gelatina
-                                            val sidebarW = size.width.toFloat()
+                                            //a página já está (ou está indo) para o lado novo: a troca de lado não
+                                            //mexe nela; a barra continua de onde foi solta e desliza suave até o lugar
+                                            val pageVisual = contentShift.value + if (sidebarRight) 0f else sidebarW
+                                            val pageNewBase = if (sidebarRight) sidebarW else 0f
+                                            contentShift.stop()
                                             sidebarDragX.snapTo(if (sidebarRight) travel + x else x - travel)
-                                            contentShift.snapTo(if (sidebarRight) -sidebarW else sidebarW)
+                                            contentShift.snapTo(pageVisual - pageNewBase)
                                             AllSettings.cryoSidebarRight.save(!sidebarRight)
-                                            launch {
-                                                contentShift.animateTo(
-                                                    0f,
-                                                    androidx.compose.animation.core.spring(dampingRatio = 0.42f, stiffness = 230f)
-                                                )
-                                            }
-                                            sidebarDragX.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.62f, stiffness = 320f))
+                                            launch { contentShift.animateTo(0f, smooth) }
+                                            sidebarDragX.animateTo(0f, smooth)
                                         } else {
-                                            sidebarDragX.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.7f, stiffness = 500f))
+                                            launch { contentShift.animateTo(0f, smooth) }
+                                            sidebarDragX.animateTo(0f, smooth)
                                         }
                                         sidebarFloating = false
                                     }
@@ -568,22 +578,8 @@ fun MainScreen(
                         .weight(1f)
                         .fillMaxHeight()
                         .graphicsLayer {
-                            //gelatina: a página escorrega para o lado novo, estica na direção do
-                            //movimento e balança até assentar
-                            val shift = contentShift.value
-                            if (shift != 0f) {
-                                translationX = shift
-                                val w = sidebarWidthPx.toFloat().coerceAtLeast(1f)
-                                val v = (contentShift.velocity / (w * 9f)).coerceIn(-0.09f, 0.09f)
-                                val stretch = kotlin.math.abs(v)
-                                scaleX = 1f + stretch
-                                scaleY = 1f - stretch * 0.6f
-                                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(if (shift > 0f) 0f else 1f, 0.5f)
-                            } else {
-                                translationX = 0f
-                                scaleX = 1f
-                                scaleY = 1f
-                            }
+                            //a página desliza suave para o lado novo (sem esticar)
+                            translationX = contentShift.value
                         }
                 ) {
                     val bannerContext = androidx.compose.ui.platform.LocalContext.current

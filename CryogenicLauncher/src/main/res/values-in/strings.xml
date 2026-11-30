@@ -3084,4 +3084,10 @@
     <string name="cryo_cmods_sidebar_summary">Tombol mod di halaman 2, 3… bilah samping (5 per halaman, hingga %1$d mod).</string>
     <string name="language_simplified_chinese">简体中文 · Tionghoa (Sederhana)</string>
     <string name="language_traditional_chinese">繁體中文 · Tionghoa (Tradisional)</string>
+    <string name="cryo_login_subtitle">Pilih cara masuk</string>
+    <string name="cryo_login_ms_desc">Akun Minecraft asli</string>
+    <string name="cryo_login_offline_desc">Main tanpa masuk</string>
+    <string name="cryo_login_ely_desc">Masuk dan skin lewat Ely.by</string>
+    <string name="cryo_login_server_desc">Tambahkan server login sendiri</string>
+    <string name="cryo_login_servers">Server autentikasi</string>
 </resources>

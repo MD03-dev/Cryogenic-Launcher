@@ -3085,4 +3085,10 @@
     <string name="cryo_cmods_sidebar_summary">أزرار المودات في صفحات الشريط الجانبي 2، 3… (5 لكل صفحة، حتى %1$d مود).</string>
     <string name="language_simplified_chinese">简体中文 · الصينية المبسطة</string>
     <string name="language_traditional_chinese">繁體中文 · الصينية التقليدية</string>
+    <string name="cryo_login_subtitle">اختر طريقة تسجيل الدخول</string>
+    <string name="cryo_login_ms_desc">حساب Minecraft الأصلي</string>
+    <string name="cryo_login_offline_desc">العب دون تسجيل الدخول</string>
+    <string name="cryo_login_ely_desc">تسجيل الدخول والسكنات عبر Ely.by</string>
+    <string name="cryo_login_server_desc">أضف خادم تسجيل دخول خاصًا بك</string>
+    <string name="cryo_login_servers">خوادم المصادقة</string>
 </resources>

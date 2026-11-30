@@ -3085,4 +3085,10 @@
     <string name="cryo_cmods_sidebar_summary">Pulsanti dei mod nelle pagine 2, 3… della barra laterale (5 per pagina, fino a %1$d mod).</string>
     <string name="language_simplified_chinese">简体中文 · Cinese semplificato</string>
     <string name="language_traditional_chinese">繁體中文 · Cinese tradizionale</string>
+    <string name="cryo_login_subtitle">Scegli come vuoi accedere</string>
+    <string name="cryo_login_ms_desc">Account Minecraft originale</string>
+    <string name="cryo_login_offline_desc">Gioca senza accedere</string>
+    <string name="cryo_login_ely_desc">Accesso e skin tramite Ely.by</string>
+    <string name="cryo_login_server_desc">Aggiungi un tuo server di accesso</string>
+    <string name="cryo_login_servers">Server di autenticazione</string>
 </resources>

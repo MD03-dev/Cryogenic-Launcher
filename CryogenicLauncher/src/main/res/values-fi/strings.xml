@@ -3085,4 +3085,10 @@
     <string name="cryo_cmods_sidebar_summary">Modien painikkeet sivupalkin sivuilla 2, 3… (5 per sivu, enintään %1$d modia).</string>
     <string name="language_simplified_chinese">简体中文 · Kiina (yksinkertaistettu)</string>
     <string name="language_traditional_chinese">繁體中文 · Kiina (perinteinen)</string>
+    <string name="cryo_login_subtitle">Valitse, miten kirjaudut</string>
+    <string name="cryo_login_ms_desc">Alkuperäinen Minecraft-tili</string>
+    <string name="cryo_login_offline_desc">Pelaa kirjautumatta</string>
+    <string name="cryo_login_ely_desc">Kirjautuminen ja skinit Ely.by:n kautta</string>
+    <string name="cryo_login_server_desc">Lisää oma kirjautumispalvelin</string>
+    <string name="cryo_login_servers">Todennuspalvelimet</string>
 </resources>

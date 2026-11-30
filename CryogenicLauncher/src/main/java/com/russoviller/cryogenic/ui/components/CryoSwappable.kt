@@ -20,7 +20,7 @@ package com.russoviller.cryogenic.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -103,11 +103,12 @@ fun SwappablePair(
 
         //ordem mostrada: enquanto arrasta e já passou do meio, o outro cartão abre espaço
         val shownOrder = if (held >= 0 && crossed) !swapped else swapped
-        val springSpec = spring<Float>(dampingRatio = 0.62f, stiffness = 380f)
+        //movimento suave, sem passar do ponto
+        val springSpec = tween<Float>(320, easing = FastOutSlowInEasing)
         val x0 by animateFloatAsState(slotX(0, shownOrder), if (held == 0 || settling == 0) tween(0) else springSpec, label = "x0")
         val x1 by animateFloatAsState(slotX(1, shownOrder), if (held == 1 || settling == 1) tween(0) else springSpec, label = "x1")
-        val lift0 by animateFloatAsState(if (held == 0) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 420f), label = "lift0")
-        val lift1 by animateFloatAsState(if (held == 1) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 420f), label = "lift1")
+        val lift0 by animateFloatAsState(if (held == 0) 1f else 0f, tween(220, easing = FastOutSlowInEasing), label = "lift0")
+        val lift1 by animateFloatAsState(if (held == 1) 1f else 0f, tween(220, easing = FastOutSlowInEasing), label = "lift1")
 
         for (card in 0..1) {
             val x = if (card == 0) x0 else x1
@@ -116,20 +117,17 @@ fun SwappablePair(
             Box(
                 modifier = Modifier
                     .zIndex(if (held == card || dx.isRunning) 5f else 0f)
-                    .offset { IntOffset((x + dx.value).roundToInt(), 0) }
+                    //nunca sai da área dos dois cartões
+                    .offset { IntOffset((x + dx.value).coerceIn(0f, (total - widths[card]).coerceAtLeast(0f)).roundToInt(), 0) }
                     .width(with(density) { widths[card].toDp() })
                     .fillMaxHeight()
                     .graphicsLayer {
-                        //levantar: cresce, sobe um pouco e ganha sombra
-                        val s = 1f + 0.035f * lift
-                        translationY = -6.dp.toPx() * lift
-                        //gelatina ao assentar: estica na direção do movimento
-                        val v = (dx.velocity / (total.coerceAtLeast(1f) * 3f)).coerceIn(-0.07f, 0.07f)
-                        val stretch = if (held == card) 0f else abs(v)
-                        scaleX = s + stretch
-                        scaleY = s - stretch * 0.6f
-                        transformOrigin = TransformOrigin(if (v > 0f) 0f else 1f, 0.5f)
-                        shadowElevation = 22.dp.toPx() * lift.coerceIn(0f, 1f)
+                        //levantar: cresce um pouco, sobe e ganha sombra (sem esticar)
+                        val s = 1f + 0.02f * lift
+                        translationY = -4.dp.toPx() * lift
+                        scaleX = s
+                        scaleY = s
+                        shadowElevation = 18.dp.toPx() * lift
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
                         clip = false
                     }
@@ -184,7 +182,7 @@ fun SwappablePair(
                                 held = -1
                                 crossed = false
                                 if (swap) currentOnSwap(newOrder)
-                                drag[card].animateTo(0f, spring(dampingRatio = 0.45f, stiffness = 260f))
+                                drag[card].animateTo(0f, tween(320, easing = FastOutSlowInEasing))
                                 settling = -1
                             }
                         }

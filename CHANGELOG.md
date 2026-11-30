@@ -74,6 +74,7 @@ Adjustments:
   - New Favorites screen design
 - Accounts:
   - New Accounts screen design
+  - New Add Account window design
 - Skins:
   - Skin sites browser replaces MC Skins
   - New wardrobe design

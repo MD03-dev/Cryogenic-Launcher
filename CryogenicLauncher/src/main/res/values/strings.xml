@@ -3111,4 +3111,10 @@
     <string name="cryo_account_kind_server">Server</string>
     <string name="cryo_cmods_sidebar_title">Buttons in the sidebar</string>
     <string name="cryo_cmods_sidebar_summary">Mod buttons on sidebar pages 2, 3… (5 per page, up to %1$d mods).</string>
+    <string name="cryo_login_subtitle">Choose how you want to sign in</string>
+    <string name="cryo_login_ms_desc">Original Minecraft account</string>
+    <string name="cryo_login_offline_desc">Play without signing in</string>
+    <string name="cryo_login_ely_desc">Sign in and skins from Ely.by</string>
+    <string name="cryo_login_server_desc">Add your own login server</string>
+    <string name="cryo_login_servers">Authentication servers</string>
 </resources>

@@ -3084,4 +3084,10 @@
     <string name="cryo_cmods_sidebar_summary">Mod-Buttons auf den Seiten 2, 3… der Seitenleiste (5 pro Seite, bis zu %1$d Mods).</string>
     <string name="language_simplified_chinese">简体中文 · Chinesisch (vereinfacht)</string>
     <string name="language_traditional_chinese">繁體中文 · Chinesisch (traditionell)</string>
+    <string name="cryo_login_subtitle">Wähle, wie du dich anmelden willst</string>
+    <string name="cryo_login_ms_desc">Originales Minecraft-Konto</string>
+    <string name="cryo_login_offline_desc">Ohne Anmeldung spielen</string>
+    <string name="cryo_login_ely_desc">Anmeldung und Skins über Ely.by</string>
+    <string name="cryo_login_server_desc">Eigenen Anmeldeserver hinzufügen</string>
+    <string name="cryo_login_servers">Authentifizierungsserver</string>
 </resources>

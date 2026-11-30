@@ -3084,4 +3084,10 @@
     <string name="cryo_cmods_sidebar_summary">Botones de los mods en las páginas 2, 3… de la barra lateral (5 por página, hasta %1$d mods).</string>
     <string name="language_simplified_chinese">简体中文 · Chino simplificado</string>
     <string name="language_traditional_chinese">繁體中文 · Chino tradicional</string>
+    <string name="cryo_login_subtitle">Elige cómo quieres entrar</string>
+    <string name="cryo_login_ms_desc">Cuenta original de Minecraft</string>
+    <string name="cryo_login_offline_desc">Jugar sin iniciar sesión</string>
+    <string name="cryo_login_ely_desc">Inicio de sesión y skins de Ely.by</string>
+    <string name="cryo_login_server_desc">Añade tu propio servidor de inicio de sesión</string>
+    <string name="cryo_login_servers">Servidores de autenticación</string>
 </resources>

@@ -3084,4 +3084,10 @@
     <string name="cryo_cmods_sidebar_summary">Modların düğmeleri kenar çubuğunun 2, 3… sayfalarında (sayfa başına 5, en fazla %1$d mod).</string>
     <string name="language_simplified_chinese">简体中文 · Çince (Basitleştirilmiş)</string>
     <string name="language_traditional_chinese">繁體中文 · Çince (Geleneksel)</string>
+    <string name="cryo_login_subtitle">Nasıl giriş yapacağını seç</string>
+    <string name="cryo_login_ms_desc">Orijinal Minecraft hesabı</string>
+    <string name="cryo_login_offline_desc">Giriş yapmadan oyna</string>
+    <string name="cryo_login_ely_desc">Ely.by ile giriş ve skinler</string>
+    <string name="cryo_login_server_desc">Kendi giriş sunucunu ekle</string>
+    <string name="cryo_login_servers">Kimlik doğrulama sunucuları</string>
 </resources>

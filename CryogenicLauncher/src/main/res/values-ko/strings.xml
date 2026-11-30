@@ -3085,4 +3085,10 @@
     <string name="cryo_cmods_sidebar_summary">사이드바 2, 3… 페이지에 모드 버튼 표시 (페이지당 5개, 최대 %1$d개 모드).</string>
     <string name="language_simplified_chinese">简体中文 · 중국어(간체)</string>
     <string name="language_traditional_chinese">繁體中文 · 중국어(번체)</string>
+    <string name="cryo_login_subtitle">로그인 방법을 선택하세요</string>
+    <string name="cryo_login_ms_desc">정품 Minecraft 계정</string>
+    <string name="cryo_login_offline_desc">로그인 없이 플레이</string>
+    <string name="cryo_login_ely_desc">Ely.by로 로그인 및 스킨</string>
+    <string name="cryo_login_server_desc">나만의 로그인 서버 추가</string>
+    <string name="cryo_login_servers">인증 서버</string>
 </resources>
