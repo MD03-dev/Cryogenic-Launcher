@@ -3071,4 +3071,5 @@
     <string name="cryo_secondary_hud_secondary">HUD i den sekundära versionen</string>
     <string name="cryo_secondary_exited">Den sekundära versionen stängdes (kod %1$d). Se dess latest_game.log.</string>
     <string name="cryo_secondary_tip">Dra den övre listen för att flytta fönstret och hörnet för att ändra storlek. Dra Växla HUD till skärmkanten för att dölja den.</string>
+    <string name="cryo_secondary_killed">Android stängde den sekundära versionen (%1$s). Detaljer i dess latest_game.log.</string>
 </resources>

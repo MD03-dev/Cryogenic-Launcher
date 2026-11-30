@@ -64,7 +64,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.russoviller.cryogenic.ui.components.PullToRefreshLayout
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -263,7 +263,7 @@ private fun FavoritesContent(
     val repositoryLoaded = FavoriteProjectsRepository.initialized
     val repositoryEmpty = FavoriteProjectsRepository.projects.isEmpty()
 
-    PullToRefreshBox(
+    PullToRefreshLayout(
         modifier = modifier,
         isRefreshing = false,
         onRefresh = viewModel::reload,

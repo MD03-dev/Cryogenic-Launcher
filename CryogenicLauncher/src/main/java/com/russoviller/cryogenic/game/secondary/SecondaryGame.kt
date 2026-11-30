@@ -116,6 +116,20 @@ object SecondaryGame {
     var lastExitCode by mutableStateOf<Int?>(null)
         private set
 
+    /** Janela minimizada (vira uma miniatura; o HUD volta para o jogo principal). */
+    var minimized by mutableStateOf(false)
+        private set
+
+    fun minimize() {
+        if (phase == Phase.IDLE) return
+        switchHud(false)
+        minimized = true
+    }
+
+    fun restore() {
+        minimized = false
+    }
+
     /** Janela flutuante em pixels da tela (null = posição padrão ainda não calculada). */
     var windowRect by mutableStateOf<Rect?>(null)
 
@@ -129,6 +143,9 @@ object SecondaryGame {
     var toggleHiddenRight by mutableStateOf(true)
 
     @Volatile private var secondaryGrabbing = false
+    /** O jogo secundário avisou a própria saída (senão o processo foi encerrado de fora). */
+    @Volatile private var exitReported = false
+    private var logFile: java.io.File? = null
     @Volatile private var remote: IBinder? = null
     private var connection: ServiceConnection? = null
     private var appContext: Context? = null
@@ -162,6 +179,7 @@ object SecondaryGame {
                 CB_RENDERING -> post { if (phase == Phase.STARTING) phase = Phase.RUNNING }
                 CB_EXIT -> {
                     val exitCode = data.readInt()
+                    exitReported = true
                     post {
                         if (phase != Phase.IDLE && exitCode != 0) {
                             appContext?.let { ctx ->
@@ -182,7 +200,53 @@ object SecondaryGame {
         }
     }
 
-    private val deathRecipient = IBinder.DeathRecipient { post { if (phase != Phase.IDLE) cleanup() } }
+    private val deathRecipient = IBinder.DeathRecipient { post { if (phase != Phase.IDLE) onUnexpectedDeath() } }
+
+    /**
+     * O processo :game2 morreu sem avisar (falha nativa, falta de memória, encerrado pelo sistema).
+     * Pergunta ao Android o motivo e grava no latest_game.log da versão secundária.
+     */
+    private fun onUnexpectedDeath() {
+        val ctx = appContext
+        val log = logFile
+        val reported = exitReported
+        cleanup()
+        if (reported || ctx == null) return
+        mainHandler.postDelayed({
+            val reason = describeLastExit(ctx)
+            log?.let { file -> runCatching { file.appendText("\nCryogenicLauncher: secondary game process ended: $reason\n") } }
+            lastExitCode = -1
+            android.widget.Toast.makeText(
+                ctx,
+                ctx.getString(com.russoviller.cryogenic.R.string.cryo_secondary_killed, reason),
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+        }, 600)
+    }
+
+    private fun describeLastExit(ctx: Context): String {
+        if (android.os.Build.VERSION.SDK_INT < 30) return "unknown"
+        return runCatching {
+            val am = ctx.getSystemService(android.app.ActivityManager::class.java)
+            val info = am.getHistoricalProcessExitReasons(ctx.packageName, 0, 10)
+                .firstOrNull { it.processName.endsWith(":game2") } ?: return@runCatching "unknown"
+            val name = when (info.reason) {
+                android.app.ApplicationExitInfo.REASON_LOW_MEMORY -> "LOW_MEMORY"
+                android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> "CRASH_NATIVE"
+                android.app.ApplicationExitInfo.REASON_CRASH -> "CRASH"
+                android.app.ApplicationExitInfo.REASON_SIGNALED -> "SIGNALED"
+                android.app.ApplicationExitInfo.REASON_EXIT_SELF -> "EXIT_SELF"
+                android.app.ApplicationExitInfo.REASON_ANR -> "ANR"
+                android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "EXCESSIVE_RESOURCE_USAGE"
+                android.app.ApplicationExitInfo.REASON_DEPENDENCY_DIED -> "DEPENDENCY_DIED"
+                android.app.ApplicationExitInfo.REASON_OTHER -> "OTHER"
+                else -> "reason ${info.reason}"
+            }
+            val mb = 1024L
+            "$name, status ${info.status}, pss ${info.pss / mb} MB, rss ${info.rss / mb} MB" +
+                    (info.description?.let { ", $it" } ?: "")
+        }.getOrDefault("unknown")
+    }
 
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private fun post(block: () -> Unit) = mainHandler.post(block)
@@ -196,6 +260,9 @@ object SecondaryGame {
         val app = context.applicationContext
         appContext = app
         lastExitCode = null
+        exitReported = false
+        minimized = false
+        logFile = runCatching { version.getLatestLog() }.getOrNull()
         versionName = version.getVersionName()
         secondaryGrabbing = false
         phase = Phase.STARTING
@@ -226,7 +293,7 @@ object SecondaryGame {
             }
 
             override fun onServiceDisconnected(name: ComponentName?) {
-                post { if (phase != Phase.IDLE) cleanup() }
+                post { if (phase != Phase.IDLE) onUnexpectedDeath() }
             }
         }
         connection = conn
@@ -254,6 +321,7 @@ object SecondaryGame {
         remote = null
         connection?.let { conn -> runCatching { appContext?.unbindService(conn) } }
         connection = null
+        minimized = false
         phase = Phase.IDLE
         versionName = null
     }
@@ -308,6 +376,8 @@ object SecondaryGame {
     fun switchHud(value: Boolean) {
         if (value == hudOnSecondary) return
         if (value && phase == Phase.IDLE) return
+        //mandar o HUD para a janela minimizada a traz de volta
+        if (value) minimized = false
         //solta teclas/botões presos no jogo que está deixando de receber o HUD
         CallbackBridge.resetInputState()
         if (value) {

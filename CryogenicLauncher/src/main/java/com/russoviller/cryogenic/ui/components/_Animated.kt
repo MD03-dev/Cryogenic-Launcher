@@ -191,6 +191,10 @@ fun Modifier.animated(
     scaleY = sy
     rotationX = rx
     alpha = if (fade) ctx.alphaProgress.value else 1f
+    //Durante o esmaecimento, a transparência é aplicada direto em cada desenho, sem pintar o item
+    //inteiro numa textura extra a cada quadro (o que pesava muito com vidros e desfoques dentro)
+    compositingStrategy = if (alpha < 1f) androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
+    else androidx.compose.ui.graphics.CompositingStrategy.Auto
 }
 
 /** Curva de "quicar": chega, bate e quica cada vez menos. */

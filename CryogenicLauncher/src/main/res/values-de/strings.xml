@@ -3070,4 +3070,5 @@
     <string name="cryo_secondary_hud_secondary">HUD in der Zweitversion</string>
     <string name="cryo_secondary_exited">Die Zweitversion wurde beendet (Code %1$d). Sieh dir ihr latest_game.log an.</string>
     <string name="cryo_secondary_tip">Ziehe die obere Leiste, um das Fenster zu verschieben, und die Ecke, um die Größe zu ändern. Ziehe HUD wechseln an den Bildschirmrand, um es auszublenden.</string>
+    <string name="cryo_secondary_killed">Android hat die Zweitversion beendet (%1$s). Details in ihrem latest_game.log.</string>
 </resources>

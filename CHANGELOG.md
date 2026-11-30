@@ -5,6 +5,7 @@ Updates:
   - Live Panel (TikTok live + Streamer mode)
   - Secondary Version (second game in a floating window)
 - Launcher:
+  - Miuix scroll effect
   - TikTok Live screen
   - Quick themes in Rest Mode
   - Save Settings in Extra Functions (.cryoconf export/import)
@@ -63,6 +64,7 @@ Adjustments:
 - Interface:
   - New design for option menus
   - Sidebar pages replace the More button
+  - Smoother page transitions (standard and Liquid Glass)
 - Downloads:
   - Faster CurseForge page with an API key
   - CurseForge downloads count for the authors with an API key

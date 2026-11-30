@@ -3070,4 +3070,5 @@
     <string name="cryo_secondary_hud_secondary">HUD 在副版本</string>
     <string name="cryo_secondary_exited">副版本已关闭(代码 %1$d)。请查看它的 latest_game.log。</string>
     <string name="cryo_secondary_tip">拖动顶部横条移动窗口,拖动角落调整大小。把“切换 HUD”拖到屏幕边缘即可隐藏。</string>
+    <string name="cryo_secondary_killed">Android 关闭了副版本(%1$s)。详情见它的 latest_game.log。</string>
 </resources>

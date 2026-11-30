@@ -3070,4 +3070,5 @@
     <string name="cryo_secondary_hud_secondary">HUD ikincil sürümde</string>
     <string name="cryo_secondary_exited">İkincil sürüm kapandı (kod %1$d). latest_game.log dosyasına bakın.</string>
     <string name="cryo_secondary_tip">Pencereyi taşımak için üst çubuğu, boyutlandırmak için köşeyi sürükleyin. Gizlemek için HUD Değiştir düğmesini ekran kenarına sürükleyin.</string>
+    <string name="cryo_secondary_killed">Android ikincil sürümü kapattı (%1$s). Ayrıntılar latest_game.log dosyasında.</string>
 </resources>

@@ -209,6 +209,10 @@ class GameLauncher(
     override fun getLogFile(): File = version.getLatestLog()
 
     private val cpuAffinityPlan by lazy {
+        //Versão Secundária: sem fixar núcleos (os dois jogos disputariam o mesmo núcleo forte)
+        if (isSecondary) return@lazy com.russoviller.cryogenic.game.cpu.CpuAffinityPlan(
+            com.russoviller.cryogenic.game.cpu.CpuAffinityMode.OFF, emptyList(), emptyList(), "secondary version"
+        )
         runCatching {
             com.russoviller.cryogenic.game.cpu.CpuAffinity.plan(
                 AllSettings.cpuAffinityMode.getValue(),

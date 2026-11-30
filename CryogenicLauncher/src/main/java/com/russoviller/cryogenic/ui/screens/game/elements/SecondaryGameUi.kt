@@ -506,10 +506,19 @@ fun SecondaryGameWindowLayer(modifier: Modifier = Modifier) {
         val rect = SecondaryGame.windowRect ?: return@BoxWithConstraints
         val onHud = SecondaryGame.hudOnSecondary
         val ring by animateFloatAsState(if (onHud) 1f else 0f, tween(220), label = "ring")
+        //minimizada: só a imagem encolhe (o jogo continua do mesmo tamanho, sem redimensionar)
+        val mini by animateFloatAsState(if (SecondaryGame.minimized) 1f else 0f, tween(260), label = "mini")
+        val origin = miniOrigin(rect, screenW, screenH)
         Box(
             modifier = Modifier
                 .offset { IntOffset(rect.left.roundToInt(), rect.top.roundToInt()) }
                 .size(with(density) { rect.width.toDp() }, with(density) { rect.height.toDp() })
+                .graphicsLayer {
+                    val sc = 1f - (1f - MINI_SCALE) * mini
+                    scaleX = sc
+                    scaleY = sc
+                    transformOrigin = origin
+                }
                 .clip(WindowShape)
                 .background(Color.Black)
         ) {
@@ -584,6 +593,26 @@ fun SecondaryGameWindowLayer(modifier: Modifier = Modifier) {
 
 private fun lerpColor(a: Color, b: Color, t: Float) = androidx.compose.ui.graphics.lerp(a, b, t)
 
+/** Tamanho da miniatura (fração da janela) quando minimizada. */
+private const val MINI_SCALE = 0.26f
+
+/** A miniatura encolhe na direção do canto da tela mais perto da janela. */
+private fun miniOrigin(rect: Rect, screenW: Float, screenH: Float): androidx.compose.ui.graphics.TransformOrigin {
+    val right = rect.center.x > screenW / 2f
+    val bottom = rect.center.y > screenH / 2f
+    return androidx.compose.ui.graphics.TransformOrigin(if (right) 1f else 0f, if (bottom) 1f else 0f)
+}
+
+/** Retângulo da miniatura na tela. */
+private fun miniRect(rect: Rect, screenW: Float, screenH: Float): Rect {
+    val o = miniOrigin(rect, screenW, screenH)
+    val w = rect.width * MINI_SCALE
+    val h = rect.height * MINI_SCALE
+    val left = rect.left + (rect.width - w) * o.pivotFractionX
+    val top = rect.top + (rect.height - h) * o.pivotFractionY
+    return Rect(left, top, left + w, top + h)
+}
+
 // ===================================================================== alças e botão "Alternar HUD" (acima do HUD)
 
 /**
@@ -601,8 +630,12 @@ fun SecondaryGameControls(modifier: Modifier = Modifier) {
         val minH = with(density) { 112.dp.toPx() }
         val rect = SecondaryGame.windowRect
         if (rect != null) {
-            WindowGrip(rect = rect, screenW = screenW, screenH = screenH, minW = minW, minH = minH)
-            ResizeGrip(rect = rect, screenW = screenW, screenH = screenH, minW = minW, minH = minH)
+            if (SecondaryGame.minimized) {
+                MiniRestore(rect = rect, screenW = screenW, screenH = screenH)
+            } else {
+                WindowGrip(rect = rect, screenW = screenW, screenH = screenH, minW = minW, minH = minH)
+                ResizeGrip(rect = rect, screenW = screenW, screenH = screenH, minW = minW, minH = minH)
+            }
         }
         HudToggleButton(screenW = screenW, screenH = screenH)
     }
@@ -645,6 +678,18 @@ private fun WindowGrip(rect: Rect, screenW: Float, screenH: Float, minW: Float, 
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
+        //minimizar: vira miniatura e o HUD volta para o jogo principal
+        Box(
+            modifier = Modifier
+                .padding(end = 4.dp)
+                .size(20.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.22f))
+                .clickable { SecondaryGame.minimize() },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(painterResource(R.drawable.ic_cryo_minimize), null, Modifier.size(12.dp), tint = Color.White)
+        }
         Box(
             modifier = Modifier
                 .padding(end = 3.dp)
@@ -655,6 +700,32 @@ private fun WindowGrip(rect: Rect, screenW: Float, screenH: Float, minW: Float, 
             contentAlignment = Alignment.Center
         ) {
             Icon(painterResource(R.drawable.ic_close), null, Modifier.size(12.dp), tint = Color.White)
+        }
+    }
+}
+
+/** Por cima da miniatura (acima do HUD): tocar restaura a janela. */
+@Composable
+private fun MiniRestore(rect: Rect, screenW: Float, screenH: Float) {
+    val density = LocalDensity.current
+    val mini = miniRect(rect, screenW, screenH)
+    Box(
+        modifier = Modifier
+            .offset { IntOffset(mini.left.roundToInt(), mini.top.roundToInt()) }
+            .size(with(density) { mini.width.toDp() }, with(density) { mini.height.toDp() })
+            .clip(RoundedCornerShape(10.dp))
+            .border(1.5.dp, CryoGlassColors.Ice, RoundedCornerShape(10.dp))
+            .clickable { SecondaryGame.restore() },
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(24.dp)
+                .clip(CircleShape)
+                .background(Brush.linearGradient(listOf(CryoGlassColors.Ice, CryoGlassColors.Aurora))),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(painterResource(R.drawable.ic_cryo_resize), null, Modifier.size(13.dp), tint = CryoGlassColors.Deep)
         }
     }
 }

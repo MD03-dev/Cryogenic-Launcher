@@ -205,7 +205,12 @@ class SecondaryGameService : Service() {
                 val launcher = GameLauncher(
                     activity = this@SecondaryGameService,
                     config = config,
-                    onExit = { exitCode, _ -> notify(SecondaryGame.CB_EXIT, exitCode) },
+                    onExit = { exitCode, _ ->
+                        LoggerBridge.append("CryogenicLauncher: secondary game exited with code $exitCode")
+                        notify(SecondaryGame.CB_EXIT, exitCode)
+                        //o processo é encerrado logo depois: dá tempo de o log (relatório de erro) chegar ao arquivo
+                        runCatching { Thread.sleep(700) }
+                    },
                     openPath = { },
                     secondaryRamMb = ramMb
                 )

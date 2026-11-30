@@ -260,7 +260,9 @@ fun CryogenicLauncherTheme(
     }
 
     CompositionLocalProvider(
-        LocalBackgroundViewModel provides backgroundViewModel
+        LocalBackgroundViewModel provides backgroundViewModel,
+        //Efeito de rolagem do Miuix (HyperOS): a lista passa do limite e volta como mola
+        androidx.compose.foundation.LocalOverscrollFactory provides top.yukonga.miuix.kmp.utils.MiuixOverscrollFactory,
     ) {
         MaterialExpressiveTheme(
             colorScheme = currentDisplayScheme,

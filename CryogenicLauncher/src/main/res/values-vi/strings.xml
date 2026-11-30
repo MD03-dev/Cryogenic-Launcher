@@ -3070,4 +3070,5 @@
     <string name="cryo_secondary_hud_secondary">HUD ở phiên bản phụ</string>
     <string name="cryo_secondary_exited">Phiên bản phụ đã đóng (mã %1$d). Xem latest_game.log của nó.</string>
     <string name="cryo_secondary_tip">Kéo thanh trên cùng để di chuyển cửa sổ và kéo góc để đổi kích thước. Kéo nút Chuyển HUD ra mép màn hình để ẩn.</string>
+    <string name="cryo_secondary_killed">Android đã đóng phiên bản phụ (%1$s). Chi tiết trong latest_game.log của nó.</string>
 </resources>

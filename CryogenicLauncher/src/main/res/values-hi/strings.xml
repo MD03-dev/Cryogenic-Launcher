@@ -3071,4 +3071,5 @@
     <string name="cryo_secondary_hud_secondary">HUD सेकेंडरी वर्ज़न पर</string>
     <string name="cryo_secondary_exited">सेकेंडरी वर्ज़न बंद हो गया (कोड %1$d)। उसका latest_game.log देखें।</string>
     <string name="cryo_secondary_tip">विंडो हिलाने के लिए ऊपर की पट्टी और आकार बदलने के लिए कोना खींचें। छिपाने के लिए HUD बदलें बटन को स्क्रीन के किनारे तक खींचें।</string>
+    <string name="cryo_secondary_killed">Android ने सेकेंडरी वर्ज़न बंद कर दिया (%1$s)। विवरण उसके latest_game.log में है।</string>
 </resources>

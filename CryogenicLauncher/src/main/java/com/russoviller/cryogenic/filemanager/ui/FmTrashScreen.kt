@@ -62,7 +62,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.russoviller.cryogenic.ui.components.PullToRefreshLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -275,7 +275,7 @@ private fun TrashContent(
 
     val contentState = if (list.loading) null else list.items
 
-    PullToRefreshBox(
+    PullToRefreshLayout(
         modifier = Modifier
             .fillMaxSize()
             .graphicsLayer { alpha = contentAlpha.value },

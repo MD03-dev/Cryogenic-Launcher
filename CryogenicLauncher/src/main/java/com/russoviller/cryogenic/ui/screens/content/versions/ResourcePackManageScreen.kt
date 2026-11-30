@@ -63,7 +63,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.nonInteractiveScrollbar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.russoviller.cryogenic.ui.components.PullToRefreshLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -330,7 +330,7 @@ fun ResourcePackManageScreen(
         ) {
             val operationScope = rememberCoroutineScope()
 
-            PullToRefreshBox(
+            PullToRefreshLayout(
                 modifier = Modifier.fillMaxSize(),
                 isRefreshing = false,
                 enabled = viewModel.packState !is LoadingState.Loading,

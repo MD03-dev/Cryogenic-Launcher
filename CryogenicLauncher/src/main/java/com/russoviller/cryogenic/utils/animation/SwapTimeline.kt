@@ -119,6 +119,13 @@ object SwapClock {
     var enterAtMillis: Long = 0
         private set
 
+    /** Momento (ms) em que a página nova termina de entrar (última peça assentada). */
+    fun settleAtMillis(): Long = enterAtMillis +
+            SwapTimeline.swapTime(SwapTimeline.ENTER_ITEM + SwapTimeline.ENTER_STAGGER_CAP)
+
+    /** Uma troca de página está animando agora? */
+    fun isSwapping(nowMillis: Long = System.nanoTime() / 1_000_000): Boolean = nowMillis < settleAtMillis()
+
     /**
      * 场景层切换段落变更时打点，计算本次切换的退场/进场延迟
      * @param initial 切换段落的起始场景

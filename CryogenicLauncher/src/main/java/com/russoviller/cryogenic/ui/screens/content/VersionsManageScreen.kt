@@ -64,7 +64,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.nonInteractiveScrollbar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.russoviller.cryogenic.ui.components.PullToRefreshLayout
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -554,7 +554,7 @@ private fun VersionsLayout(
     val ctx = rememberAnimatedContext(isVisible = isVisible)
     val gridStyle = AllSettings.cryoVersionsGrid.state
 
-    PullToRefreshBox(
+    PullToRefreshLayout(
         modifier = modifier.animated(ctx),
         isRefreshing = false,
         enabled = !isRefreshing,

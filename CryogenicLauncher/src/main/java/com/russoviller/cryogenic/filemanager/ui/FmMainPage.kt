@@ -55,7 +55,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.russoviller.cryogenic.ui.components.PullToRefreshLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -366,7 +366,7 @@ private fun MainContent(
         rawList
     }
 
-    PullToRefreshBox(
+    PullToRefreshLayout(
         modifier = Modifier
             .fillMaxSize()
             .graphicsLayer { alpha = contentAlpha.value },

@@ -3070,4 +3070,5 @@
     <string name="cryo_secondary_hud_secondary">HUD во второй версии</string>
     <string name="cryo_secondary_exited">Вторая версия закрылась (код %1$d). Посмотрите её latest_game.log.</string>
     <string name="cryo_secondary_tip">Перетащите верхнюю полосу, чтобы переместить окно, и угол, чтобы изменить размер. Перетащите «Переключить HUD» к краю экрана, чтобы скрыть.</string>
+    <string name="cryo_secondary_killed">Android закрыл вторую версию (%1$s). Подробности в её latest_game.log.</string>
 </resources>

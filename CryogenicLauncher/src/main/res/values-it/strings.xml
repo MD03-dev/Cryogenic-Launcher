@@ -3071,4 +3071,5 @@
     <string name="cryo_secondary_hud_secondary">HUD sulla versione secondaria</string>
     <string name="cryo_secondary_exited">La versione secondaria si è chiusa (codice %1$d). Controlla il suo latest_game.log.</string>
     <string name="cryo_secondary_tip">Trascina la barra in alto per spostare la finestra e l\'angolo per ridimensionarla. Trascina Cambia HUD sul bordo dello schermo per nasconderlo.</string>
+    <string name="cryo_secondary_killed">Android ha chiuso la versione secondaria (%1$s). Dettagli nel suo latest_game.log.</string>
 </resources>

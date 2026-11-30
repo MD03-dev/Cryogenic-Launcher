@@ -3071,4 +3071,5 @@
     <string name="cryo_secondary_hud_secondary">HUD í aukaútgáfunni</string>
     <string name="cryo_secondary_exited">Aukaútgáfan lokaðist (kóði %1$d). Skoðaðu latest_game.log hennar.</string>
     <string name="cryo_secondary_tip">Dragðu efri stikuna til að færa gluggann og hornið til að breyta stærðinni. Dragðu Skipta um HUD að skjábrúninni til að fela hann.</string>
+    <string name="cryo_secondary_killed">Android lokaði aukaútgáfunni (%1$s). Nánar í latest_game.log hennar.</string>
 </resources>

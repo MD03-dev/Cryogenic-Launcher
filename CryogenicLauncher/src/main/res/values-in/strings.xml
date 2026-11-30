@@ -3070,4 +3070,5 @@
     <string name="cryo_secondary_hud_secondary">HUD di versi sekunder</string>
     <string name="cryo_secondary_exited">Versi sekunder tertutup (kode %1$d). Lihat latest_game.log miliknya.</string>
     <string name="cryo_secondary_tip">Seret bilah atas untuk memindahkan jendela dan sudutnya untuk mengubah ukuran. Seret Ganti HUD ke tepi layar untuk menyembunyikannya.</string>
+    <string name="cryo_secondary_killed">Android menutup versi sekunder (%1$s). Detail ada di latest_game.log miliknya.</string>
 </resources>

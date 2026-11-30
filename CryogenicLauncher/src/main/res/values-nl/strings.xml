@@ -3071,4 +3071,5 @@
     <string name="cryo_secondary_hud_secondary">HUD in de tweede versie</string>
     <string name="cryo_secondary_exited">De tweede versie is gesloten (code %1$d). Bekijk de latest_game.log ervan.</string>
     <string name="cryo_secondary_tip">Sleep de bovenste balk om het venster te verplaatsen en de hoek om het formaat te wijzigen. Sleep HUD wisselen naar de schermrand om het te verbergen.</string>
+    <string name="cryo_secondary_killed">Android heeft de tweede versie gesloten (%1$s). Details in de latest_game.log ervan.</string>
 </resources>

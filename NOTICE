@@ -29,3 +29,7 @@ keeps its own copyright notices and licenses.
 The ChunkBase tab uses cubiomes (Copyright (c) 2020 Cubitect, MIT License,
 https://github.com/Cubitect/cubiomes), included in CryogenicLauncher/src/main/jni/cryoseed/cubiomes
 with its LICENSE file.
+
+The Miuix scroll effect (top/yukonga/miuix/kmp/utils) comes from compose-miuix-ui
+(Copyright 2025 compose-miuix-ui contributors, Apache License 2.0,
+https://github.com/compose-miuix-ui/miuix), brought in through Zalith Launcher 2.

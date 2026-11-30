@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlin.math.min
+import kotlinx.coroutines.launch
 
 /*
  * Liquid Glass de verdade (Android 13+): o fundo do launcher é gravado numa camada e cada
@@ -150,16 +151,48 @@ private class LensNode(var cornerRadius: Dp) : Modifier.Node(), DrawModifierNode
 
     private var context: GraphicsContext? = null
     private var lens: GraphicsLayer? = null
-    private var shader: Any? = null
     private var effectSize = IntSize.Zero
     var dirty = true
     private var origin = Offset.Zero
+    private var hasOrigin = false
+    private var pending = Offset.Zero
+    private var settleJob: kotlinx.coroutines.Job? = null
 
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
         val position = coordinates.positionOnScreen()
-        if (position.isSpecified && position != origin) {
-            origin = position
-            invalidateDraw()
+        if (!position.isSpecified || (hasOrigin && position == origin)) return
+        pending = position
+        val now = System.nanoTime() / 1_000_000
+        //Troca de página: cada movimento do vidro refazia a lente (shader + desfoque) a cada
+        //quadro, em todos os painéis da página. Durante a troca a lente só acompanha passos
+        //maiores que LENS_STEP, e acerta a posição exata quando a página termina de entrar.
+        if (hasOrigin && com.russoviller.cryogenic.utils.animation.SwapClock.isSwapping(now)) {
+            val step = LENS_STEP_DP * requireDensityScale()
+            if (kotlin.math.abs(position.x - origin.x) < step && kotlin.math.abs(position.y - origin.y) < step) {
+                scheduleSettle()
+                return
+            }
+        }
+        applyOrigin(position)
+    }
+
+    private fun requireDensityScale(): Float = runCatching { currentValueOf(androidx.compose.ui.platform.LocalDensity).density }.getOrDefault(2.75f)
+
+    private fun applyOrigin(position: Offset) {
+        origin = position
+        hasOrigin = true
+        invalidateDraw()
+    }
+
+    private fun scheduleSettle() {
+        if (settleJob?.isActive == true || !isAttached) return
+        settleJob = coroutineScope.launch {
+            while (true) {
+                val wait = com.russoviller.cryogenic.utils.animation.SwapClock.settleAtMillis() - System.nanoTime() / 1_000_000
+                if (wait <= 0) break
+                kotlinx.coroutines.delay(wait + 16)
+            }
+            if (pending != origin) applyOrigin(pending)
         }
     }
 
@@ -195,21 +228,12 @@ private class LensNode(var cornerRadius: Dp) : Modifier.Node(), DrawModifierNode
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private fun ContentDrawScope.applyEffect(target: GraphicsLayer, size: IntSize) {
-        val runtime = (shader as? RuntimeShader) ?: RuntimeShader(agslSource(LENS_SHADER)).also { shader = it }
         val minSide = min(size.width, size.height).toFloat()
         val radius = cornerRadius.toPx().coerceAtMost(minSide / 2f)
         //largura da borda que entorta o fundo e quanto ela puxa
         val edge = min(24.dp.toPx(), minSide * 0.34f).coerceAtLeast(2f)
-        runtime.setFloatUniform("size", size.width.toFloat(), size.height.toFloat())
-        runtime.setFloatUniform("radius", radius)
-        runtime.setFloatUniform("edge", edge)
-        runtime.setFloatUniform("strength", edge * 0.7f)
-        runtime.setFloatUniform("dispersion", 0.12f)
-        val lensEffect = RenderEffect.createRuntimeShaderEffect(runtime, "content")
-        //desfoque leve antes da lente: vidro limpo, mas sem o fundo competir com o texto
         val frost = 3.dp.toPx()
-        val blur = RenderEffect.createBlurEffect(frost, frost, Shader.TileMode.CLAMP)
-        target.renderEffect = RenderEffect.createChainEffect(lensEffect, blur).asComposeRenderEffect()
+        target.renderEffect = LensEffects.get(size.width, size.height, radius, edge, frost)
     }
 
     override fun onDetach() {
@@ -217,6 +241,40 @@ private class LensNode(var cornerRadius: Dp) : Modifier.Node(), DrawModifierNode
         lens = null
         context = null
         dirty = true
+        settleJob = null
+        hasOrigin = false
+    }
+}
+
+/** Passo mínimo (dp) para a lente acompanhar um vidro em movimento durante a troca de página. */
+private const val LENS_STEP_DP = 6f
+
+/**
+ * Efeitos da lente reaproveitados: o shader AGSL era compilado de novo para cada painel que
+ * aparecia (dezenas por página), no mesmo quadro da troca. Agora ele é compilado uma vez e o
+ * efeito pronto é reaproveitado entre painéis do mesmo tamanho.
+ */
+private object LensEffects {
+    private var shader: Any? = null
+    private val cache = object : LinkedHashMap<Long, androidx.compose.ui.graphics.RenderEffect>(32, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, androidx.compose.ui.graphics.RenderEffect>?) = size > 48
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    fun get(w: Int, h: Int, radius: Float, edge: Float, frost: Float): androidx.compose.ui.graphics.RenderEffect {
+        val key = (w.toLong() shl 40) xor (h.toLong() shl 20) xor (radius.toInt().toLong() shl 8) xor edge.toInt().toLong()
+        cache[key]?.let { return it }
+        val runtime = (shader as? RuntimeShader) ?: RuntimeShader(agslSource(LENS_SHADER)).also { shader = it }
+        //o efeito guarda uma cópia dos valores: o mesmo shader serve para todos os tamanhos
+        runtime.setFloatUniform("size", w.toFloat(), h.toFloat())
+        runtime.setFloatUniform("radius", radius)
+        runtime.setFloatUniform("edge", edge)
+        runtime.setFloatUniform("strength", edge * 0.7f)
+        runtime.setFloatUniform("dispersion", 0.12f)
+        val lensEffect = RenderEffect.createRuntimeShaderEffect(runtime, "content")
+        //desfoque leve antes da lente: vidro limpo, mas sem o fundo competir com o texto
+        val blur = RenderEffect.createBlurEffect(frost, frost, Shader.TileMode.CLAMP)
+        return RenderEffect.createChainEffect(lensEffect, blur).asComposeRenderEffect().also { cache[key] = it }
     }
 }
 
