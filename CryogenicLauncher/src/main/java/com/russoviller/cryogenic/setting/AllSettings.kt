@@ -394,7 +394,9 @@ object AllSettings : SettingsRegistry() {
      */
     val launcherColorTheme = enumSetting(
         "launcherColorTheme",
-        ColorThemeType.CRYOGENIC
+        ColorThemeType.CRYOGENIC,
+        //o tema Grafite foi removido: quem usava passa para o Maçã
+        legacyNames = mapOf("URBAN_ASH" to ColorThemeType.APPLE)
     )
 
     /**

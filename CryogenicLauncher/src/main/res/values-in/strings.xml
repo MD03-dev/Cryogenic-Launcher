@@ -81,7 +81,6 @@
     <string name="launcher_version_debug_warning">Anda sedang menggunakan versi uji coba %s! Versi ini mungkin tidak stabil dan ditujukan terutama untuk pengetesan fitur dan akses awal. Versi ini tidak disarankan untuk penggunaan jangka panjang. Jika Anda mengalami masalah selama pengujian, harap laporkan melalui GitHub dan kami akan segera mengatasinya.</string>
     <string name="launcher_version_debug_warning_cant_close">Peringatan ini Tidak bisa diabaikan</string>
     <string name="theme_color_dynamic">Dinamis</string>
-    <string name="theme_color_urban_ash">Grafit</string>
     <string name="theme_color_picker_title">Pemilihan Warna</string>
     <string name="theme_color_picker_edit_hex">Atur Hex</string>
     <string name="theme_color_picker_edit_hex_invalid">Hex Tidak Valid</string>
@@ -3098,4 +3097,5 @@
     <string name="cryo_hud_bedrock_drop_desc">HUD Bedrock: menahan slot hotbar terus menjatuhkan item (Q), seperti di Bedrock.</string>
     <string name="cryo_hud_bedrock_drop_interval">Jeda</string>
     <string name="cryo_hud_picker_hint">HUD dari semua sistem: memilih HUD dari sistem lain akan beralih ke sistem itu.</string>
+    <string name="cryo_theme_apple">Apel</string>
 </resources>

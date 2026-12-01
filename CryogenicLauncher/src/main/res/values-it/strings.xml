@@ -82,7 +82,6 @@
     <string name="launcher_version_debug_warning">Stai usando una versione di test di %s! Questa versione può essere instabile ed è pensata soprattutto per provare funzioni in anteprima. Non è consigliata per un uso prolungato! Se trovi problemi durante i test, segnalaceli su GitHub e li risolveremo il prima possibile.</string>
     <string name="launcher_version_debug_warning_cant_close">Questo avviso non può essere chiuso</string>
     <string name="theme_color_dynamic">Dinamico</string>
-    <string name="theme_color_urban_ash">Grafite</string>
     <string name="theme_color_picker_title">Selettore colore</string>
     <string name="theme_color_picker_edit_hex">Modifica esadecimale</string>
     <string name="theme_color_picker_edit_hex_invalid">Esadecimale non valido</string>
@@ -3099,4 +3098,5 @@
     <string name="cryo_hud_bedrock_drop_desc">HUD Bedrock: tenendo premuto uno slot della barra continui a lanciare oggetti (Q), come in Bedrock.</string>
     <string name="cryo_hud_bedrock_drop_interval">Intervallo</string>
     <string name="cryo_hud_picker_hint">HUD di tutti i sistemi: sceglierne uno di un altro sistema passa a quel sistema.</string>
+    <string name="cryo_theme_apple">Mela</string>
 </resources>

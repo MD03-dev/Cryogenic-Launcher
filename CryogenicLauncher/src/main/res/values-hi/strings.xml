@@ -82,7 +82,6 @@
     <string name="launcher_version_debug_warning">आप %s का टेस्ट वर्ज़न इस्तेमाल कर रहे हैं! यह वर्ज़न अस्थिर हो सकता है और मुख्य रूप से नए फ़ीचर पहले आज़माने के लिए है। लंबे समय तक इस्तेमाल की सलाह नहीं दी जाती! टेस्टिंग के दौरान कोई समस्या आए तो GitHub पर हमें बताएँ, हम जल्द से जल्द ठीक करेंगे।</string>
     <string name="launcher_version_debug_warning_cant_close">यह चेतावनी बंद नहीं की जा सकती</string>
     <string name="theme_color_dynamic">डायनामिक</string>
-    <string name="theme_color_urban_ash">ग्रेफ़ाइट</string>
     <string name="theme_color_picker_title">रंग चुनने वाला</string>
     <string name="theme_color_picker_edit_hex">Hex बदलें</string>
     <string name="theme_color_picker_edit_hex_invalid">अमान्य Hex</string>
@@ -3099,4 +3098,5 @@
     <string name="cryo_hud_bedrock_drop_desc">Bedrock HUD: हॉटबार स्लॉट दबाए रखने पर आइटम गिरते रहते हैं (Q), Bedrock की तरह।</string>
     <string name="cryo_hud_bedrock_drop_interval">अंतराल</string>
     <string name="cryo_hud_picker_hint">सभी सिस्टम के HUD: दूसरे सिस्टम का HUD चुनने पर वही सिस्टम चालू हो जाता है।</string>
+    <string name="cryo_theme_apple">सेब</string>
 </resources>

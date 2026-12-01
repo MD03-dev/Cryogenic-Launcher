@@ -82,7 +82,6 @@
     <string name="launcher_version_debug_warning">Þú ert að nota prófunarútgáfu af %s! Þessi útgáfa getur verið óstöðug og er aðallega ætluð til að prófa nýja eiginleika snemma. Ekki er mælt með henni til langtímanotkunar! Ef þú lendir í vandræðum við prófanir skaltu láta okkur vita á GitHub og við lögum það sem fyrst.</string>
     <string name="launcher_version_debug_warning_cant_close">Ekki er hægt að loka þessari viðvörun</string>
     <string name="theme_color_dynamic">Kvikt</string>
-    <string name="theme_color_urban_ash">Grafít</string>
     <string name="theme_color_picker_title">Litaval</string>
     <string name="theme_color_picker_edit_hex">Breyta hex-kóða</string>
     <string name="theme_color_picker_edit_hex_invalid">Ógildur hex-kóði</string>
@@ -3099,4 +3098,5 @@
     <string name="cryo_hud_bedrock_drop_desc">Bedrock HUD: að halda inni reit á flýtistikunni heldur áfram að sleppa hlutum (Q), eins og í Bedrock.</string>
     <string name="cryo_hud_bedrock_drop_interval">Bil</string>
     <string name="cryo_hud_picker_hint">HUD úr öllum kerfum: ef þú velur úr öðru kerfi er skipt yfir í það.</string>
+    <string name="cryo_theme_apple">Epli</string>
 </resources>

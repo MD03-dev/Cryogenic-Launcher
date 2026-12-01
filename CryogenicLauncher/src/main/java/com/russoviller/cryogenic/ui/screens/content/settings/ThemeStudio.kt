@@ -79,7 +79,7 @@ fun themeTypeName(type: ColorThemeType): String = stringResource(
     when (type) {
         ColorThemeType.DYNAMIC -> R.string.theme_color_dynamic
         ColorThemeType.CRYOGENIC -> R.string.theme_color_cryogenic
-        ColorThemeType.URBAN_ASH -> R.string.theme_color_urban_ash
+        ColorThemeType.APPLE -> R.string.cryo_theme_apple
         ColorThemeType.VOLCANIC -> R.string.cryo_theme_volcanic
         ColorThemeType.MARINE -> R.string.cryo_theme_marine
         ColorThemeType.GALAXY -> R.string.cryo_theme_galaxy

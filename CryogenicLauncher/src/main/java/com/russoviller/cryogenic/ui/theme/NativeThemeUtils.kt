@@ -204,7 +204,7 @@ private fun getSeedColor(context: Context, darkTheme: Boolean): Int {
 private fun getPredefinedSeedColor(theme: ColorThemeType, darkTheme: Boolean): Int {
     return when (theme) {
         ColorThemeType.CRYOGENIC -> if (darkTheme) CryoPalette.SEED_DARK.toInt() else CryoPalette.SEED_LIGHT.toInt()
-        ColorThemeType.URBAN_ASH -> if (darkTheme) 0xFFC7C6C6.toInt() else 0xFF5E5E5F.toInt()
+        ColorThemeType.APPLE -> 0xFFE8132B.toInt()
         ColorThemeType.VOLCANIC -> 0xFFFF5A1F.toInt()
         ColorThemeType.MARINE -> 0xFF1E7BFF.toInt()
         ColorThemeType.GALAXY -> 0xFF8E5CFF.toInt()

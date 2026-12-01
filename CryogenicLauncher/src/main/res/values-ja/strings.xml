@@ -81,7 +81,6 @@
     <string name="launcher_version_debug_warning">%s のベータ版を使用しています！このバージョンは安定していない可能性があり、主に機能テストや早期アクセス向けです。長期使用は推奨されません。テスト中に問題が発生した場合は、GitHub を通じてご報告ください。できるだけ早く対応いたします。</string>
     <string name="launcher_version_debug_warning_cant_close">この警告は閉じることができません</string>
     <string name="theme_color_dynamic">ダイナミック</string>
-    <string name="theme_color_urban_ash">グラファイト</string>
     <string name="theme_color_picker_title">カラーピッカー</string>
     <string name="theme_color_picker_edit_hex">Hexを編集</string>
     <string name="theme_color_picker_edit_hex_invalid">Hexが無効</string>
@@ -3098,4 +3097,5 @@
     <string name="cryo_hud_bedrock_drop_desc">Bedrock HUD：ホットバーのスロットを長押しすると、Bedrockのようにアイテムを捨て続けます（Q）。</string>
     <string name="cryo_hud_bedrock_drop_interval">間隔</string>
     <string name="cryo_hud_picker_hint">すべてのシステムのHUD：別のシステムのHUDを選ぶとそのシステムに切り替わります。</string>
+    <string name="cryo_theme_apple">リンゴ</string>
 </resources>

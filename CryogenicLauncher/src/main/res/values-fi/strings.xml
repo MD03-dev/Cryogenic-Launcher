@@ -82,7 +82,6 @@
     <string name="launcher_version_debug_warning">Käytät sovelluksen %s testiversiota! Tämä versio voi olla epävakaa, ja se on tarkoitettu lähinnä uusien ominaisuuksien kokeiluun. Sitä ei suositella pitkäaikaiseen käyttöön! Jos kohtaat ongelmia testauksen aikana, ilmoita niistä meille GitHubissa, niin korjaamme ne mahdollisimman pian.</string>
     <string name="launcher_version_debug_warning_cant_close">Tätä varoitusta ei voi sulkea</string>
     <string name="theme_color_dynamic">Dynaaminen</string>
-    <string name="theme_color_urban_ash">Grafiitti</string>
     <string name="theme_color_picker_title">Värinvalitsin</string>
     <string name="theme_color_picker_edit_hex">Muokkaa hex-koodia</string>
     <string name="theme_color_picker_edit_hex_invalid">Virheellinen hex-koodi</string>
@@ -3099,4 +3098,5 @@
     <string name="cryo_hud_bedrock_drop_desc">Bedrock-HUDit: pikapalkin paikan painaminen pohjassa pudottaa esineitä jatkuvasti (Q), kuten Bedrockissa.</string>
     <string name="cryo_hud_bedrock_drop_interval">Väli</string>
     <string name="cryo_hud_picker_hint">Kaikkien järjestelmien HUDit: toisen järjestelmän HUDin valinta vaihtaa siihen.</string>
+    <string name="cryo_theme_apple">Omena</string>
 </resources>

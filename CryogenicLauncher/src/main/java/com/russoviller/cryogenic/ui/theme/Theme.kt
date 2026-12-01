@@ -45,82 +45,6 @@ import com.russoviller.cryogenic.ui.theme.components.activeMaskView
 import com.russoviller.cryogenic.viewmodel.BackgroundViewModel
 import com.russoviller.cryogenic.viewmodel.LocalBackgroundViewModel
 
-private val urbanAshLight = lightColorScheme(
-    primary = primaryLight.urbanAsh,
-    onPrimary = onPrimaryLight.urbanAsh,
-    primaryContainer = primaryContainerLight.urbanAsh,
-    onPrimaryContainer = onPrimaryContainerLight.urbanAsh,
-    secondary = secondaryLight.urbanAsh,
-    onSecondary = onSecondaryLight.urbanAsh,
-    secondaryContainer = secondaryContainerLight.urbanAsh,
-    onSecondaryContainer = onSecondaryContainerLight.urbanAsh,
-    tertiary = tertiaryLight.urbanAsh,
-    onTertiary = onTertiaryLight.urbanAsh,
-    tertiaryContainer = tertiaryContainerLight.urbanAsh,
-    onTertiaryContainer = onTertiaryContainerLight.urbanAsh,
-    error = errorLight.urbanAsh,
-    onError = onErrorLight.urbanAsh,
-    errorContainer = errorContainerLight.urbanAsh,
-    onErrorContainer = onErrorContainerLight.urbanAsh,
-    background = backgroundLight.urbanAsh,
-    onBackground = onBackgroundLight.urbanAsh,
-    surface = surfaceLight.urbanAsh,
-    onSurface = onSurfaceLight.urbanAsh,
-    surfaceVariant = surfaceVariantLight.urbanAsh,
-    onSurfaceVariant = onSurfaceVariantLight.urbanAsh,
-    outline = outlineLight.urbanAsh,
-    outlineVariant = outlineVariantLight.urbanAsh,
-    scrim = scrimLight.urbanAsh,
-    inverseSurface = inverseSurfaceLight.urbanAsh,
-    inverseOnSurface = inverseOnSurfaceLight.urbanAsh,
-    inversePrimary = inversePrimaryLight.urbanAsh,
-    surfaceDim = surfaceDimLight.urbanAsh,
-    surfaceBright = surfaceBrightLight.urbanAsh,
-    surfaceContainerLowest = surfaceContainerLowestLight.urbanAsh,
-    surfaceContainerLow = surfaceContainerLowLight.urbanAsh,
-    surfaceContainer = surfaceContainerLight.urbanAsh,
-    surfaceContainerHigh = surfaceContainerHighLight.urbanAsh,
-    surfaceContainerHighest = surfaceContainerHighestLight.urbanAsh,
-)
-
-private val urbanAshDark = darkColorScheme(
-    primary = primaryDark.urbanAsh,
-    onPrimary = onPrimaryDark.urbanAsh,
-    primaryContainer = primaryContainerDark.urbanAsh,
-    onPrimaryContainer = onPrimaryContainerDark.urbanAsh,
-    secondary = secondaryDark.urbanAsh,
-    onSecondary = onSecondaryDark.urbanAsh,
-    secondaryContainer = secondaryContainerDark.urbanAsh,
-    onSecondaryContainer = onSecondaryContainerDark.urbanAsh,
-    tertiary = tertiaryDark.urbanAsh,
-    onTertiary = onTertiaryDark.urbanAsh,
-    tertiaryContainer = tertiaryContainerDark.urbanAsh,
-    onTertiaryContainer = onTertiaryContainerDark.urbanAsh,
-    error = errorDark.urbanAsh,
-    onError = onErrorDark.urbanAsh,
-    errorContainer = errorContainerDark.urbanAsh,
-    onErrorContainer = onErrorContainerDark.urbanAsh,
-    background = backgroundDark.urbanAsh,
-    onBackground = onBackgroundDark.urbanAsh,
-    surface = surfaceDark.urbanAsh,
-    onSurface = onSurfaceDark.urbanAsh,
-    surfaceVariant = surfaceVariantDark.urbanAsh,
-    onSurfaceVariant = onSurfaceVariantDark.urbanAsh,
-    outline = outlineDark.urbanAsh,
-    outlineVariant = outlineVariantDark.urbanAsh,
-    scrim = scrimDark.urbanAsh,
-    inverseSurface = inverseSurfaceDark.urbanAsh,
-    inverseOnSurface = inverseOnSurfaceDark.urbanAsh,
-    inversePrimary = inversePrimaryDark.urbanAsh,
-    surfaceDim = surfaceDimDark.urbanAsh,
-    surfaceBright = surfaceBrightDark.urbanAsh,
-    surfaceContainerLowest = surfaceContainerLowestDark.urbanAsh,
-    surfaceContainerLow = surfaceContainerLowDark.urbanAsh,
-    surfaceContainer = surfaceContainerDark.urbanAsh,
-    surfaceContainerHigh = surfaceContainerHighDark.urbanAsh,
-    surfaceContainerHighest = surfaceContainerHighestDark.urbanAsh,
-)
-
 private fun customLight(
     color: Color,
     style: PaletteStyle,
@@ -168,10 +92,43 @@ fun launcherColorScheme(
     customColor: Color,
     customPaletteStyle: PaletteStyle,
     dynamicColor: Boolean = true
+): ColorScheme = separateErrorFromRed(baseLauncherColorScheme(context, colorTheme, darkTheme, customColor, customPaletteStyle, dynamicColor), darkTheme)
+
+/**
+ * Temas vermelhos (Maçã, Vulcânico, personalizado vermelho): a cor de erro do Material também é
+ * vermelha e some no meio do tema. Nesses casos o erro vira âmbar, para avisos continuarem visíveis.
+ */
+private fun separateErrorFromRed(scheme: ColorScheme, darkTheme: Boolean): ColorScheme {
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(scheme.primary.toArgb(), hsv)
+    val red = (hsv[0] <= 22f || hsv[0] >= 335f) && hsv[1] >= 0.35f
+    if (!red) return scheme
+    return if (darkTheme) scheme.copy(
+        error = Color(0xFFFFB74D),
+        onError = Color(0xFF3A2100),
+        errorContainer = Color(0xFF5C3A00),
+        onErrorContainer = Color(0xFFFFDDB3)
+    ) else scheme.copy(
+        error = Color(0xFFB26A00),
+        onError = Color.White,
+        errorContainer = Color(0xFFFFDDB3),
+        onErrorContainer = Color(0xFF2B1700)
+    )
+}
+
+private fun baseLauncherColorScheme(
+    context: android.content.Context,
+    colorTheme: ColorThemeType,
+    darkTheme: Boolean,
+    customColor: Color,
+    customPaletteStyle: PaletteStyle,
+    dynamicColor: Boolean
 ): ColorScheme = when {
     dynamicColor && colorTheme == ColorThemeType.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
         if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     }
+    //Maçã: Fidelity mantém o vermelho do jeito que ele é (Vibrant/TonalSpot puxam para salmão)
+    colorTheme == ColorThemeType.APPLE -> dynamicColorScheme(primary = Color(0xFFE8132B), isDark = darkTheme, style = PaletteStyle.Fidelity)
     colorTheme == ColorThemeType.VOLCANIC -> dynamicColorScheme(primary = Color(0xFFFF5A1F), isDark = darkTheme, style = PaletteStyle.Vibrant)
     colorTheme == ColorThemeType.MARINE -> dynamicColorScheme(primary = Color(0xFF1E7BFF), isDark = darkTheme, style = PaletteStyle.Vibrant)
     colorTheme == ColorThemeType.GALAXY -> dynamicColorScheme(primary = Color(0xFF8E5CFF), isDark = darkTheme, style = PaletteStyle.Vibrant)
@@ -186,13 +143,11 @@ fun launcherColorScheme(
         else customLight(color = Color(0xFF00FF53), style = PaletteStyle.Vibrant)
     darkTheme -> when (colorTheme) {
         ColorThemeType.CRYOGENIC -> cryogenicDark
-        ColorThemeType.URBAN_ASH -> urbanAshDark
         ColorThemeType.CUSTOM -> customDark(color = customColor, style = customPaletteStyle)
         else -> cryogenicDark
     }
     else -> when (colorTheme) {
         ColorThemeType.CRYOGENIC -> cryogenicLight
-        ColorThemeType.URBAN_ASH -> urbanAshLight
         ColorThemeType.CUSTOM -> customLight(color = customColor, style = customPaletteStyle)
         else -> cryogenicLight
     }

@@ -82,7 +82,6 @@
     <string name="launcher_version_debug_warning">أنت تستخدم نسخة تجريبية من %s! قد تكون هذه النسخة غير مستقرة وهي مخصصة أساسًا لتجربة الميزات مبكرًا. لا يُنصح باستخدامها لفترة طويلة! إذا واجهت أي مشكلة أثناء الاختبار، فأبلغنا عنها عبر GitHub وسنعالجها في أقرب وقت.</string>
     <string name="launcher_version_debug_warning_cant_close">لا يمكن إغلاق هذا التحذير</string>
     <string name="theme_color_dynamic">ديناميكي</string>
-    <string name="theme_color_urban_ash">جرافيت</string>
     <string name="theme_color_picker_title">منتقي الألوان</string>
     <string name="theme_color_picker_edit_hex">تعديل رمز Hex</string>
     <string name="theme_color_picker_edit_hex_invalid">رمز Hex غير صالح</string>
@@ -3099,4 +3098,5 @@
     <string name="cryo_hud_bedrock_drop_desc">واجهات Bedrock: الضغط المطول على خانة في الشريط يواصل إسقاط العناصر (Q) كما في Bedrock.</string>
     <string name="cryo_hud_bedrock_drop_interval">الفاصل</string>
     <string name="cryo_hud_picker_hint">واجهات جميع الأنظمة: اختيار واجهة من نظام آخر ينقلك إليه.</string>
+    <string name="cryo_theme_apple">تفاحة</string>
 </resources>

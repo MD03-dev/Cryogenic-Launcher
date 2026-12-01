@@ -81,7 +81,6 @@
     <string name="launcher_version_debug_warning">คุณกำลังใช้ %s รุ่นทดสอบ! รุ่นนี้อาจไม่เสถียรและมีไว้สำหรับทดสอบฟีเจอร์และการเข้าถึงก่อนเป็นหลัก ไม่แนะนำให้ใช้งานระยะยาว! หากพบปัญหาระหว่างการทดสอบ โปรดแจ้งเราผ่าน GitHub แล้วเราจะแก้ไขให้เร็วที่สุด</string>
     <string name="launcher_version_debug_warning_cant_close">ไม่สามารถปิดคำเตือนนี้ได้</string>
     <string name="theme_color_dynamic">ไดนามิก</string>
-    <string name="theme_color_urban_ash">กราไฟต์</string>
     <string name="theme_color_picker_title">ตัวเลือกสี</string>
     <string name="theme_color_picker_edit_hex">แก้ไขค่า Hex</string>
     <string name="theme_color_picker_edit_hex_invalid">ค่า Hex ไม่ถูกต้อง</string>
@@ -3098,4 +3097,5 @@
     <string name="cryo_hud_bedrock_drop_desc">HUD แบบ Bedrock: กดค้างช่องฮอตบาร์จะทิ้งไอเท็มต่อเนื่อง (Q) เหมือน Bedrock</string>
     <string name="cryo_hud_bedrock_drop_interval">ช่วงเวลา</string>
     <string name="cryo_hud_picker_hint">HUD ของทุกระบบ: เลือก HUD จากระบบอื่นจะสลับไปใช้ระบบนั้น</string>
+    <string name="cryo_theme_apple">แอปเปิล</string>
 </resources>

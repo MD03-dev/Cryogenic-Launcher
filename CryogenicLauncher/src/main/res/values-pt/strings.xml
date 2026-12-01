@@ -81,7 +81,6 @@
     <string name="launcher_version_debug_warning">Você está usando uma versão de testes do %s! Está versão não tem garantia de ser estável no longo prazo. Se você encontrar algum problema nesse ambiente de testes, crie uma nova Issue no GitHub e resolveremos o mais rápido que for possível.</string>
     <string name="launcher_version_debug_warning_cant_close">Este aviso não pode ser ignorado</string>
     <string name="theme_color_dynamic">Dinâmico</string>
-    <string name="theme_color_urban_ash">Grafite</string>
     <string name="theme_color_picker_title">Seletor de cores</string>
     <string name="theme_color_picker_edit_hex">Editar Hex</string>
     <string name="theme_color_picker_edit_hex_invalid">Hex Inválido</string>
@@ -3098,4 +3097,5 @@
     <string name="cryo_hud_bedrock_drop_desc">HUDs Bedrock: segurar um espaço da hotbar continua soltando itens (Q), como no Bedrock.</string>
     <string name="cryo_hud_bedrock_drop_interval">Intervalo</string>
     <string name="cryo_hud_picker_hint">HUDs de todos os sistemas: escolher um de outro sistema troca para ele.</string>
+    <string name="cryo_theme_apple">Maçã</string>
 </resources>

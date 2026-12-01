@@ -82,7 +82,6 @@
     <string name="launcher_version_debug_warning">Vous utilisez une version de test de %s ! Cette version peut être instable et sert surtout à tester des fonctions en avant-première. Elle n\'est pas recommandée pour un usage prolongé ! Si vous rencontrez un problème pendant les tests, signalez-le-nous sur GitHub et nous le corrigerons au plus vite.</string>
     <string name="launcher_version_debug_warning_cant_close">Cet avertissement ne peut pas être fermé</string>
     <string name="theme_color_dynamic">Dynamique</string>
-    <string name="theme_color_urban_ash">Graphite</string>
     <string name="theme_color_picker_title">Sélecteur de couleur</string>
     <string name="theme_color_picker_edit_hex">Modifier le code hex</string>
     <string name="theme_color_picker_edit_hex_invalid">Code hex non valide</string>
@@ -3099,4 +3098,5 @@
     <string name="cryo_hud_bedrock_drop_desc">HUD Bedrock : maintenir une case de la barre d\'action continue de lâcher des objets (Q), comme dans Bedrock.</string>
     <string name="cryo_hud_bedrock_drop_interval">Intervalle</string>
     <string name="cryo_hud_picker_hint">HUD de tous les systèmes : en choisir un d\'un autre système bascule vers celui-ci.</string>
+    <string name="cryo_theme_apple">Pomme</string>
 </resources>

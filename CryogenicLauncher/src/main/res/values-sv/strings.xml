@@ -82,7 +82,6 @@
     <string name="launcher_version_debug_warning">Du använder en testversion av %s! Den här versionen kan vara instabil och är främst till för att prova funktioner tidigt. Den rekommenderas inte för långvarig användning! Om du stöter på problem under testningen, rapportera dem till oss via GitHub så åtgärdar vi dem så snart som möjligt.</string>
     <string name="launcher_version_debug_warning_cant_close">Den här varningen kan inte stängas</string>
     <string name="theme_color_dynamic">Dynamisk</string>
-    <string name="theme_color_urban_ash">Grafit</string>
     <string name="theme_color_picker_title">Färgväljare</string>
     <string name="theme_color_picker_edit_hex">Redigera hex</string>
     <string name="theme_color_picker_edit_hex_invalid">Ogiltig hex</string>
@@ -3099,4 +3098,5 @@
     <string name="cryo_hud_bedrock_drop_desc">Bedrock-HUD: håll ett snabbfält för att fortsätta släppa föremål (Q), som i Bedrock.</string>
     <string name="cryo_hud_bedrock_drop_interval">Intervall</string>
     <string name="cryo_hud_picker_hint">HUD från alla system: väljer du en från ett annat system byts systemet.</string>
+    <string name="cryo_theme_apple">Äpple</string>
 </resources>

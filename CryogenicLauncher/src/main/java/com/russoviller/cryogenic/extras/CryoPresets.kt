@@ -65,7 +65,8 @@ data class CryoPreset(
     val backgroundVolume: Int? = null
 ) {
     val themeType: ColorThemeType
-        get() = ColorThemeType.entries.firstOrNull { it.name == theme } ?: ColorThemeType.CRYOGENIC
+        get() = ColorThemeType.entries.firstOrNull { it.name == theme }
+            ?: (if (theme == "URBAN_ASH") ColorThemeType.APPLE else ColorThemeType.CRYOGENIC)
     val palette: PaletteStyle
         get() = PaletteStyle.entries.firstOrNull { it.name == paletteStyle } ?: PaletteStyle.TonalSpot
 }

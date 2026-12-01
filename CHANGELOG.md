@@ -24,6 +24,8 @@ Updates:
   - Swap the home cards (hold and drag)
 - Versions:
   - Version style option (list or cards)
+- Themes:
+  - Apple theme
 - HUDs:
   - HUD system choice (Cryogenic, FCL, PojaRush)
   - FCL and PojaRush HUDs with their own editors
@@ -75,6 +77,9 @@ Adjustments:
   - Clock replaces the account button in the top bar
 - Downloads:
   - New Favorites screen design
+- Themes:
+  - Graphite theme removed
+  - Errors shown in amber on red themes
 - Accounts:
   - New Accounts screen design
   - New Add Account window design

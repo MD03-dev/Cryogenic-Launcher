@@ -81,7 +81,6 @@
     <string name="launcher_version_debug_warning">Du verwendest eine Testversion von %s! Diese Version kann instabil sein und ist hauptsächlich zum Testen von Funktionen und für den frühen Zugriff gedacht. Für die dauerhafte Nutzung wird sie nicht empfohlen! Wenn beim Testen Probleme auftreten, melde sie uns bitte über GitHub, damit wir sie so schnell wie möglich beheben können.</string>
     <string name="launcher_version_debug_warning_cant_close">Diese Warnung kann nicht ausgeblendet werden</string>
     <string name="theme_color_dynamic">Dynamisch</string>
-    <string name="theme_color_urban_ash">Graphit</string>
     <string name="theme_color_picker_title">Farbauswahl</string>
     <string name="theme_color_picker_edit_hex">Hex bearbeiten</string>
     <string name="theme_color_picker_edit_hex_invalid">Ungültiger Hex-Wert</string>
@@ -3098,4 +3097,5 @@
     <string name="cryo_hud_bedrock_drop_desc">Bedrock-HUDs: Hältst du einen Schnellleisten-Platz gedrückt, werden weiter Items fallen gelassen (Q), wie in Bedrock.</string>
     <string name="cryo_hud_bedrock_drop_interval">Intervall</string>
     <string name="cryo_hud_picker_hint">HUDs aller Systeme: Wählst du eins aus einem anderen System, wird dorthin gewechselt.</string>
+    <string name="cryo_theme_apple">Apfel</string>
 </resources>

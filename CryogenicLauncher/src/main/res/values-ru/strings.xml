@@ -81,7 +81,6 @@
     <string name="launcher_version_debug_warning">Вы используете тестовую версию %s! Эта версия может быть нестабильной и предназначена в первую очередь для тестирования функций и раннего доступа. Не рекомендуется для основного использования! Если вы столкнулись с проблемами во время тестирования, пожалуйста, сообщите о них через GitHub, и мы устраним их как можно скорее.</string>
     <string name="launcher_version_debug_warning_cant_close">Это предупреждение нельзя закрыть</string>
     <string name="theme_color_dynamic">Динамическая</string>
-    <string name="theme_color_urban_ash">Графит</string>
     <string name="theme_color_picker_title">Выбор цвета</string>
     <string name="theme_color_picker_edit_hex">Редактировать HEX-код</string>
     <string name="theme_color_picker_edit_hex_invalid">Неверный HEX-код</string>
@@ -3098,4 +3097,5 @@
     <string name="cryo_hud_bedrock_drop_desc">HUD Bedrock: удержание ячейки хотбара продолжает выбрасывать предметы (Q), как в Bedrock.</string>
     <string name="cryo_hud_bedrock_drop_interval">Интервал</string>
     <string name="cryo_hud_picker_hint">HUD всех систем: выбор HUD другой системы переключает на неё.</string>
+    <string name="cryo_theme_apple">Яблоко</string>
 </resources>

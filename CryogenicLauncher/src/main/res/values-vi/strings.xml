@@ -81,7 +81,6 @@
     <string name="launcher_version_debug_warning">Bạn đang xài bản %s thử nghiệm đấy! Nó không ổn định lắm đâu, chỉ để ngắm nghía với test thôi, đừng xài lâu dài nhé. Nếu thấy lỗi, vô GitHub báo bọn mình xử lý.</string>
     <string name="launcher_version_debug_warning_cant_close">Cảnh báo này cố định, không tắt được :P</string>
     <string name="theme_color_dynamic">Động</string>
-    <string name="theme_color_urban_ash">Than chì</string>
     <string name="theme_color_picker_title">Tùy chọn màu</string>
     <string name="theme_color_picker_edit_hex">Sửa mã Hex</string>
     <string name="theme_color_picker_edit_hex_invalid">Hex không hợp lệ</string>
@@ -3098,4 +3097,5 @@
     <string name="cryo_hud_bedrock_drop_desc">HUD Bedrock: giữ một ô thanh công cụ sẽ tiếp tục thả vật phẩm (Q), như bản Bedrock.</string>
     <string name="cryo_hud_bedrock_drop_interval">Khoảng cách</string>
     <string name="cryo_hud_picker_hint">HUD của mọi hệ thống: chọn một HUD của hệ thống khác sẽ chuyển sang hệ thống đó.</string>
+    <string name="cryo_theme_apple">Táo</string>
 </resources>

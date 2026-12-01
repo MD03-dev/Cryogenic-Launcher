@@ -4,7 +4,7 @@
 
 ### A modern, futuristic and gamer-focused Minecraft launcher experience for Android.
 
-**Release:** `r1.7.3` · **Platform:** Android · **Package architecture:** `arm64-v8a / armeabi-v7a`
+**Release:** `r1.8.0` · **Platform:** Android · **Package architecture:** `arm64-v8a / armeabi-v7a`
 
 [RussoViller WebPage](https://russoviller.github.io/RussoViller-WebPage/index.html#inicio)
 
@@ -41,6 +41,12 @@ Its visual identity combines dark panels, translucent surfaces, glowing outlines
 - **Gamepad:** support for wired and Bluetooth controllers, with full button remapping.
 - **Performance options:** high-performance CPU cores (with a dedicated core for the render thread), forced maximum refresh rate and a direct game surface (SurfaceView).
 - **Mod compatibility:** sound for mods that use Java Sound and the Android file picker for mods that open file dialogs.
+- **TikTok Live:** stream the phone screen to TikTok (up to 720p 60 FPS) with microphone and internal audio, live chat in the game, screen lock with a custom PNG and a live preview in the launcher and in game.
+- **Secondary Version:** a second installed version running in a floating window over the game (devices with 12 GB of RAM or more).
+- **HUD systems:** Cryogenic, FCL and PojaRush HUDs, each with its own editor, PNG images on buttons, Zalith 1 / Pojav / Mojo conversion, PojaRush Bedrock HUDs, and switching the HUD system in game.
+- **Launcher Mods (.cmod):** CryoMods that add features to the launcher and act inside the game, with optional sidebar buttons.
+- **Themes:** gradient themes (Cryogenic, Apple, Volcanic, Marine, Galaxy and more), custom colors and Liquid Glass.
+- **Save Settings:** export and import the launcher configuration (.cryoconf), including HUDs.
 - **Settings:** a central area for application options and visual customization.
 
 *Feature availability may depend on the app version, internet access, Android permissions and external services.*
@@ -61,7 +67,7 @@ Cryogenic Launcher was designed around a recognizable visual language:
 
 ### Accounts and customization
 
-The Accounts screen displays the connected account, its status and account-management actions. The wardrobe view includes a character preview, saved skins and customization options.
+The Accounts screen shows the account in use on a pass card and every saved account in a deck, with quick actions. The wardrobe shows the character on a turntable stage with saved skins, capes and a built-in browser for skin sites.
 
 ### Download center
 
@@ -104,6 +110,8 @@ Cryogenic Launcher is not the official Zalith Launcher 2 project and is not affi
 
 The ChunkBase tab uses **[cubiomes](https://github.com/Cubitect/cubiomes)** (MIT License) for biome and structure generation.
 
+Other credits: the TikTok live uses **[RootEncoder](https://github.com/pedroSG94/RootEncoder)** (Apache-2.0); the scroll effect comes from **[Miuix](https://github.com/compose-miuix-ui/miuix)** (Apache-2.0); the FCL HUD system ships the default HUD of **[Fold Craft Launcher](https://github.com/FCL-Team/FoldCraftLauncher)** (GPL-3.0); the PojaRush HUD icon and the PojaRush Bedrock HUD system come from **[PojaRush](https://github.com/WandersTest3/Pojarush_Test3)** by WandersTest3, used with the author's permission.
+
 **References:**
 - [Zalith Launcher 2 — official repository](https://github.com/ZalithLauncher/ZalithLauncher2)
 - [cubiomes — official repository](https://github.com/Cubitect/cubiomes)
@@ -114,9 +122,9 @@ The ChunkBase tab uses **[cubiomes](https://github.com/Cubitect/cubiomes)** (MIT
 | Item | Details |
 |---|---|
 | Application | Cryogenic Launcher |
-| Version | `r1.7.3` |
-| APK filename | `CryogenicLauncher-r1.7.3-arm64-v8a.apk/CryogenicLauncher-r1.7.3-armeabi-v7a.apk` |
-| APK filename (IS) | `CryogenicLauncher-r1.7.3-arm64-v8a-IS.apk/CryogenicLauncher-r1.7.3-armeabi-v7a-IS.apk` |
+| Version | `r1.8.0` |
+| APK filename | `CryogenicLauncher-r1.8.0-arm64-v8a.apk/CryogenicLauncher-r1.8.0-armeabi-v7a.apk` |
+| APK filename (IS) | `CryogenicLauncher-r1.8.0-arm64-v8a-IS.apk/CryogenicLauncher-r1.8.0-armeabi-v7a-IS.apk` |
 | Package architecture | ARM64/ARM32 (`arm64-v8a/armeabi-v7a`) |
 | Platform | Android |
 | Project identity | RussoViller |
@@ -174,7 +182,7 @@ See [`RVCLapk1.0.md`](RVCLapk1.0.md) (**RVCLapk1.1**) for the full terms.
 
 <div align="center">
 
-**Cryogenic Launcher r1.7.3**
+**Cryogenic Launcher r1.8.0**
 
 *Freeze the limits. Play beyond.*
 

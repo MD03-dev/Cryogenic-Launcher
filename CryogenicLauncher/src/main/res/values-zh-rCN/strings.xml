@@ -81,7 +81,6 @@
     <string name="launcher_version_debug_warning">您正在使用测试版的 %s！该版本可能并不稳定，主要是用于功能测试、尝鲜，不建议长期使用这个版本！如果您在测试过程中发现任何问题，请通过 Github 反馈给我们，我们会尽快处理。</string>
     <string name="launcher_version_debug_warning_cant_close">这条警告无法被关闭</string>
     <string name="theme_color_dynamic">动态</string>
-    <string name="theme_color_urban_ash">石墨</string>
     <string name="theme_color_picker_title">颜色选择器</string>
     <string name="theme_color_picker_edit_hex">编辑 Hex</string>
     <string name="theme_color_picker_edit_hex_invalid">无效 Hex</string>
@@ -3098,4 +3097,5 @@
     <string name="cryo_hud_bedrock_drop_desc">Bedrock HUD：按住快捷栏格子会像基岩版一样持续丢弃物品（Q）。</string>
     <string name="cryo_hud_bedrock_drop_interval">间隔</string>
     <string name="cryo_hud_picker_hint">所有系统的 HUD：选择其他系统的 HUD 会切换到该系统。</string>
+    <string name="cryo_theme_apple">苹果</string>
 </resources>

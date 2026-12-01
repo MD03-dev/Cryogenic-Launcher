@@ -33,7 +33,8 @@ data class ColorTheme(
 enum class ColorThemeType {
     DYNAMIC,
     CRYOGENIC,
-    URBAN_ASH,
+    /** Maçã (substitui o antigo Grafite) */
+    APPLE,
     VOLCANIC,
     MARINE,
     GALAXY,

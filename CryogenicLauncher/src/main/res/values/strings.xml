@@ -81,7 +81,6 @@
     <string name="launcher_version_debug_warning">You are using a test version of %s! This version may be unstable and is primarily intended for feature testing and early access. It is not recommended for long-term use! If you encounter any issues during testing, please report them to us via GitHub and we will address them as soon as possible.</string>
     <string name="launcher_version_debug_warning_cant_close">This warning cannot be dismissed</string>
     <string name="theme_color_dynamic">Dynamic</string>
-    <string name="theme_color_urban_ash">Graphite</string>
     <string name="theme_color_picker_title">Color Picker</string>
     <string name="theme_color_picker_edit_hex">Edit Hex</string>
     <string name="theme_color_picker_edit_hex_invalid">Invalid Hex</string>
@@ -3125,4 +3124,5 @@
     <string name="cryo_hud_bedrock_drop_desc">Bedrock HUDs: holding a hotbar slot keeps dropping items (Q), like Bedrock Edition.</string>
     <string name="cryo_hud_bedrock_drop_interval">Drop interval</string>
     <string name="cryo_hud_picker_hint">HUDs of all systems: picking one from another system switches to it.</string>
+    <string name="cryo_theme_apple">Apple</string>
 </resources>

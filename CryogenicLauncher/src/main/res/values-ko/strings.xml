@@ -82,7 +82,6 @@
     <string name="launcher_version_debug_warning">%s의 테스트 버전을 사용하고 있습니다! 이 버전은 불안정할 수 있으며 주로 새 기능을 미리 시험하기 위한 것입니다. 장기간 사용은 권장하지 않습니다! 테스트 중 문제가 생기면 GitHub로 알려 주세요. 최대한 빨리 해결하겠습니다.</string>
     <string name="launcher_version_debug_warning_cant_close">이 경고는 닫을 수 없습니다</string>
     <string name="theme_color_dynamic">다이내믹</string>
-    <string name="theme_color_urban_ash">그래파이트</string>
     <string name="theme_color_picker_title">색상 선택기</string>
     <string name="theme_color_picker_edit_hex">HEX 편집</string>
     <string name="theme_color_picker_edit_hex_invalid">잘못된 HEX 값</string>
@@ -3099,4 +3098,5 @@
     <string name="cryo_hud_bedrock_drop_desc">Bedrock HUD: 핫바 칸을 길게 누르면 Bedrock처럼 아이템을 계속 버립니다(Q).</string>
     <string name="cryo_hud_bedrock_drop_interval">간격</string>
     <string name="cryo_hud_picker_hint">모든 시스템의 HUD: 다른 시스템의 HUD를 고르면 그 시스템으로 전환됩니다.</string>
+    <string name="cryo_theme_apple">사과</string>
 </resources>

@@ -82,7 +82,6 @@
     <string name="launcher_version_debug_warning">Je gebruikt een testversie van %s! Deze versie kan instabiel zijn en is vooral bedoeld om functies vroeg uit te proberen. Niet aanbevolen voor langdurig gebruik! Kom je tijdens het testen problemen tegen, meld ze dan via GitHub en we lossen ze zo snel mogelijk op.</string>
     <string name="launcher_version_debug_warning_cant_close">Deze waarschuwing kan niet worden gesloten</string>
     <string name="theme_color_dynamic">Dynamisch</string>
-    <string name="theme_color_urban_ash">Grafiet</string>
     <string name="theme_color_picker_title">Kleurkiezer</string>
     <string name="theme_color_picker_edit_hex">Hex bewerken</string>
     <string name="theme_color_picker_edit_hex_invalid">Ongeldige hex</string>
@@ -3099,4 +3098,5 @@
     <string name="cryo_hud_bedrock_drop_desc">Bedrock-HUD\'s: een hotbarvak ingedrukt houden blijft items laten vallen (Q), zoals in Bedrock.</string>
     <string name="cryo_hud_bedrock_drop_interval">Interval</string>
     <string name="cryo_hud_picker_hint">HUD\'s van alle systemen: kies je er een van een ander systeem, dan schakel je daarnaar over.</string>
+    <string name="cryo_theme_apple">Appel</string>
 </resources>

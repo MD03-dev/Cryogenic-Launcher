@@ -158,13 +158,15 @@ fun cryoSpecFor(type: ColorThemeType, scheme: ColorScheme, customColor: Color? =
         deep = lerp(scheme.surfaceContainerLowest, Color.Black, 0.55f),
         navy = lerp(scheme.surfaceContainerHigh, Color.Black, 0.35f)
     )
-    ColorThemeType.URBAN_ASH -> CryoSpec(
-        ice = Color(0xFFD0D8E2),
-        iceSoft = Color(0xFF8E9BAD),
-        aurora = Color(0xFFE0C29B),
-        frost = Color(0xFFF2F4F7),
-        deep = Color(0xFF0D0F12),
-        navy = Color(0xFF1D2128)
+    //Maçã: vermelho de maçã vivo; degradê carmim (iceSoft) → vermelho (ice) → rosa-coral (aurora),
+    //fundos vinho bem escuros (o vermelho brilha sem virar marrom) e texto branco levemente rosado
+    ColorThemeType.APPLE -> CryoSpec(
+        ice = Color(0xFFFF3B4E),
+        iceSoft = Color(0xFFC2102B),
+        aurora = Color(0xFFFF9BA3),
+        frost = Color(0xFFFFF1F2),
+        deep = Color(0xFF150307),
+        navy = Color(0xFF330A14)
     )
     ColorThemeType.VOLCANIC -> CryoSpec(
         ice = Color(0xFFFF7A2E),

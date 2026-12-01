@@ -81,7 +81,6 @@
     <string name="launcher_version_debug_warning">%s\'nin test sürümünü kullanıyorsunuz! Bu sürüm kararsız olabilir ve öncelikli olarak özellik testi ve erken erişim amaçlıdır. Uzun süreli kullanım için önerilmez! Herhangi bir sorunla karşılaşırsanız, Lütfen bunları GitHub üzerinden bize bildirin, en kısa sürede yanıtlayalım.</string>
     <string name="launcher_version_debug_warning_cant_close">Bu uyarı kapatılamaz</string>
     <string name="theme_color_dynamic">Dinamik</string>
-    <string name="theme_color_urban_ash">Grafit</string>
     <string name="theme_color_picker_title">Renk Seçici</string>
     <string name="theme_color_picker_edit_hex">Hex Kodunu Düzenle</string>
     <string name="theme_color_picker_edit_hex_invalid">Geçersiz Hex</string>
@@ -3098,4 +3097,5 @@
     <string name="cryo_hud_bedrock_drop_desc">Bedrock HUD\'ları: kısayol çubuğunda bir yuvaya basılı tutmak eşyaları bırakmaya devam eder (Q), Bedrock\'taki gibi.</string>
     <string name="cryo_hud_bedrock_drop_interval">Aralık</string>
     <string name="cryo_hud_picker_hint">Tüm sistemlerin HUD\'ları: başka bir sistemden seçmek o sisteme geçirir.</string>
+    <string name="cryo_theme_apple">Elma</string>
 </resources>
