@@ -58,9 +58,10 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Dois cartões lado a lado que trocam de lugar: segurar um deles (0,35 s) o levanta, arrastar
- * para o outro lado mostra o outro cartão abrindo espaço, e ao soltar ele assenta no lugar novo
- * balançando como gelatina. A ordem escolhida é salva por quem usa ([swapped] / [onSwap]).
+ * Dois cartões lado a lado que trocam de lugar. Segurar um deles (0,35 s) o levanta; ao arrastar,
+ * o outro cartão desliza para o lado oposto acompanhando o dedo (sem saltos); ao soltar, os dois
+ * terminam o caminho suavemente — trocando de lugar se o arraste passou da metade do caminho, ou
+ * voltando se não passou. A ordem escolhida é salva por quem usa ([swapped] / [onSwap]).
  *
  * @param weightFirst peso do cartão [first] (a largura acompanha o cartão quando ele troca de lado)
  */
@@ -88,45 +89,44 @@ fun SwappablePair(
         val sum = (weightFirst + weightSecond).coerceAtLeast(0.001f)
         val widths = floatArrayOf(usable * weightFirst / sum, usable * weightSecond / sum)
 
-        //qual cartão está sendo segurado (-1 = nenhum) e se ele já passou do meio
-        var held by remember { mutableStateOf(-1) }
-        //cartão que acabou de ser solto: a posição base pula para o lugar novo e só o deslocamento anima
-        var settling by remember { mutableStateOf(-1) }
-        var crossed by remember { mutableStateOf(false) }
-        val drag = remember { arrayOf(Animatable(0f), Animatable(0f)) }
-
-        //posições de cada cartão para uma ordem: o que vem primeiro começa em 0
+        //posição de cada cartão para uma ordem: o que vem primeiro começa em 0
         fun slotX(card: Int, order: Boolean): Float {
             val firstCard = if (order) 1 else 0
             return if (card == firstCard) 0f else widths[firstCard] + gapPx
         }
 
-        //ordem mostrada: enquanto arrasta e já passou do meio, o outro cartão abre espaço
-        val shownOrder = if (held >= 0 && crossed) !swapped else swapped
-        //movimento suave, sem passar do ponto
-        val springSpec = tween<Float>(320, easing = FastOutSlowInEasing)
-        val x0 by animateFloatAsState(slotX(0, shownOrder), if (held == 0 || settling == 0) tween(0) else springSpec, label = "x0")
-        val x1 by animateFloatAsState(slotX(1, shownOrder), if (held == 1 || settling == 1) tween(0) else springSpec, label = "x1")
+        //cartão segurado (-1 = nenhum) e se há movimento em andamento (arraste ou assentando)
+        var held by remember { mutableStateOf(-1) }
+        var moving by remember { mutableStateOf(false) }
+        val pos = remember { arrayOf(Animatable(slotX(0, swapped)), Animatable(slotX(1, swapped))) }
+
+        //fora do arraste, cada cartão fica no seu lugar (ex.: tela mudou de largura)
+        LaunchedEffect(swapped, total) {
+            if (!moving) {
+                pos[0].snapTo(slotX(0, swapped))
+                pos[1].snapTo(slotX(1, swapped))
+            }
+        }
+
         val lift0 by animateFloatAsState(if (held == 0) 1f else 0f, tween(220, easing = FastOutSlowInEasing), label = "lift0")
         val lift1 by animateFloatAsState(if (held == 1) 1f else 0f, tween(220, easing = FastOutSlowInEasing), label = "lift1")
+        val settle = tween<Float>(300, easing = FastOutSlowInEasing)
 
         for (card in 0..1) {
-            val x = if (card == 0) x0 else x1
             val lift = if (card == 0) lift0 else lift1
-            val dx = drag[card]
             Box(
                 modifier = Modifier
-                    .zIndex(if (held == card || dx.isRunning) 5f else 0f)
+                    .zIndex(if (held == card) 5f else if (moving) 1f else 0f)
                     //nunca sai da área dos dois cartões
-                    .offset { IntOffset((x + dx.value).coerceIn(0f, (total - widths[card]).coerceAtLeast(0f)).roundToInt(), 0) }
+                    .offset { IntOffset(pos[card].value.coerceIn(0f, (total - widths[card]).coerceAtLeast(0f)).roundToInt(), 0) }
                     .width(with(density) { widths[card].toDp() })
                     .fillMaxHeight()
                     .graphicsLayer {
-                        //levantar: cresce um pouco, sobe e ganha sombra (sem esticar)
-                        val s = 1f + 0.02f * lift
+                        //levantar: cresce um pouco, sobe e ganha sombra
+                        val sc = 1f + 0.02f * lift
                         translationY = -4.dp.toPx() * lift
-                        scaleX = s
-                        scaleY = s
+                        scaleX = sc
+                        scaleY = sc
                         shadowElevation = 18.dp.toPx() * lift
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
                         clip = false
@@ -135,6 +135,7 @@ fun SwappablePair(
                         val slop = viewConfiguration.touchSlop
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                            if (moving) return@awaitEachGesture
                             //segurar parado: assim rolagens e toques nos botões continuam normais
                             var cancelled = false
                             withTimeoutOrNull(350L) {
@@ -147,12 +148,18 @@ fun SwappablePair(
                                 }
                             }
                             if (cancelled) return@awaitEachGesture
-                            held = card
-                            crossed = false
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            val other = 1 - card
                             val order = currentSwapped
-                            val base = slotX(card, order)
-                            var offset = 0f
+                            val from = slotX(card, order)
+                            val to = slotX(card, !order)
+                            val otherFrom = slotX(other, order)
+                            val otherTo = slotX(other, !order)
+                            held = card
+                            moving = true
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            var x = from
+                            var progress = 0f
+                            var passedHalf = false
                             while (true) {
                                 val ev = awaitPointerEvent(PointerEventPass.Initial)
                                 val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
@@ -160,30 +167,32 @@ fun SwappablePair(
                                     ch.consume()
                                     break
                                 }
-                                offset = (offset + ch.positionChange().x).coerceIn(-base, total - widths[card] - base)
+                                x = (x + ch.positionChange().x).coerceIn(0f, (total - widths[card]).coerceAtLeast(0f))
                                 ev.changes.forEach { it.consume() }
-                                scope.launch { drag[card].snapTo(offset) }
-                                //passou do meio da área: o outro cartão abre espaço
-                                val center = base + offset + widths[card] / 2f
-                                val nowCrossed = if (base == 0f) center > total / 2f else center < total / 2f
-                                if (nowCrossed != crossed) {
-                                    crossed = nowCrossed
+                                //quanto do caminho até o outro lado já foi feito (0..1)
+                                progress = if (to == from) 0f else ((x - from) / (to - from)).coerceIn(0f, 1f)
+                                //o outro cartão anda junto, na direção oposta, sem saltos
+                                val eased = progress * progress * (3f - 2f * progress)
+                                val ox = otherFrom + (otherTo - otherFrom) * eased
+                                scope.launch {
+                                    pos[card].snapTo(x)
+                                    pos[other].snapTo(ox)
+                                }
+                                if ((progress > 0.5f) != passedHalf) {
+                                    passedHalf = progress > 0.5f
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 }
                             }
-                            val swap = crossed
-                            val newOrder = if (swap) !order else order
-                            val visual = base + offset
-                            val target = slotX(card, newOrder)
-                            settling = card
+                            val swap = progress > 0.5f
+                            held = -1
                             scope.launch {
-                                //continua de onde foi solto e assenta no lugar novo, balançando
-                                drag[card].snapTo(visual - target)
-                                held = -1
-                                crossed = false
-                                if (swap) currentOnSwap(newOrder)
-                                drag[card].animateTo(0f, tween(320, easing = FastOutSlowInEasing))
-                                settling = -1
+                                //os dois terminam o caminho juntos e suaves
+                                val a = launch { pos[card].animateTo(if (swap) to else from, settle) }
+                                val b = launch { pos[other].animateTo(if (swap) otherTo else otherFrom, settle) }
+                                a.join()
+                                b.join()
+                                if (swap) currentOnSwap(!order)
+                                moving = false
                             }
                         }
                     }

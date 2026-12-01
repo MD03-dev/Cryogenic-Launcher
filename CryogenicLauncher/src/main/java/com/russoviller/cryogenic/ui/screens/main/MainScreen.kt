@@ -419,7 +419,7 @@ fun MainScreen(
                                     val travel = (rowWidth - size.width).toFloat().coerceAtLeast(0f)
                                     var x = sidebarDragX.value
                                     val sidebarW = size.width.toFloat()
-                                    //a página já vai para o outro lado quando a barra chega perto do destino
+                                    //passou da metade do caminho: ao soltar, troca de lado
                                     var crossed = false
                                     val smooth = androidx.compose.animation.core.tween<Float>(
                                         320, easing = androidx.compose.animation.core.FastOutSlowInEasing
@@ -434,15 +434,15 @@ fun MainScreen(
                                         x = (x + ch.positionChange().x).let { if (sidebarRight) it.coerceIn(-travel, 0f) else it.coerceIn(0f, travel) }
                                         sidebarScope.launch { sidebarDragX.snapTo(x) }
                                         ch.consume()
-                                        val nowCrossed = travel > 0f && kotlin.math.abs(x) > travel / 2f
-                                        if (nowCrossed != crossed) {
-                                            crossed = nowCrossed
-                                            val target = if (!nowCrossed) 0f else if (sidebarRight) sidebarW else -sidebarW
-                                            sidebarScope.launch { contentShift.animateTo(target, smooth) }
-                                        }
+                                        //a página anda junto com a barra, para o lado oposto, sem saltos
+                                        val progress = if (travel > 0f) (kotlin.math.abs(x) / travel).coerceIn(0f, 1f) else 0f
+                                        val eased = progress * progress * (3f - 2f * progress)
+                                        val shift = (if (sidebarRight) sidebarW else -sidebarW) * eased
+                                        sidebarScope.launch { contentShift.snapTo(shift) }
+                                        crossed = progress > 0.5f
                                     }
                                     sidebarDragging = false
-                                    val switch = travel > 0f && kotlin.math.abs(x) > travel / 2f
+                                    val switch = crossed
                                     sidebarScope.launch {
                                         if (switch) {
                                             //a página já está (ou está indo) para o lado novo: a troca de lado não
