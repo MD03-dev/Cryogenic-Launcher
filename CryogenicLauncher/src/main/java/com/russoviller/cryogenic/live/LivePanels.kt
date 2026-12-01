@@ -292,7 +292,7 @@ fun TikTokLivePanel(modifier: Modifier, color: Color, contentColor: Color) {
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         LiveTestingBanner()
-        LiveHeroCard(ui, showPreview = false)
+        LiveHeroCard(ui, showPreview = true)
         LiveActions(ui)
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -451,7 +451,7 @@ private fun LiveTestingBanner() {
     }
 }
 
-/** Cartão principal: prévia (launcher), status, qualidade e espectadores. */
+/** Cartão principal: prévia, status, qualidade e espectadores (launcher e jogo). */
 @Composable
 private fun LiveHeroCard(ui: LiveUi, showPreview: Boolean) {
     val status = LiveClient.status

@@ -61,6 +61,9 @@ class LiveService : Service(), ConnectChecker {
         // 48 kHz: a taxa do próprio aparelho (sem reamostragem do som interno nem da voz do jogo)
         private const val AUDIO_SAMPLE_RATE = 48000
         private const val AUDIO_BITRATE = 128 * 1000
+        /** tempo máximo esperando o servidor RTMP aceitar a live */
+        private const val CONNECT_TIMEOUT_MS = 30_000L
+        private const val LOCAL_PREVIEW = "local"
 
         fun hasMicPermission(context: Context): Boolean =
             ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
@@ -69,6 +72,7 @@ class LiveService : Service(), ConnectChecker {
     private val main = Handler(Looper.getMainLooper())
     private val clients = LinkedHashMap<IBinder, Messenger>()
     private val foregroundClients = HashMap<String, Boolean>()
+    private val clientIds = HashMap<IBinder, String>()
 
     private var config = LiveConfig()
     private var status = LiveStatus.IDLE
@@ -120,7 +124,7 @@ class LiveService : Service(), ConnectChecker {
         override fun handleMessage(msg: Message) {
             val clientId = msg.data?.getString(LiveProtocol.KEY_CLIENT) ?: ""
             when (msg.what) {
-                LiveProtocol.MSG_REGISTER -> msg.replyTo?.let { register(it) }
+                LiveProtocol.MSG_REGISTER -> msg.replyTo?.let { register(it, clientId) }
                 LiveProtocol.MSG_UNREGISTER -> msg.replyTo?.let { unregister(it.binder, clientId) }
                 LiveProtocol.MSG_SET_MIC -> setMic(msg.arg1 == 1)
                 LiveProtocol.MSG_SET_MIC_VOLUME -> setMicVolume(msg.arg1)
@@ -134,6 +138,7 @@ class LiveService : Service(), ConnectChecker {
                 LiveProtocol.MSG_CONFIG_CHANGED -> reloadConfig()
                 LiveProtocol.MSG_RELOAD_CHAT -> if (stream != null) restartChat()
                 LiveProtocol.MSG_VOICE_PCM -> handleVoice(msg)
+                LiveProtocol.MSG_PREVIEW -> handleRemotePreview(clientId, msg.data)
                 else -> super.handleMessage(msg)
             }
         }
@@ -261,21 +266,35 @@ class LiveService : Service(), ConnectChecker {
             if (privacy) s.setGlNeeded(true)
             s.start(config.fullUrl(), mp)
             applyPrivacy()
-            // prévia na tela do launcher (se ela estiver aberta)
-            LivePreview.listener = { surface, pw, ph -> applyPreview(surface, pw, ph) }
+            // prévia na tela do launcher ou no painel da live do jogo (se estiverem abertos)
+            LivePreview.listener = { surface, pw, ph -> setPreviewSource(LOCAL_PREVIEW, surface, pw, ph) }
+            applyBestPreview()
         } catch (t: Throwable) {
             Logger.error(TAG, "Failed to start the live", t)
             fail(getString(R.string.cryo_live_error_start, t.message ?: t.javaClass.simpleName))
             return
         }
+        Logger.info(TAG, "Live started (${config.videoSize().first}x${config.videoSize().second}@${config.fps}, mode=${stream?.mode})")
         restartChat()
         main.removeCallbacks(ticker)
         main.post(ticker)
+        main.removeCallbacks(connectTimeout)
+        main.postDelayed(connectTimeout, CONNECT_TIMEOUT_MS)
         updateFloating()
         broadcastState(force = true)
     }
 
+    /** O servidor da live nunca respondeu: mostra o erro em vez de ficar "Conectando…" para sempre. */
+    private val connectTimeout = Runnable {
+        if (stream != null && status == LiveStatus.CONNECTING) {
+            Logger.warning(TAG, "RTMP: no answer from the server in ${CONNECT_TIMEOUT_MS / 1000}s")
+            fail(getString(R.string.cryo_live_error_connection, "no answer from the server in ${CONNECT_TIMEOUT_MS / 1000} s"))
+        }
+    }
+
     private fun fail(message: String) {
+        Logger.warning(TAG, "Live failed: $message")
+        main.removeCallbacks(connectTimeout)
         error = message
         status = LiveStatus.ERROR
         broadcastState(force = true)
@@ -284,8 +303,11 @@ class LiveService : Service(), ConnectChecker {
 
     private fun stopLive(byUser: Boolean, keepService: Boolean = false, keepError: Boolean = false) {
         userStopped = byUser
+        main.removeCallbacks(connectTimeout)
         val s = stream
         LivePreview.listener = null
+        previewSources.remove(LOCAL_PREVIEW)
+        appliedPreview = null
         previewOn = false
         stream = null
         runCatching { s?.release() }
@@ -324,7 +346,45 @@ class LiveService : Service(), ConnectChecker {
 
     // ---------------------------------------------------------------- controles
 
-    /** Liga/desliga a prévia da transmissão numa superfície da tela do launcher. */
+    private class PreviewSource(val surface: android.view.Surface, val width: Int, val height: Int)
+
+    /** Prévias abertas (launcher = [LOCAL_PREVIEW], jogo = id do processo); a última aberta recebe a imagem. */
+    private val previewSources = LinkedHashMap<String, PreviewSource>()
+    private var appliedPreview: PreviewSource? = null
+
+    private fun setPreviewSource(key: String, surface: android.view.Surface?, w: Int, h: Int) {
+        val old = previewSources.remove(key)
+        if (surface != null && surface.isValid && w > 0 && h > 0) previewSources[key] = PreviewSource(surface, w, h)
+        applyBestPreview()
+        // superfície que veio de outro processo: solta a referência depois que o GL parou de usá-la
+        if (old != null && key != LOCAL_PREVIEW && old.surface !== previewSources[key]?.surface) {
+            main.postDelayed({ runCatching { old.surface.release() } }, 600L)
+        }
+    }
+
+    private fun applyBestPreview() {
+        previewSources.entries.removeAll { !it.value.surface.isValid }
+        val best = previewSources.values.lastOrNull()
+        if (stream == null) return
+        if (best === appliedPreview && (best != null || !previewOn)) return
+        appliedPreview = best
+        applyPreview(best?.surface, best?.width ?: 0, best?.height ?: 0)
+    }
+
+    /** Prévia do painel da live dentro do jogo (superfície de outro processo). */
+    private fun handleRemotePreview(clientId: String, data: Bundle?) {
+        if (clientId.isEmpty()) return
+        val b = data ?: Bundle()
+        b.classLoader = android.view.Surface::class.java.classLoader
+        @Suppress("DEPRECATION")
+        val surface: android.view.Surface? = runCatching {
+            if (Build.VERSION.SDK_INT >= 33) b.getParcelable(LiveProtocol.KEY_SURFACE, android.view.Surface::class.java)
+            else b.getParcelable(LiveProtocol.KEY_SURFACE)
+        }.getOrNull()
+        setPreviewSource(clientId, surface, b.getInt(LiveProtocol.KEY_WIDTH), b.getInt(LiveProtocol.KEY_HEIGHT))
+    }
+
+    /** Liga/desliga a prévia da transmissão numa superfície (launcher ou jogo). */
     private fun applyPreview(surface: android.view.Surface?, w: Int, h: Int) {
         val s = stream ?: return
         runCatching {
@@ -662,11 +722,12 @@ class LiveService : Service(), ConnectChecker {
 
     // ---------------------------------------------------------------- clientes
 
-    private fun register(client: Messenger) {
+    private fun register(client: Messenger, clientId: String) {
         val binder = client.binder
         if (clients.containsKey(binder)) return
         clients[binder] = client
-        runCatching { binder.linkToDeath({ main.post { unregister(binder, null) } }, 0) }
+        if (clientId.isNotEmpty()) clientIds[binder] = clientId
+        runCatching { binder.linkToDeath({ main.post { unregister(binder, clientIds[binder]) } }, 0) }
         try {
             client.send(stateMessage())
             client.send(Message.obtain(null, LiveProtocol.MSG_CHAT_CLEAR))
@@ -678,7 +739,12 @@ class LiveService : Service(), ConnectChecker {
 
     private fun unregister(binder: IBinder, clientId: String?) {
         clients.remove(binder)
-        if (clientId != null) foregroundClients.remove(clientId)
+        clientIds.remove(binder)
+        if (clientId != null) {
+            foregroundClients.remove(clientId)
+            // o jogo fechou com a prévia aberta: para de desenhar nela
+            if (previewSources.containsKey(clientId)) setPreviewSource(clientId, null, 0, 0)
+        }
         // processo do cliente morreu: não sabemos qual id era; recalcula pelo que sobrou
         if (clients.isEmpty()) foregroundClients.clear()
         updateFloating()
@@ -773,6 +839,7 @@ class LiveService : Service(), ConnectChecker {
     // ---------------------------------------------------------------- RTMP (ConnectChecker)
 
     override fun onConnectionStarted(url: String) {
+        Logger.info(TAG, "RTMP: connecting")
         main.post {
             if (status != LiveStatus.RECONNECTING) status = LiveStatus.CONNECTING
             broadcastState(force = true)
@@ -780,6 +847,7 @@ class LiveService : Service(), ConnectChecker {
     }
 
     override fun onConnectionSuccess() {
+        Logger.info(TAG, "RTMP: connected")
         // primeiro quadro completo logo na (re)conexão: quem assiste não espera o próximo quadro-chave
         stream?.requestKeyframe()
         main.post {
@@ -791,6 +859,7 @@ class LiveService : Service(), ConnectChecker {
     }
 
     override fun onConnectionFailed(reason: String) {
+        Logger.warning(TAG, "RTMP: connection failed ($reason)")
         main.post {
             val s = stream ?: return@post
             val retry = runCatching { s.shouldRetry(reason) }.getOrDefault(false)
@@ -815,6 +884,7 @@ class LiveService : Service(), ConnectChecker {
     }
 
     override fun onAuthError() {
+        Logger.warning(TAG, "RTMP: authentication error")
         main.post { fail(getString(R.string.cryo_live_error_auth)) }
     }
 

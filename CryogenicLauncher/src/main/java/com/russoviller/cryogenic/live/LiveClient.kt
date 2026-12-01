@@ -35,6 +35,8 @@ internal object LiveProtocol {
     const val MSG_RELOAD_CHAT = 10
     /** microfone do Voice Chat do jogo (PCM 16 bits mono) */
     const val MSG_VOICE_PCM = 11
+    /** prévia da live numa tela de outro processo (painel da live dentro do jogo) */
+    const val MSG_PREVIEW = 12
 
     // serviço -> cliente
     const val MSG_STATE = 100
@@ -63,6 +65,9 @@ internal object LiveProtocol {
     const val KEY_USERS = "users"
     const val KEY_TEXTS = "texts"
     const val KEY_CLIENT = "client"
+    const val KEY_SURFACE = "surface"
+    const val KEY_WIDTH = "width"
+    const val KEY_HEIGHT = "height"
 }
 
 /**
@@ -136,12 +141,50 @@ object LiveClient {
             service = Messenger(binder)
             send(LiveProtocol.MSG_REGISTER)
             send(LiveProtocol.MSG_FOREGROUND, if (foreground) 1 else 0)
+            // prévia aberta antes da ligação (ou de um serviço novo): manda de novo
+            LivePreview.resendRemote()
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
             service = null
-            applyState(Bundle())
+            serviceGone()
         }
+
+        /**
+         * O serviço da live terminou (fim da live ou erro): o Android marca esta ligação como morta e
+         * ela nunca mais recebe o serviço novo. Sem refazer a ligação, a próxima live começava mas o
+         * painel (launcher e jogo) continuava em "Iniciar live" sem receber nenhum estado.
+         */
+        override fun onBindingDied(name: ComponentName?) {
+            rebind()
+        }
+
+        override fun onNullBinding(name: ComponentName?) {
+            rebind()
+        }
+    }
+
+    /** Serviço sumiu: volta ao estado parado, mas mantém o último erro para o usuário ver. */
+    private fun serviceGone() {
+        val keepError = status == LiveStatus.ERROR
+        val lastError = error
+        applyState(Bundle())
+        voiceService = null
+        voiceTeeWanted = false
+        if (keepError) {
+            status = LiveStatus.ERROR
+            error = lastError
+        }
+    }
+
+    /** Desfaz a ligação morta e liga de novo (sem criar o serviço: conecta na próxima live). */
+    private fun rebind() {
+        val app = appContext ?: return
+        service = null
+        serviceGone()
+        if (bound) runCatching { app.unbindService(connection) }
+        bound = false
+        connect(app)
     }
 
     private fun applyState(b: Bundle) {
@@ -186,9 +229,10 @@ object LiveClient {
         }.getOrDefault(false)
     }
 
-    /** Liga de novo depois que a live foi iniciada (o bind sem auto-create já espera, isso só garante). */
+    /** Liga de novo depois que a live foi iniciada: refaz a ligação se ela não estiver conectada. */
     fun reconnect(context: Context) {
-        if (!bound) connect(context)
+        if (appContext == null) appContext = context.applicationContext
+        if (!bound) connect(context) else if (service == null) rebind()
     }
 
     /** Avisa se alguma tela do app está visível (o botão flutuante só aparece fora do app). */
@@ -218,6 +262,25 @@ object LiveClient {
     }
 
     fun configChanged() = send(LiveProtocol.MSG_CONFIG_CHANGED)
+
+    /** Prévia num processo que não é o do serviço (jogo): a superfície vai para o [LiveService]. */
+    internal fun sendPreview(surface: android.view.Surface?, width: Int, height: Int) {
+        val target = service ?: return
+        try {
+            target.send(Message.obtain(null, LiveProtocol.MSG_PREVIEW).apply {
+                replyTo = incoming
+                data = Bundle().apply {
+                    putString(LiveProtocol.KEY_CLIENT, clientId)
+                    if (surface != null && surface.isValid) putParcelable(LiveProtocol.KEY_SURFACE, surface)
+                    putInt(LiveProtocol.KEY_WIDTH, width)
+                    putInt(LiveProtocol.KEY_HEIGHT, height)
+                }
+            })
+        } catch (e: RemoteException) {
+            service = null
+        } catch (e: RuntimeException) {
+        }
+    }
 
     /** Reabre a página do chat (depois de entrar na conta / resolver a verificação). */
     fun reloadChat() = send(LiveProtocol.MSG_RELOAD_CHAT)

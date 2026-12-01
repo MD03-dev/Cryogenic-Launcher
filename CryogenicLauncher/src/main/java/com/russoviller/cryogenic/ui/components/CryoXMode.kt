@@ -11,6 +11,8 @@ import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.runtime.derivedStateOf
@@ -35,8 +37,6 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
@@ -287,25 +287,49 @@ fun XModeMenu(
             )
         }
 
-        AnimatedVisibility(
-            modifier = Modifier.align(Alignment.Center),
-            visible = visible && expanded != null,
-            enter = fadeIn(tween(200)) + scaleIn(
-                initialScale = 0.18f,
-                transformOrigin = TransformOrigin(if (expandedFromLeft) 0.12f else 0.88f, 0.92f),
-                animationSpec = tween(320)
-            ),
-            exit = fadeOut(tween(160)) + scaleOut(
-                targetScale = 0.2f,
-                transformOrigin = TransformOrigin(if (expandedFromLeft) 0.12f else 0.88f, 0.92f),
-                animationSpec = tween(220)
-            )
-        ) {
-            val button = expanded
-            if (button != null) {
+        //Painéis dos botões das asas: abrem saindo do lado do botão e, ao fechar/voltar, recolhem
+        //para o mesmo lado enquanto o dock volta. O painel fica na tela até o fim da saída (antes ele
+        //sumia na hora e a animação de fechar não aparecia). Um progresso só, lido na fase de camada.
+        var shownPanel by remember { mutableStateOf<XModeButton?>(null) }
+        var shownFromLeft by remember { mutableStateOf(true) }
+        val panelAnim = remember { Animatable(0f) }
+        val panelTarget = if (visible) expanded else null
+        LaunchedEffect(panelTarget) {
+            if (panelTarget != null) {
+                if (shownPanel != null && shownPanel !== panelTarget) {
+                    //troca direta de painel: recolhe o atual rapidinho antes de abrir o outro
+                    panelAnim.animateTo(0f, tween(150, easing = FastOutLinearInEasing))
+                    panelAnim.snapTo(0f)
+                }
+                shownFromLeft = expandedFromLeft
+                shownPanel = panelTarget
+                panelAnim.animateTo(1f, tween(360, easing = FastOutSlowInEasing))
+            } else if (shownPanel != null) {
+                panelAnim.animateTo(0f, tween(230, easing = FastOutLinearInEasing))
+                shownPanel = null
+            }
+        }
+        val panelButton = shownPanel
+        if (panelButton != null) {
+            val fromLeft = shownFromLeft
+            Box(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .graphicsLayer {
+                        val p = panelAnim.value
+                        alpha = (p * 1.7f).coerceIn(0f, 1f)
+                        val scale = 0.72f + 0.28f * p
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = (1f - p) * (if (fromLeft) -36f else 36f) * density
+                        translationY = (1f - p) * 56f * density
+                        transformOrigin = TransformOrigin(if (fromLeft) 0.12f else 0.88f, 0.92f)
+                        compositingStrategy = if (p < 1f) CompositingStrategy.ModulateAlpha else CompositingStrategy.Auto
+                    }
+            ) {
                 CompositionLocalProvider(LocalXModePeek provides { peeking = it }) {
                     XModePanel(
-                        button = button,
+                        button = panelButton,
                         peeking = peeking,
                         onClose = { expanded = null }
                     )

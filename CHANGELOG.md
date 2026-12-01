@@ -17,7 +17,7 @@ Updates:
   - Sidebar on the right side (hold and drag)
 - Settings:
   - Launcher tab
-  - CurseForge API key
+  - CurseForge API key (faster CurseForge page, downloads count for the authors)
 - Downloads:
   - Optimization tab
 - Home:
@@ -40,7 +40,7 @@ Updates:
   - Direct live chat connection (optional Euler Stream key)
   - Direct screen encoding (lighter on the game)
   - Automatic bitrate on weak connections
-  - Live preview on the TikTok Live screen
+  - Live preview (TikTok Live screen and in-game Live Panel)
   - Voice Chat voice on the live
   - Live microphone choice (phone, Bluetooth, wired)
 
@@ -49,6 +49,7 @@ Adjustments:
   - Built-in Java updated (8u482, 17.0.21.1, 21.0.13.1, 25.0.5.1)
 - In-game menu:
   - New CRYO-MODE menu opening animation
+  - Open and close animations for CRYO-MODE menus
   - Lighter CRYO-MODE menu
 - HUDs:
   - Redesigned HUD menu
@@ -69,8 +70,6 @@ Adjustments:
   - Sidebar pages replace the More button
   - Smoother page transitions (standard and Liquid Glass)
 - Downloads:
-  - Faster CurseForge page with an API key
-  - CurseForge downloads count for the authors with an API key
   - New Favorites screen design
 - Accounts:
   - New Accounts screen design
