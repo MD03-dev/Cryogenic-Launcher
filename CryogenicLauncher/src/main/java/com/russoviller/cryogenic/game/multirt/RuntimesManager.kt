@@ -167,7 +167,56 @@ object RuntimesManager {
      */
     fun isRuntimeComplete(name: String): Boolean {
         val dir = RUNTIME_FOLDER.child(name)
-        return dir.child("bin", "java").exists() || dir.child("jre", "bin", "java").exists()
+        val hasJava = dir.child("bin", "java").exists() || dir.child("jre", "bin", "java").exists()
+        //sem o java.security o Java 24+ nem inicia ("Error loading java.security file")
+        return hasJava && hasSecurityConfig(name)
+    }
+
+    /** Onde fica o java.security do runtime (conf/ no Java 9+, lib/security no Java 8). */
+    private fun securityConfigCandidates(name: String): List<File> {
+        val dir = RUNTIME_FOLDER.child(name)
+        return listOf(
+            dir.child("conf", "security", "java.security"),
+            dir.child("lib", "security", "java.security"),
+            dir.child("jre", "lib", "security", "java.security")
+        )
+    }
+
+    /** O runtime tem o arquivo de configuração de segurança (java.security) legível? */
+    fun hasSecurityConfig(name: String): Boolean =
+        securityConfigCandidates(name).any { it.isFile && it.length() > 0 && it.canRead() }
+
+    /**
+     * Restaura as configurações (conf/ e lib/security) de um runtime interno a partir do
+     * universal.tar.xz do APK, sem reinstalar o runtime inteiro.
+     * @return quantos arquivos foram restaurados (0 = nada a restaurar ou runtime não interno)
+     */
+    @Throws(IOException::class)
+    fun repairRuntimeConfig(context: android.content.Context, name: String): Int {
+        val jre = Jre.entries.firstOrNull { it.jreName == name } ?: return 0
+        val dest = RUNTIME_FOLDER.child(name)
+        if (!dest.isDirectory) return 0
+        var restored = 0
+        val buffer = ByteArray(8192)
+        context.assets.open(jre.jrePath + "/universal.tar.xz").use { raw ->
+            TarArchiveInputStream(XZCompressorInputStream(BufferedInputStream(raw, 64 * 1024))).use { tarIn ->
+                generateSequence { tarIn.nextEntry }.forEach { entry ->
+                    val entryName = entry.name.removePrefix("./")
+                    val isConfig = entryName.startsWith("conf/") || entryName.startsWith("lib/security/") ||
+                        entryName.startsWith("jre/lib/security/")
+                    if (!isConfig || entry.isDirectory || entry.isSymbolicLink) return@forEach
+                    val target = File(dest, entryName)
+                    if (target.isFile && target.length() == entry.size && target.canRead()) return@forEach
+                    target.ensureParentDirectory()
+                    if (target.exists()) target.delete()
+                    FileOutputStream(target).use { os -> IOUtils.copyLarge(tarIn, os, buffer) }
+                    target.setReadable(true, false)
+                    restored++
+                }
+            }
+        }
+        if (restored > 0) Logger.info(TAG, "Runtime $name: restored $restored configuration file(s)")
+        return restored
     }
 
     @Throws(IOException::class)

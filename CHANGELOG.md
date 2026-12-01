@@ -1,3 +1,13 @@
+# ❄️ Cryogenic Launcher — r1.8.0 - HOTFIX
+
+Adjustments:
+- Liquid Glass:
+  - Wave animation when turning on Liquid Glass without the cutscene
+
+Fixes:
+- Java:
+  - Java 25 games not starting ("Error loading java.security file")
+
 # ❄️ Cryogenic Launcher — r1.8.0
 
 Updates:

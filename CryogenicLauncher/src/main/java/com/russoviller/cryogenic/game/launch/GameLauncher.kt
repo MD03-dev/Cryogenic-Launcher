@@ -320,6 +320,17 @@ class GameLauncher(
 
         //初始化运行环境
         this.runtime = runtime
+        //java.security: o Java 24+ (Internal-25) não inicia sem ele ("Error loading java.security file").
+        //Runtime interno sem o arquivo: restaura as configurações do APK antes de abrir o jogo
+        if (!RuntimesManager.hasSecurityConfig(runtime.name)) {
+            val restored = runCatching { RuntimesManager.repairRuntimeConfig(activity, runtime.name) }
+                .onFailure { appendInfo("Java security config: repair failed (${it.message})") }
+                .getOrDefault(0)
+            appendInfo(
+                if (RuntimesManager.hasSecurityConfig(runtime.name)) "Java security config: restored $restored file(s) into ${runtime.name}"
+                else "Java security config: MISSING in ${runtime.name} (reinstall this Java runtime)"
+            )
+        }
         //javax.sound (mods que tocam áudio por Clip/SourceDataLine) depende do libjsound no runtime
         runCatching { RuntimesManager.ensureJsound(runtime) }
             .onSuccess { if (it) appendInfo("Java Sound: libjsound.so installed into runtime ${runtime.name}") }

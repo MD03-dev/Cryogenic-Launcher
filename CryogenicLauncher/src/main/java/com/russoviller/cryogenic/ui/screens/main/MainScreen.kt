@@ -333,7 +333,8 @@ fun MainScreen(
                 //onda de vidro da cutscene do Liquid Glass passando pela interface (Android 13+)
                 .cryoShockwave(
                     radiusFraction = { com.russoviller.cryogenic.ui.components.CryoInterface2.revealFraction() },
-                    amplitude = { com.russoviller.cryogenic.ui.components.CryoInterface2.waveAmplitude() }
+                    amplitude = { com.russoviller.cryogenic.ui.components.CryoInterface2.waveAmplitude() },
+                    centerInWindow = { com.russoviller.cryogenic.ui.components.CryoInterface2.waveCenter() }
                 ),
             color = Color.Transparent,
             contentColor = onBackgroundColor()
@@ -650,6 +651,8 @@ fun MainScreen(
 
         //Cutscene da Interface 2.0: por cima de qualquer tela do Launcher
         com.russoviller.cryogenic.ui.components.Interface2Cutscene(modifier = Modifier.fillMaxSize())
+        //Liquid Glass sem cutscene: a interface vira vidro numa onda que sai do botão
+        com.russoviller.cryogenic.ui.components.Interface2Morph(modifier = Modifier.fillMaxSize())
 
         com.russoviller.cryogenic.sponsor.CryoSponsorsHost(
             onSupport = {

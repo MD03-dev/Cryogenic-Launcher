@@ -45,6 +45,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -79,6 +84,65 @@ object CryoInterface2 {
 
     val enabled: Boolean get() = AllSettings.cryoInterface2.state
 
+    // ------------------------------------------------ transformação sem cutscene
+    /** Interface antiga (foto da tela) sendo transformada em Liquid Glass pela onda. */
+    var morphing by mutableStateOf(false)
+        private set
+    internal var morphSnapshot: androidx.compose.ui.graphics.ImageBitmap? = null
+    private var morphBitmap: android.graphics.Bitmap? = null
+    /** Ponto de partida da onda (centro do botão), na janela. */
+    internal var morphOrigin: Offset = Offset.Zero
+    /** Progresso da onda (0..1), lido só na hora de desenhar. */
+    internal val morph = mutableFloatStateOf(0f)
+    /** Distância até o canto mais longe, em fração do maior lado da janela. */
+    internal var morphReach = 1.2f
+    internal var morphMaxDim = 1f
+
+    /** Raio da onda (px na janela) para um progresso. */
+    internal fun morphRadius(p: Float = morph.floatValue): Float = easeOut(p) * morphReach * morphMaxDim
+
+    /**
+     * Liga o Liquid Glass sem cutscene: tira uma foto da tela, troca a interface na hora e a foto
+     * vai sumindo numa onda que sai do botão e transforma tudo em Liquid Glass por onde passa.
+     */
+    internal fun startMorph(activity: android.app.Activity, originInWindow: Offset, scope: kotlinx.coroutines.CoroutineScope) {
+        if (playing || morphing || AllSettings.cryoInterface2.getValue()) return
+        scope.launch {
+            val bmp = captureWindow(activity)
+            if (bmp == null) {
+                AllSettings.cryoInterface2.save(true)
+                return@launch
+            }
+            val w = bmp.width.toFloat()
+            val h = bmp.height.toFloat()
+            val far = maxOf(
+                originInWindow.getDistance(),
+                (originInWindow - Offset(w, 0f)).getDistance(),
+                (originInWindow - Offset(0f, h)).getDistance(),
+                (originInWindow - Offset(w, h)).getDistance()
+            )
+            morphMaxDim = maxOf(w, h)
+            morphReach = far / morphMaxDim * 1.12f + 0.05f
+            morphBitmap = bmp
+            morphSnapshot = bmp.asImageBitmap()
+            morphOrigin = originInWindow
+            morph.floatValue = 0f
+            morphing = true
+            AllSettings.cryoInterface2.save(true)
+        }
+    }
+
+    internal fun endMorph() {
+        morphing = false
+        morphSnapshot = null
+        morph.floatValue = 0f
+        morphBitmap?.let { b -> android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ b.recycle() }, 300L) }
+        morphBitmap = null
+    }
+
+    /** Centro da onda de vidro na janela durante a transformação (null = centro da tela). */
+    fun waveCenter(): Offset? = if (morphing) morphOrigin else null
+
     /** Fator do som dos wallpapers (0..1): abaixa junto com a tela escurecendo e volta no fim. */
     val audioScale = mutableFloatStateOf(1f)
 
@@ -90,6 +154,7 @@ object CryoInterface2 {
      * aparece por um círculo que cresce do centro (e a onda de vidro corre na borda dele).
      */
     fun revealFraction(): Float {
+        if (morphing) return morphRadius() / morphMaxDim
         if (!playing) return 0f
         val p = time.floatValue - T_BOOM - 0.35f
         if (p <= 0f) return 0f
@@ -100,6 +165,10 @@ object CryoInterface2 {
 
     /** Força da onda de vidro sobre a interface (0 quando parada). */
     fun waveAmplitude(): Float {
+        if (morphing) {
+            val p = morph.floatValue
+            return (p / 0.08f).coerceIn(0f, 1f) * (1f - p).coerceIn(0f, 1f) * 0.85f
+        }
         if (!playing) return 0f
         val p = time.floatValue - T_BOOM - 0.35f
         if (p <= 0f || p >= 2.5f) return 0f
@@ -142,9 +211,19 @@ fun Interface2Button(modifier: Modifier = Modifier) {
     val hint = stringResource(R.string.cryo_ui2_hold_hint)
     val offText = stringResource(R.string.cryo_ui2_off_toast)
     val on = CryoInterface2.enabled
+    var center by remember { mutableStateOf(Offset.Zero) }
+    //liga: sem cutscene, a onda sai deste botão
+    fun activate() {
+        val activity = context.findActivity()
+        if (!AllSettings.cryoInterface2.getValue() && AllSettings.cryoLiquidSkipCutscene.getValue() &&
+            activity != null && android.os.Build.VERSION.SDK_INT >= 26
+        ) CryoInterface2.startMorph(activity, center, scope)
+        else CryoInterface2.toggle()
+    }
     Row(
         modifier = modifier
             .height(38.dp)
+            .onGloballyPositioned { center = it.boundsInWindow().center }
             .then(if (on) Modifier.cryoGlow(19.dp, selected = true, strength = 0.8f) else Modifier)
             .cryoGlass(shape = cryoGlassShape(19.dp), glow = false, cornerRadius = 19.dp, selected = on)
             .drawWithContent {
@@ -185,7 +264,7 @@ fun Interface2Button(modifier: Modifier = Modifier) {
                         //sem tempo de pressionar: um toque liga
                         if (waitForUpOrCancellation() != null) {
                             hapticConfirm(view)
-                            CryoInterface2.toggle()
+                            activate()
                         }
                         return@awaitEachGesture
                     }
@@ -202,7 +281,7 @@ fun Interface2Button(modifier: Modifier = Modifier) {
                         }
                         completed = true
                         hapticConfirm(view)
-                        CryoInterface2.toggle()
+                        activate()
                         progress.snapTo(0f)
                     }
                     waitForUpOrCancellation()
@@ -239,6 +318,107 @@ fun Interface2Button(modifier: Modifier = Modifier) {
             color = Color.White,
             maxLines = 1
         )
+    }
+}
+
+private tailrec fun android.content.Context.findActivity(): android.app.Activity? = when (this) {
+    is android.app.Activity -> this
+    is android.content.ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+/** Foto exata da janela (inclui vídeo do wallpaper e efeitos), pelo PixelCopy. */
+private suspend fun captureWindow(activity: android.app.Activity): android.graphics.Bitmap? {
+    if (android.os.Build.VERSION.SDK_INT < 26) return null
+    val view = activity.window?.decorView ?: return null
+    if (view.width <= 0 || view.height <= 0) return null
+    val bmp = runCatching { android.graphics.Bitmap.createBitmap(view.width, view.height, android.graphics.Bitmap.Config.ARGB_8888) }
+        .getOrNull() ?: return null
+    return kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+        runCatching {
+            android.view.PixelCopy.request(activity.window, bmp, { result ->
+                if (result == android.view.PixelCopy.SUCCESS) cont.resumeWith(Result.success(bmp)) else {
+                    bmp.recycle()
+                    cont.resumeWith(Result.success(null))
+                }
+            }, android.os.Handler(android.os.Looper.getMainLooper()))
+        }.onFailure {
+            bmp.recycle()
+            cont.resumeWith(Result.success(null))
+        }
+    }
+}
+
+/** Contorno da onda: um círculo com ondulações em várias direções (forma orgânica, não um anel perfeito). */
+private fun morphWavePath(center: Offset, radius: Float, phase: Float, amp: Float): Path = Path().apply {
+    val steps = 120
+    for (i in 0..steps) {
+        val a = i / steps.toFloat() * 6.2832f
+        val wobble = 0.055f * sin(5f * a + phase) + 0.035f * sin(8f * a - phase * 1.7f) + 0.022f * sin(13f * a + phase * 0.6f)
+        val r = (radius * (1f + wobble * amp)).coerceAtLeast(0f)
+        val x = center.x + cos(a) * r
+        val y = center.y + sin(a) * r
+        if (i == 0) moveTo(x, y) else lineTo(x, y)
+    }
+    close()
+}
+
+/**
+ * Transformação em Liquid Glass sem cutscene: a foto da interface antiga fica por cima e vai
+ * sendo "dissolvida" por uma onda multidirecional que sai do botão; na borda da onda corre um
+ * aro de vidro brilhante (e, no Android 13+, a interface nova entorta na passagem). 1,5 s.
+ */
+@Composable
+fun Interface2Morph(modifier: Modifier = Modifier) {
+    if (!CryoInterface2.morphing) return
+    val img = CryoInterface2.morphSnapshot ?: return
+    var pos by remember { mutableStateOf(Offset.Zero) }
+    LaunchedEffect(img) {
+        val start = withFrameNanos { it }
+        val duration = 1500_000_000L
+        while (true) {
+            val now = withFrameNanos { it }
+            val p = ((now - start).toFloat() / duration).coerceIn(0f, 1f)
+            CryoInterface2.morph.floatValue = p
+            if (p >= 1f) break
+        }
+        CryoInterface2.endMorph()
+    }
+    Canvas(modifier = modifier.onGloballyPositioned { pos = it.positionInWindow() }) {
+        val p = CryoInterface2.morph.floatValue
+        val origin = CryoInterface2.morphOrigin - pos
+        val radius = CryoInterface2.morphRadius(p)
+        val phase = p * 9f
+        val amp = 1f - p * 0.4f
+        val hole = morphWavePath(origin, radius, phase, amp)
+        //interface antiga, menos onde a onda já passou
+        clipPath(hole, clipOp = androidx.compose.ui.graphics.ClipOp.Difference) {
+            drawImage(img, topLeft = Offset(-pos.x, -pos.y))
+            //faixa de gelo à frente da onda: a interface antiga começa a virar vidro
+            val band = 64.dp.toPx()
+            drawCircle(
+                brush = Brush.radialGradient(
+                    0f to Color.Transparent,
+                    (radius / (radius + band)).coerceIn(0f, 0.999f) to Color.White.copy(alpha = 0.26f),
+                    1f to Color.Transparent,
+                    center = origin,
+                    radius = radius + band
+                ),
+                radius = radius + band,
+                center = origin
+            )
+        }
+        if (radius > 1f) {
+            //aro de vidro: brilho largo + linha clara + reflexo colorido por dentro
+            val fade = (1f - p).coerceIn(0f, 1f)
+            drawPath(hole, color = CryoGlassColors.Ice.copy(alpha = 0.22f * fade + 0.06f), style = Stroke(width = 26.dp.toPx()))
+            drawPath(hole, color = Color.White.copy(alpha = 0.75f * fade + 0.1f), style = Stroke(width = 3.dp.toPx()))
+            val inner = morphWavePath(origin, (radius - 9.dp.toPx()).coerceAtLeast(0f), phase + 0.8f, amp)
+            drawPath(inner, color = CryoGlassColors.Aurora.copy(alpha = 0.35f * fade), style = Stroke(width = 2.dp.toPx()))
+            //segunda onda, mais fraca, logo atrás
+            val trail = morphWavePath(origin, (radius * 0.72f).coerceAtLeast(0f), -phase, amp * 0.8f)
+            drawPath(trail, color = Color.White.copy(alpha = 0.22f * fade), style = Stroke(width = 1.5.dp.toPx()))
+        }
     }
 }
 

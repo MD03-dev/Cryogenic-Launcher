@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DrawModifierNode
@@ -342,16 +344,30 @@ half4 main(float2 p) {
  * centro e entorta a interface por onde passa, com as cores separadas.
  */
 @androidx.compose.runtime.Composable
-fun Modifier.cryoShockwave(radiusFraction: () -> Float, amplitude: () -> Float): Modifier {
+fun Modifier.cryoShockwave(
+    radiusFraction: () -> Float,
+    amplitude: () -> Float,
+    /** centro da onda na janela (null = centro da tela) */
+    centerInWindow: () -> Offset? = { null }
+): Modifier {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return this
     val shader = androidx.compose.runtime.remember { RuntimeShader(agslSource(SHOCKWAVE_SHADER)) }
-    return this.graphicsLayer {
+    val origin = androidx.compose.runtime.remember { floatArrayOf(0f, 0f) }
+    return this
+        .then(Modifier.onGloballyPositioned { c ->
+            val p = c.positionInWindow()
+            origin[0] = p.x
+            origin[1] = p.y
+        })
+        .graphicsLayer {
         val a = amplitude()
         if (a <= 0.01f || size.minDimension <= 0f) {
             renderEffect = null
             return@graphicsLayer
         }
-        shader.setFloatUniform("uCenter", size.width / 2f, size.height / 2f)
+        val c = centerInWindow()
+        if (c != null) shader.setFloatUniform("uCenter", c.x - origin[0], c.y - origin[1])
+        else shader.setFloatUniform("uCenter", size.width / 2f, size.height / 2f)
         shader.setFloatUniform("uRadius", size.maxDimension * radiusFraction())
         shader.setFloatUniform("uWidth", 46.dp.toPx())
         shader.setFloatUniform("uAmp", a * 14.dp.toPx())
