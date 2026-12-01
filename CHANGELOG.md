@@ -34,7 +34,7 @@ Updates:
   - PNG images on HUD buttons
   - HUDs in Save Settings
   - Switch the HUD system in game
-  - PojaRush Bedrock HUDs (create and import)
+  - PojaRush Bedrock HUDs (create, import and Bedrock buttons in the editor)
   - Bedrock drop for PojaRush Bedrock HUDs
 - Live:
   - TikTok live streaming (up to 720p 60 FPS)

@@ -3098,4 +3098,8 @@
     <string name="cryo_hud_bedrock_drop_interval">間隔</string>
     <string name="cryo_hud_picker_hint">すべてのシステムのHUD：別のシステムのHUDを選ぶとそのシステムに切り替わります。</string>
     <string name="cryo_theme_apple">リンゴ</string>
+    <string name="hude_bedrock">Bedrock</string>
+    <string name="hude_bedrock_title">Bedrockボタン</string>
+    <string name="hude_bedrock_hint">PojaRushのBedrock HUDのボタン。タップすると現在のレイヤーに追加されます。画像はPojaRushの画像フォルダーから読み込まれます。</string>
+    <string name="hude_bedrock_add_all">すべて追加</string>
 </resources>

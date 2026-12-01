@@ -3099,4 +3099,8 @@
     <string name="cryo_hud_bedrock_drop_interval">अंतराल</string>
     <string name="cryo_hud_picker_hint">सभी सिस्टम के HUD: दूसरे सिस्टम का HUD चुनने पर वही सिस्टम चालू हो जाता है।</string>
     <string name="cryo_theme_apple">सेब</string>
+    <string name="hude_bedrock">Bedrock</string>
+    <string name="hude_bedrock_title">Bedrock बटन</string>
+    <string name="hude_bedrock_hint">PojaRush के Bedrock HUD के बटन। मौजूदा लेयर में जोड़ने के लिए किसी पर टैप करें। तस्वीरें PojaRush इमेज फ़ोल्डर से आती हैं।</string>
+    <string name="hude_bedrock_add_all">सभी जोड़ें</string>
 </resources>

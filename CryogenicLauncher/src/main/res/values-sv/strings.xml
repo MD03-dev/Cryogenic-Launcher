@@ -3099,4 +3099,8 @@
     <string name="cryo_hud_bedrock_drop_interval">Intervall</string>
     <string name="cryo_hud_picker_hint">HUD från alla system: väljer du en från ett annat system byts systemet.</string>
     <string name="cryo_theme_apple">Äpple</string>
+    <string name="hude_bedrock">Bedrock</string>
+    <string name="hude_bedrock_title">Bedrock-knappar</string>
+    <string name="hude_bedrock_hint">Knappar från PojaRush Bedrock-HUD. Tryck på en för att lägga till den i aktuellt lager. Bilderna kommer från PojaRush bildmapp.</string>
+    <string name="hude_bedrock_add_all">Lägg till alla</string>
 </resources>

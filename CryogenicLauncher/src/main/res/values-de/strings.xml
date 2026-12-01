@@ -3098,4 +3098,8 @@
     <string name="cryo_hud_bedrock_drop_interval">Intervall</string>
     <string name="cryo_hud_picker_hint">HUDs aller Systeme: Wählst du eins aus einem anderen System, wird dorthin gewechselt.</string>
     <string name="cryo_theme_apple">Apfel</string>
+    <string name="hude_bedrock">Bedrock</string>
+    <string name="hude_bedrock_title">Bedrock-Tasten</string>
+    <string name="hude_bedrock_hint">Tasten des Bedrock-HUDs von PojaRush. Tippe auf eine, um sie zur aktuellen Ebene hinzuzufügen. Bilder kommen aus dem PojaRush-Bildordner.</string>
+    <string name="hude_bedrock_add_all">Alle hinzufügen</string>
 </resources>

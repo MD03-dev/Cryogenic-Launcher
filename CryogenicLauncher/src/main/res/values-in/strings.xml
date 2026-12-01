@@ -3098,4 +3098,8 @@
     <string name="cryo_hud_bedrock_drop_interval">Jeda</string>
     <string name="cryo_hud_picker_hint">HUD dari semua sistem: memilih HUD dari sistem lain akan beralih ke sistem itu.</string>
     <string name="cryo_theme_apple">Apel</string>
+    <string name="hude_bedrock">Bedrock</string>
+    <string name="hude_bedrock_title">Tombol Bedrock</string>
+    <string name="hude_bedrock_hint">Tombol HUD Bedrock dari PojaRush. Ketuk untuk menambahkannya ke lapisan saat ini. Gambar diambil dari folder gambar PojaRush.</string>
+    <string name="hude_bedrock_add_all">Tambah semua</string>
 </resources>

@@ -3125,4 +3125,8 @@
     <string name="cryo_hud_bedrock_drop_interval">Drop interval</string>
     <string name="cryo_hud_picker_hint">HUDs of all systems: picking one from another system switches to it.</string>
     <string name="cryo_theme_apple">Apple</string>
+    <string name="hude_bedrock">Bedrock</string>
+    <string name="hude_bedrock_title">Bedrock buttons</string>
+    <string name="hude_bedrock_hint">Buttons of the PojaRush Bedrock HUD. Tap one to add it to the current layer. Images come from the PojaRush image folder.</string>
+    <string name="hude_bedrock_add_all">Add all</string>
 </resources>

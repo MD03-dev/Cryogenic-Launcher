@@ -3099,4 +3099,8 @@
     <string name="cryo_hud_bedrock_drop_interval">Interval</string>
     <string name="cryo_hud_picker_hint">HUD\'s van alle systemen: kies je er een van een ander systeem, dan schakel je daarnaar over.</string>
     <string name="cryo_theme_apple">Appel</string>
+    <string name="hude_bedrock">Bedrock</string>
+    <string name="hude_bedrock_title">Bedrock-knoppen</string>
+    <string name="hude_bedrock_hint">Knoppen van de Bedrock-HUD van PojaRush. Tik op een knop om hem aan de huidige laag toe te voegen. Afbeeldingen komen uit de PojaRush-afbeeldingenmap.</string>
+    <string name="hude_bedrock_add_all">Alles toevoegen</string>
 </resources>

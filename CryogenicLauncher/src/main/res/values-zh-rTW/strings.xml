@@ -3098,4 +3098,8 @@
     <string name="cryo_hud_bedrock_drop_interval">間隔</string>
     <string name="cryo_hud_picker_hint">所有系統的 HUD：選擇其他系統的 HUD 會切換到該系統。</string>
     <string name="cryo_theme_apple">蘋果</string>
+    <string name="hude_bedrock">Bedrock</string>
+    <string name="hude_bedrock_title">Bedrock 按鈕</string>
+    <string name="hude_bedrock_hint">PojaRush Bedrock HUD 的按鈕。點擊即可加入目前圖層。圖片來自 PojaRush 圖片資料夾。</string>
+    <string name="hude_bedrock_add_all">全部加入</string>
 </resources>

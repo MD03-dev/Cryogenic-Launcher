@@ -3099,4 +3099,8 @@
     <string name="cryo_hud_bedrock_drop_interval">Väli</string>
     <string name="cryo_hud_picker_hint">Kaikkien järjestelmien HUDit: toisen järjestelmän HUDin valinta vaihtaa siihen.</string>
     <string name="cryo_theme_apple">Omena</string>
+    <string name="hude_bedrock">Bedrock</string>
+    <string name="hude_bedrock_title">Bedrock-painikkeet</string>
+    <string name="hude_bedrock_hint">PojaRushin Bedrock-HUDin painikkeet. Napauta lisätäksesi nykyiselle tasolle. Kuvat tulevat PojaRushin kuvakansiosta.</string>
+    <string name="hude_bedrock_add_all">Lisää kaikki</string>
 </resources>

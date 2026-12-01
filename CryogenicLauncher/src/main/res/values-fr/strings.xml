@@ -3099,4 +3099,8 @@
     <string name="cryo_hud_bedrock_drop_interval">Intervalle</string>
     <string name="cryo_hud_picker_hint">HUD de tous les systèmes : en choisir un d\'un autre système bascule vers celui-ci.</string>
     <string name="cryo_theme_apple">Pomme</string>
+    <string name="hude_bedrock">Bedrock</string>
+    <string name="hude_bedrock_title">Boutons Bedrock</string>
+    <string name="hude_bedrock_hint">Boutons du HUD Bedrock de PojaRush. Touchez-en un pour l\'ajouter au calque actuel. Les images viennent du dossier d\'images PojaRush.</string>
+    <string name="hude_bedrock_add_all">Tout ajouter</string>
 </resources>

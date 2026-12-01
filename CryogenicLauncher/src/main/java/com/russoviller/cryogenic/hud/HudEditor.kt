@@ -89,7 +89,7 @@ private sealed interface HudSel {
     data class Stk(val id: String) : HudSel
 }
 
-private enum class HudPanel { NONE, PROPS, LAYERS, INFO }
+private enum class HudPanel { NONE, PROPS, LAYERS, INFO, BEDROCK }
 
 private class HudEditorState(initial: HudLayout) {
     var layout by mutableStateOf(initial)
@@ -271,6 +271,10 @@ fun HudEditor(
                             state.selected = HudSel.Stk(id)
                             state.panel = HudPanel.PROPS
                         }
+                        //botões do sistema de HUD Bedrock do PojaRush (só no esquema PojaRush)
+                        if (scheme == HudScheme.POJARUSH) ToolText("B", stringResource(R.string.hude_bedrock), active = state.panel == HudPanel.BEDROCK) {
+                            state.panel = if (state.panel == HudPanel.BEDROCK) HudPanel.NONE else HudPanel.BEDROCK
+                        }
                         ToolButton(painterResource(R.drawable.ic_cryo_layers), stringResource(if (fcl) R.string.hude_groups else R.string.hude_layers),
                             active = state.panel == HudPanel.LAYERS) {
                             state.panel = if (state.panel == HudPanel.LAYERS) HudPanel.NONE else HudPanel.LAYERS
@@ -375,6 +379,7 @@ fun HudEditor(
                         }
                     }
                     HudPanel.LAYERS -> LayersPanel(state, fcl)
+                    HudPanel.BEDROCK -> BedrockPanel(state)
                     HudPanel.INFO -> InfoPanel(state, onClassicEditor?.let { classic ->
                         {
                             if (!state.dirty || save()) classic()
@@ -1373,4 +1378,105 @@ fun HudEditorDialog(initial: HudLayout, onSave: (HudLayout) -> Boolean, onExit: 
     ) {
         HudEditor(initial, inGame = false, onSave = onSave, onExit = onExit, onClassicEditor = onClassicEditor)
     }
+}
+
+// ---------------------------------------------------------------------- Bedrock (PojaRush)
+
+/** Um botão (ou o joystick) do HUD Bedrock do PojaRush para colocar no HUD aberto. */
+private class BedrockPart(val name: String, val button: HudButton? = null, val stick: HudStick? = null) {
+    val image: String get() = button?.style?.image ?: stick?.style?.image.orEmpty()
+}
+
+/** Nome legível a partir da imagem do botão ("pick_block_pressed" → "Pick block"). */
+private fun bedrockName(image: String, text: String): String {
+    val base = image.replace(Regex("(?i)_?(pressed|prass|prassed)$"), "").replace('_', ' ').trim()
+    val name = base.ifBlank { text }.lowercase().replaceFirstChar { it.uppercase() }
+    return if (text.isNotBlank() && !name.equals(text, true)) "$name · $text" else name
+}
+
+/** Botões do HUD Bedrock padrão do PojaRush (assets/hud/pojarush_bedrock_default.json), sem repetidos. */
+private fun bedrockParts(context: android.content.Context): List<BedrockPart> = runCatching {
+    val text = context.assets.open("hud/pojarush_bedrock_default.json").use { it.readBytes().decodeToString() }
+    val l = PojarushCodec.parse(text, "Bedrock")
+    val seen = HashSet<String>()
+    val buttons = l.buttons.mapNotNull { b ->
+        val key = b.style.image.lowercase() + "|" + b.triggers.flatMap { it.acts }
+        if (!seen.add(key)) null else BedrockPart(bedrockName(b.style.image, b.text), button = b)
+    }
+    buttons + l.sticks.map { BedrockPart(bedrockName(it.style.image.ifBlank { "joystick" }, ""), stick = it) }
+}.getOrDefault(emptyList())
+
+@Composable
+private fun ColumnScope.BedrockPanel(state: HudEditorState) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val parts = remember { bedrockParts(context) }
+    fun layerFor(l: HudLayout): Pair<HudLayout, String> {
+        val id = state.activeLayer.ifBlank { l.layers.firstOrNull()?.id ?: "main" }
+        val withLayer = if (l.layers.any { it.id == id }) l else l.copy(layers = l.layers + HudLayer(id, id))
+        state.activeLayer = id
+        return withLayer to id
+    }
+    fun add(list: List<BedrockPart>) {
+        var lastId: String? = null
+        var stick = false
+        state.edit { l0 ->
+            val (l, layer) = layerFor(l0)
+            val newButtons = list.mapNotNull { p -> p.button?.copy(id = newHudId(), layer = layer, raw = p.button.raw) }
+            val newSticks = list.mapNotNull { p -> p.stick?.copy(id = newHudId(), layer = layer, raw = p.stick.raw) }
+            lastId = newSticks.lastOrNull()?.id?.also { stick = true } ?: newButtons.lastOrNull()?.id
+            l.copy(buttons = l.buttons + newButtons, sticks = l.sticks + newSticks)
+        }
+        lastId?.let { state.selected = if (stick) HudSel.Stk(it) else HudSel.Btn(it) }
+    }
+    Text(stringResource(R.string.hude_bedrock_title), color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
+    Text(stringResource(R.string.hude_bedrock_hint), color = Frost.copy(alpha = 0.7f), fontSize = 11.sp)
+    if (parts.isEmpty()) {
+        Text(stringResource(R.string.control_manage_list_empty), color = Frost, fontSize = 13.sp)
+        return
+    }
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Ice).clickable { add(parts) }.padding(10.dp),
+        horizontalArrangement = Arrangement.Center
+    ) { Text(stringResource(R.string.hude_bedrock_add_all), color = OnIce, fontWeight = FontWeight.Black, fontSize = 13.sp) }
+    parts.forEach { p ->
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0x14FFFFFF))
+                .border(1.dp, Line, RoundedCornerShape(12.dp))
+                .clickable { add(listOf(p)) }
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            val bmp = remember(p.image) { if (p.image.isBlank()) null else HudImages.bitmap(HudScheme.POJARUSH, p.image) }
+            Box(
+                Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x33000000))
+                    .border(1.dp, Line, RoundedCornerShape(10.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (bmp != null) androidx.compose.foundation.Image(bmp, null, Modifier.fillMaxSize().padding(3.dp))
+                else Text(if (p.stick != null) "◎" else p.button?.text?.take(3).orEmpty().ifBlank { "B" }, color = Ice, fontWeight = FontWeight.Black, fontSize = 12.sp, maxLines = 1)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(p.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    if (p.stick != null) stringResource(R.string.hude_add_stick)
+                    else p.button?.triggers?.flatMap { it.acts }?.joinToString(" · ") { a -> bedrockActLabel(a) }.orEmpty(),
+                    color = Frost.copy(alpha = 0.65f), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+            }
+            Text("+", color = Ice, fontWeight = FontWeight.Black, fontSize = 18.sp)
+        }
+    }
+}
+
+private fun bedrockActLabel(a: HudAction): String = when (a) {
+    is HudAction.Key -> HudKeys.byGlfw(a.glfw)?.label ?: "?"
+    is HudAction.Mouse -> when (a.button) { 0 -> "LMB"; 1 -> "RMB"; else -> "MMB" }
+    is HudAction.Scroll -> if (a.up) "Scroll ↑" else "Scroll ↓"
+    HudAction.Keyboard -> "⌨"
+    HudAction.Menu -> "☰"
+    HudAction.MouseMode -> "🖱"
+    HudAction.HideHud -> "◌"
+    is HudAction.Text -> a.text
+    is HudAction.Layer -> "▤"
 }

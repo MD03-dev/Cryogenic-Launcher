@@ -3098,4 +3098,8 @@
     <string name="cryo_hud_bedrock_drop_interval">Aralık</string>
     <string name="cryo_hud_picker_hint">Tüm sistemlerin HUD\'ları: başka bir sistemden seçmek o sisteme geçirir.</string>
     <string name="cryo_theme_apple">Elma</string>
+    <string name="hude_bedrock">Bedrock</string>
+    <string name="hude_bedrock_title">Bedrock düğmeleri</string>
+    <string name="hude_bedrock_hint">PojaRush Bedrock HUD düğmeleri. Geçerli katmana eklemek için birine dokunun. Görseller PojaRush görsel klasöründen gelir.</string>
+    <string name="hude_bedrock_add_all">Tümünü ekle</string>
 </resources>

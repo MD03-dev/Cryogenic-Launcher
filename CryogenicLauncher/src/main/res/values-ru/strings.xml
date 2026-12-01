@@ -3098,4 +3098,8 @@
     <string name="cryo_hud_bedrock_drop_interval">Интервал</string>
     <string name="cryo_hud_picker_hint">HUD всех систем: выбор HUD другой системы переключает на неё.</string>
     <string name="cryo_theme_apple">Яблоко</string>
+    <string name="hude_bedrock">Bedrock</string>
+    <string name="hude_bedrock_title">Кнопки Bedrock</string>
+    <string name="hude_bedrock_hint">Кнопки HUD Bedrock из PojaRush. Нажмите, чтобы добавить на текущий слой. Картинки берутся из папки изображений PojaRush.</string>
+    <string name="hude_bedrock_add_all">Добавить все</string>
 </resources>

@@ -3099,4 +3099,8 @@
     <string name="cryo_hud_bedrock_drop_interval">الفاصل</string>
     <string name="cryo_hud_picker_hint">واجهات جميع الأنظمة: اختيار واجهة من نظام آخر ينقلك إليه.</string>
     <string name="cryo_theme_apple">تفاحة</string>
+    <string name="hude_bedrock">Bedrock</string>
+    <string name="hude_bedrock_title">أزرار Bedrock</string>
+    <string name="hude_bedrock_hint">أزرار واجهة Bedrock من PojaRush. اضغط على زر لإضافته إلى الطبقة الحالية. الصور من مجلد صور PojaRush.</string>
+    <string name="hude_bedrock_add_all">إضافة الكل</string>
 </resources>

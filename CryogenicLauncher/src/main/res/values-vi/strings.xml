@@ -3098,4 +3098,8 @@
     <string name="cryo_hud_bedrock_drop_interval">Khoảng cách</string>
     <string name="cryo_hud_picker_hint">HUD của mọi hệ thống: chọn một HUD của hệ thống khác sẽ chuyển sang hệ thống đó.</string>
     <string name="cryo_theme_apple">Táo</string>
+    <string name="hude_bedrock">Bedrock</string>
+    <string name="hude_bedrock_title">Nút Bedrock</string>
+    <string name="hude_bedrock_hint">Các nút của HUD Bedrock PojaRush. Chạm để thêm vào lớp hiện tại. Hình lấy từ thư mục hình của PojaRush.</string>
+    <string name="hude_bedrock_add_all">Thêm tất cả</string>
 </resources>

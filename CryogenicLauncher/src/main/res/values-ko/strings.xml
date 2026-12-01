@@ -3099,4 +3099,8 @@
     <string name="cryo_hud_bedrock_drop_interval">간격</string>
     <string name="cryo_hud_picker_hint">모든 시스템의 HUD: 다른 시스템의 HUD를 고르면 그 시스템으로 전환됩니다.</string>
     <string name="cryo_theme_apple">사과</string>
+    <string name="hude_bedrock">Bedrock</string>
+    <string name="hude_bedrock_title">Bedrock 버튼</string>
+    <string name="hude_bedrock_hint">PojaRush Bedrock HUD의 버튼입니다. 누르면 현재 레이어에 추가됩니다. 이미지는 PojaRush 이미지 폴더에서 가져옵니다.</string>
+    <string name="hude_bedrock_add_all">모두 추가</string>
 </resources>

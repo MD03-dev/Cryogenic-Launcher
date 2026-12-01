@@ -3099,4 +3099,8 @@
     <string name="cryo_hud_bedrock_drop_interval">Odstęp</string>
     <string name="cryo_hud_picker_hint">HUD-y wszystkich systemów: wybranie HUD-a z innego systemu przełącza na niego.</string>
     <string name="cryo_theme_apple">Jabłko</string>
+    <string name="hude_bedrock">Bedrock</string>
+    <string name="hude_bedrock_title">Przyciski Bedrock</string>
+    <string name="hude_bedrock_hint">Przyciski HUD Bedrock z PojaRush. Dotknij, aby dodać do bieżącej warstwy. Obrazy pochodzą z folderu obrazów PojaRush.</string>
+    <string name="hude_bedrock_add_all">Dodaj wszystkie</string>
 </resources>

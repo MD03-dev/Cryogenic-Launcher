@@ -3099,4 +3099,8 @@
     <string name="cryo_hud_bedrock_drop_interval">Bil</string>
     <string name="cryo_hud_picker_hint">HUD úr öllum kerfum: ef þú velur úr öðru kerfi er skipt yfir í það.</string>
     <string name="cryo_theme_apple">Epli</string>
+    <string name="hude_bedrock">Bedrock</string>
+    <string name="hude_bedrock_title">Bedrock-hnappar</string>
+    <string name="hude_bedrock_hint">Hnappar úr Bedrock HUD PojaRush. Ýttu á einn til að bæta honum við núverandi lag. Myndirnar koma úr myndamöppu PojaRush.</string>
+    <string name="hude_bedrock_add_all">Bæta öllum við</string>
 </resources>
