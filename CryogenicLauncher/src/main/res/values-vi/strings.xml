@@ -3090,4 +3090,12 @@
     <string name="cryo_login_ely_desc">Đăng nhập và skin qua Ely.by</string>
     <string name="cryo_login_server_desc">Thêm máy chủ đăng nhập riêng</string>
     <string name="cryo_login_servers">Máy chủ xác thực</string>
+    <string name="cryo_topbar_time">Giờ</string>
+    <string name="cryo_hud_import_bedrock_short">Nhập Bedrock</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">Hệ thống HUD Bedrock của PojaRush (bởi WandersTest3). Không kèm hình nút: hãy thêm trong trình chỉnh sửa.</string>
+    <string name="cryo_hud_bedrock_drop">Thả kiểu Bedrock</string>
+    <string name="cryo_hud_bedrock_drop_desc">HUD Bedrock: giữ một ô thanh công cụ sẽ tiếp tục thả vật phẩm (Q), như bản Bedrock.</string>
+    <string name="cryo_hud_bedrock_drop_interval">Khoảng cách</string>
+    <string name="cryo_hud_picker_hint">HUD của mọi hệ thống: chọn một HUD của hệ thống khác sẽ chuyển sang hệ thống đó.</string>
 </resources>

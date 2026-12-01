@@ -3091,4 +3091,12 @@
     <string name="cryo_login_ely_desc">Logowanie i skiny przez Ely.by</string>
     <string name="cryo_login_server_desc">Dodaj własny serwer logowania</string>
     <string name="cryo_login_servers">Serwery uwierzytelniania</string>
+    <string name="cryo_topbar_time">Godzina</string>
+    <string name="cryo_hud_import_bedrock_short">Importuj Bedrock</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">System HUD Bedrock z PojaRush (autor WandersTest3). Obrazy przycisków nie są dołączone: dodaj je w edytorze.</string>
+    <string name="cryo_hud_bedrock_drop">Wyrzucanie jak w Bedrock</string>
+    <string name="cryo_hud_bedrock_drop_desc">HUD Bedrock: przytrzymanie slotu paska ciągle wyrzuca przedmioty (Q), jak w Bedrock.</string>
+    <string name="cryo_hud_bedrock_drop_interval">Odstęp</string>
+    <string name="cryo_hud_picker_hint">HUD-y wszystkich systemów: wybranie HUD-a z innego systemu przełącza na niego.</string>
 </resources>

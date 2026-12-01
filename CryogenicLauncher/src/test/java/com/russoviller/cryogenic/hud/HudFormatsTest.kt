@@ -251,4 +251,23 @@ class HudFormatsTest {
 
     @Suppress("unused")
     private fun JsonObject.keysSorted() = keys.sorted()
+
+    @Test
+    fun pojarushBedrockTemplate() {
+        val text = File("src/main/assets/hud/pojarush_bedrock_default.json").readText()
+        assertEquals(HudFormat.POJARUSH, HudDetector.detect(text))
+        val l = PojarushCodec.parse(text, "x")
+        assertTrue(PojarushCodec.isBedrock(l))
+        assertEquals(21, l.buttons.size)
+        assertEquals(1, l.sticks.size)
+        // teclas do Android viram GLFW: T (chat), F5 (câmera), Esc (pausa)
+        val keys = l.buttons.flatMap { b -> b.triggers.flatMap { it.acts } }.filterIsInstance<HudAction.Key>().map { it.glfw }.toSet()
+        assertTrue(keys.containsAll(listOf(84, 294, 256)))
+        // a marca Bedrock fica no arquivo depois de editar e regravar
+        assertTrue(PojarushCodec.isBedrock(PojarushCodec.parse(PojarushCodec.write(l.copy(name = "y")), "y")))
+        // importar como Bedrock marca um HUD PojaRush comum
+        val plain = PojarushCodec.write(HudDefaults.starter(HudScheme.POJARUSH))
+        assertTrue(!PojarushCodec.isBedrock(PojarushCodec.parse(plain, "p")))
+        assertTrue(PojarushCodec.isBedrock(PojarushCodec.parse(PojarushCodec.markBedrock(plain), "p")))
+    }
 }

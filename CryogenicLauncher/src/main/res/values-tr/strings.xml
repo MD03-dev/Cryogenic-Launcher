@@ -3090,4 +3090,12 @@
     <string name="cryo_login_ely_desc">Ely.by ile giriş ve skinler</string>
     <string name="cryo_login_server_desc">Kendi giriş sunucunu ekle</string>
     <string name="cryo_login_servers">Kimlik doğrulama sunucuları</string>
+    <string name="cryo_topbar_time">Saat</string>
+    <string name="cryo_hud_import_bedrock_short">Bedrock içe aktar</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">PojaRush Bedrock HUD sistemi (WandersTest3). Düğme görselleri dahil değil: düzenleyicide ekleyin.</string>
+    <string name="cryo_hud_bedrock_drop">Bedrock tarzı bırakma</string>
+    <string name="cryo_hud_bedrock_drop_desc">Bedrock HUD\'ları: kısayol çubuğunda bir yuvaya basılı tutmak eşyaları bırakmaya devam eder (Q), Bedrock\'taki gibi.</string>
+    <string name="cryo_hud_bedrock_drop_interval">Aralık</string>
+    <string name="cryo_hud_picker_hint">Tüm sistemlerin HUD\'ları: başka bir sistemden seçmek o sisteme geçirir.</string>
 </resources>

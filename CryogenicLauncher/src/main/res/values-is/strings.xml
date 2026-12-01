@@ -3091,4 +3091,12 @@
     <string name="cryo_login_ely_desc">Innskráning og skinn í gegnum Ely.by</string>
     <string name="cryo_login_server_desc">Bættu við eigin innskráningarþjóni</string>
     <string name="cryo_login_servers">Auðkenningarþjónar</string>
+    <string name="cryo_topbar_time">Klukka</string>
+    <string name="cryo_hud_import_bedrock_short">Flytja inn Bedrock</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">Bedrock HUD-kerfi PojaRush (eftir WandersTest3). Myndir hnappanna fylgja ekki: bættu þeim við í ritlinum.</string>
+    <string name="cryo_hud_bedrock_drop">Sleppa eins og í Bedrock</string>
+    <string name="cryo_hud_bedrock_drop_desc">Bedrock HUD: að halda inni reit á flýtistikunni heldur áfram að sleppa hlutum (Q), eins og í Bedrock.</string>
+    <string name="cryo_hud_bedrock_drop_interval">Bil</string>
+    <string name="cryo_hud_picker_hint">HUD úr öllum kerfum: ef þú velur úr öðru kerfi er skipt yfir í það.</string>
 </resources>

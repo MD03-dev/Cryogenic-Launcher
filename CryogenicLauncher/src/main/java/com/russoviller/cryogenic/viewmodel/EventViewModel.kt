@@ -87,7 +87,9 @@ class EventViewModel : ViewModel() {
             /** Esquema de HUD que vai receber os arquivos */
             val scheme: com.russoviller.cryogenic.hud.HudScheme = com.russoviller.cryogenic.hud.HudScheme.CRYOGENIC,
             /** Botão "Converter do Zalith 1 / Pojav / Mojo" */
-            val pojavOnly: Boolean = false
+            val pojavOnly: Boolean = false,
+            /** Botão "Bedrock" do PojaRush: o HUD entra marcado como HUD Bedrock */
+            val bedrock: Boolean = false
         ) : Event
         /** 打开下载插件的链接窗口 */
         data class DownloadPlugins(val link: Links): Event {

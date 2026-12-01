@@ -1,5 +1,7 @@
 package com.russoviller.cryogenic.hud
 
+import kotlin.math.roundToInt
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -260,6 +262,9 @@ fun HudSchemeManager(
     val importHud = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()
     ) { uris -> if (uris.isNotEmpty()) eventViewModel.sendEvent(EventViewModel.Event.ImportControls(uris, scheme)) }
+    val importBedrock = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()
+    ) { uris -> if (uris.isNotEmpty()) eventViewModel.sendEvent(EventViewModel.Event.ImportControls(uris, HudScheme.POJARUSH, bedrock = true)) }
     val importPojav = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()
     ) { uris -> if (uris.isNotEmpty()) eventViewModel.sendEvent(EventViewModel.Event.ImportControls(uris, scheme, pojavOnly = true)) }
@@ -287,6 +292,10 @@ fun HudSchemeManager(
                     if (scheme == HudScheme.CRYOGENIC) com.russoviller.cryogenic.game.control.ControlManager.refresh()
                 }
                 RoundAction(R.drawable.ic_add_box_outlined, stringResource(R.string.control_manage_create_new), accent) { creating = true }
+                //HUDs Bedrock: só no sistema PojaRush
+                if (scheme == HudScheme.POJARUSH) {
+                    ActionPill(stringResource(R.string.cryo_hud_import_bedrock_short), R.drawable.ic_add, accent, filled = false) { importBedrock.launch("*/*") }
+                }
                 Box {
                     ActionPill(stringResource(R.string.generic_import), R.drawable.ic_add, accent, filled = true) { importMenu = true }
                     if (importMenu) ImportPopup(
@@ -324,6 +333,7 @@ fun HudSchemeManager(
                         color = accent, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold
                     )
                     Text(e.name, color = Color.White, fontWeight = FontWeight.Black, fontSize = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (PojarushCodec.isBedrock(layout)) BedrockTag(accent)
                     if (layout != null) {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             InfoChip(stringResource(R.string.control_manage_create_new_author), layout.author.ifBlank { "—" }, accent, Modifier.weight(1f))
@@ -365,6 +375,9 @@ fun HudSchemeManager(
             }
         }
 
+        // ------------------------------------------------ Bedrock (PojaRush)
+        if (scheme == HudScheme.POJARUSH) BedrockDropPanel(accent)
+
         // ------------------------------------------------ todos os HUDs
         when {
             loading && entries.isEmpty() -> Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
@@ -396,9 +409,11 @@ fun HudSchemeManager(
         }
     }
 
-    if (creating) NewHudDialog(scheme, onDismiss = { creating = false }) { name, author, starter ->
+    if (creating) NewHudDialog(scheme, onDismiss = { creating = false }) { name, author, template ->
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            val f = runCatching { HudStore.create(scheme, name, author, starter) }.getOrNull()
+            val f = runCatching { HudStore.create(scheme, name, author, template) }
+                .onFailure { com.russoviller.cryogenic.utils.logging.Logger.warning("HudScreens", "Failed to create HUD", it) }
+                .getOrNull()
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                 if (f != null) focusedName = f.name
             }
@@ -459,6 +474,7 @@ private fun HudCard(
                 Modifier.fillMaxWidth().height(70.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x33FF5252)),
                 contentAlignment = Alignment.Center
             ) { Text("!", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Black, fontSize = 22.sp) }
+            if (PojarushCodec.isBedrock(entry.layout)) BedrockTag(accent, Modifier.align(Alignment.TopEnd).padding(4.dp))
             if (isActive) Text(
                 stringResource(R.string.cryo_hud_active),
                 color = com.russoviller.cryogenic.ui.components.CryoTheme.spec.deep, fontWeight = FontWeight.Black, fontSize = 9.sp,
@@ -563,10 +579,16 @@ private fun DialogBox(accent: Color, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun NewHudDialog(scheme: HudScheme, onDismiss: () -> Unit, onCreate: (String, String, Boolean) -> Unit) {
+private fun NewHudDialog(scheme: HudScheme, onDismiss: () -> Unit, onCreate: (String, String, HudTemplate) -> Unit) {
     var name by remember { mutableStateOf("") }
     var author by remember { mutableStateOf("") }
-    var starter by remember { mutableStateOf(true) }
+    var template by remember { mutableStateOf(HudTemplate.STARTER) }
+    //Bedrock: modelo do sistema de HUD Bedrock do PojaRush (só no esquema PojaRush)
+    val templates = buildList {
+        add(HudTemplate.STARTER to R.string.cryo_hud_template_starter)
+        if (scheme == HudScheme.POJARUSH) add(HudTemplate.BEDROCK to R.string.cryo_hud_template_bedrock)
+        add(HudTemplate.EMPTY to R.string.cryo_hud_template_empty)
+    }
     val accent = scheme.accent
     Dialog(onDismissRequest = onDismiss) {
         DialogBox(accent) {
@@ -583,19 +605,23 @@ private fun NewHudDialog(scheme: HudScheme, onDismiss: () -> Unit, onCreate: (St
             )
             Text(stringResource(R.string.cryo_hud_template), color = Color(0xFFCFEFFF), fontSize = 12.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(true to R.string.cryo_hud_template_starter, false to R.string.cryo_hud_template_empty).forEach { (v, res) ->
-                    val sel = v == starter
+                templates.forEach { (v, res) ->
+                    val sel = v == template
                     Text(
                         stringResource(res), textAlign = TextAlign.Center,
                         color = if (sel) Color(0xFF05101C) else Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp,
                         modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (sel) accent else Color.White.copy(alpha = 0.08f))
-                            .clickable { starter = v }.padding(vertical = 10.dp)
+                            .clickable { template = v }.padding(vertical = 10.dp)
                     )
                 }
             }
+            if (template == HudTemplate.BEDROCK) Text(stringResource(R.string.cryo_hud_template_bedrock_desc), color = Color(0xFFCFEFFF).copy(alpha = 0.75f), fontSize = 11.sp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.generic_cancel), color = Color(0xFFCFEFFF)) }
-                TextButton(onClick = { onCreate(name.trim().ifEmpty { "HUD ${scheme.title}" }, author.trim(), starter) }) {
+                TextButton(onClick = {
+                    val fallback = if (template == HudTemplate.BEDROCK) "Bedrock ${scheme.title}" else "HUD ${scheme.title}"
+                    onCreate(name.trim().ifEmpty { fallback }, author.trim(), template)
+                }) {
                     Text(stringResource(R.string.control_manage_create_new), color = accent, fontWeight = FontWeight.Bold)
                 }
             }
@@ -603,30 +629,67 @@ private fun NewHudDialog(scheme: HudScheme, onDismiss: () -> Unit, onCreate: (St
     }
 }
 
-/** Trocar de HUD dentro do jogo (esquemas FCL / PojaRush). */
+/**
+ * Trocar de HUD dentro do jogo: abas com os três sistemas (Cryogenic, FCL, PojaRush). Escolher um HUD
+ * de outro sistema troca o sistema na hora.
+ */
 @Composable
-fun HudPickerDialog(scheme: HudScheme, current: File?, onPick: (File) -> Unit, onDismiss: () -> Unit) {
-    val entries by HudStore.entries(scheme).collectAsState()
-    LaunchedEffect(scheme) { HudStore.refreshNow(scheme) }
-    val accent = scheme.accent
+fun HudPickerDialog(
+    scheme: HudScheme,
+    current: (HudScheme) -> File?,
+    onPick: (HudScheme, File) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var tab by remember { mutableStateOf(scheme) }
+    val entries by HudStore.entries(tab).collectAsState()
+    val loading by HudStore.isLoading(tab).collectAsState()
+    LaunchedEffect(tab) { HudStore.refreshNow(tab) }
+    val accent = tab.accent
+    val currentFile = remember(tab, scheme) { current(tab) }
     Dialog(onDismissRequest = onDismiss) {
         DialogBox(accent) {
             Text(stringResource(R.string.game_menu_option_replacement_control), color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp)
-            Text(scheme.title, color = accent, fontSize = 11.sp, letterSpacing = 2.sp)
-            Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (entries.isEmpty()) Text(stringResource(R.string.control_manage_list_empty), color = Color(0xFFCFEFFF), fontSize = 13.sp)
-                entries.filter { it.layout != null }.forEach { e ->
-                    val sel = e.file.name == current?.name
+            Text(stringResource(R.string.cryo_hud_picker_hint), color = Color(0xFFCFEFFF).copy(alpha = 0.75f), fontSize = 11.sp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                HudScheme.entries.forEach { s ->
+                    val sel = s == tab
+                    Row(
+                        Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
+                            .background(if (sel) s.accent.copy(alpha = 0.24f) else Color.White.copy(alpha = 0.06f))
+                            .border(if (sel) 2.dp else 1.dp, s.accent.copy(alpha = if (sel) 0.95f else 0.3f), RoundedCornerShape(14.dp))
+                            .clickable { tab = s }
+                            .padding(horizontal = 6.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        SchemeBadge(s, 24.dp, sel)
+                        Column(Modifier.weight(1f)) {
+                            Text(s.title, color = Color.White, fontWeight = FontWeight.Black, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (s == scheme) Text(stringResource(R.string.cryo_hud_active), color = s.accent, fontSize = 9.sp, maxLines = 1)
+                        }
+                    }
+                }
+            }
+            Column(Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val usable = entries.filter { it.layout != null }
+                if (usable.isEmpty()) {
+                    if (loading) Box(Modifier.fillMaxWidth().height(60.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = accent) }
+                    else Text(stringResource(R.string.control_manage_list_empty), color = Color(0xFFCFEFFF), fontSize = 13.sp)
+                }
+                usable.forEach { e ->
+                    val sel = tab == scheme && e.file.name == currentFile?.name
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                             .background(if (sel) accent.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.06f))
                             .border(1.dp, accent.copy(alpha = if (sel) 0.9f else 0.2f), RoundedCornerShape(12.dp))
-                            .clickable { onPick(e.file); onDismiss() }
+                            .clickable { onPick(tab, e.file); onDismiss() }
                             .padding(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(e.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f),
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (PojarushCodec.isBedrock(e.layout)) BedrockTag(accent)
                         if (sel) Text("✓", color = accent, fontWeight = FontWeight.Black)
                     }
                 }
@@ -634,6 +697,58 @@ fun HudPickerDialog(scheme: HudScheme, current: File?, onPick: (File) -> Unit, o
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.generic_close), color = Color(0xFFCFEFFF)) }
             }
+        }
+    }
+}
+
+/** Etiqueta dos HUDs Bedrock do PojaRush. */
+@Composable
+private fun BedrockTag(accent: Color, modifier: Modifier = Modifier) {
+    Text(
+        "BEDROCK",
+        color = com.russoviller.cryogenic.ui.components.CryoTheme.spec.deep, fontWeight = FontWeight.Black, fontSize = 9.sp, letterSpacing = 1.sp,
+        maxLines = 1,
+        modifier = modifier.clip(RoundedCornerShape(50)).background(accent).padding(horizontal = 7.dp, vertical = 2.dp)
+    )
+}
+
+/** Opções dos HUDs Bedrock do PojaRush (só aparece no sistema PojaRush). */
+@Composable
+private fun BedrockDropPanel(accent: Color) {
+    val on = AllSettings.pojarushBedrockDrop.state
+    val ms = AllSettings.pojarushBedrockDropMs.state
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Panel)
+            .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(22.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            BedrockTag(accent)
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.cryo_hud_bedrock_drop), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(stringResource(R.string.cryo_hud_bedrock_drop_desc), color = Color(0xFFCFEFFF).copy(alpha = 0.75f), fontSize = 11.sp)
+            }
+            androidx.compose.material3.Switch(
+                checked = on,
+                onCheckedChange = { AllSettings.pojarushBedrockDrop.save(it) },
+                colors = androidx.compose.material3.SwitchDefaults.colors(
+                    checkedTrackColor = accent,
+                    checkedThumbColor = com.russoviller.cryogenic.ui.components.CryoTheme.spec.deep
+                )
+            )
+        }
+        if (on) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.cryo_hud_bedrock_drop_interval), color = Color(0xFFCFEFFF), fontSize = 12.sp)
+            androidx.compose.material3.Slider(
+                value = ms.toFloat(),
+                onValueChange = { AllSettings.pojarushBedrockDropMs.save(((it / 50f).roundToInt() * 50).coerceIn(50, 600)) },
+                valueRange = 50f..600f,
+                steps = 10,
+                modifier = Modifier.weight(1f),
+                colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = accent, activeTrackColor = accent)
+            )
+            Text("$ms ms", color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
         }
     }
 }

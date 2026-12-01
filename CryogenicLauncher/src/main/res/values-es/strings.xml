@@ -3090,4 +3090,12 @@
     <string name="cryo_login_ely_desc">Inicio de sesión y skins de Ely.by</string>
     <string name="cryo_login_server_desc">Añade tu propio servidor de inicio de sesión</string>
     <string name="cryo_login_servers">Servidores de autenticación</string>
+    <string name="cryo_topbar_time">Hora</string>
+    <string name="cryo_hud_import_bedrock_short">Importar Bedrock</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">Sistema de HUD Bedrock de PojaRush (por WandersTest3). Las imágenes de los botones no vienen incluidas: añádelas en el editor.</string>
+    <string name="cryo_hud_bedrock_drop">Soltar estilo Bedrock</string>
+    <string name="cryo_hud_bedrock_drop_desc">HUDs Bedrock: mantener pulsada una casilla de la barra sigue soltando objetos (Q), como en Bedrock.</string>
+    <string name="cryo_hud_bedrock_drop_interval">Intervalo</string>
+    <string name="cryo_hud_picker_hint">HUDs de todos los sistemas: elegir uno de otro sistema cambia a ese sistema.</string>
 </resources>

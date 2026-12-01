@@ -3090,4 +3090,12 @@
     <string name="cryo_login_ely_desc">Вход и скины через Ely.by</string>
     <string name="cryo_login_server_desc">Добавьте свой сервер входа</string>
     <string name="cryo_login_servers">Серверы авторизации</string>
+    <string name="cryo_topbar_time">Время</string>
+    <string name="cryo_hud_import_bedrock_short">Импорт Bedrock</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">Система HUD Bedrock от PojaRush (автор WandersTest3). Картинки кнопок не входят: добавьте их в редакторе.</string>
+    <string name="cryo_hud_bedrock_drop">Выброс как в Bedrock</string>
+    <string name="cryo_hud_bedrock_drop_desc">HUD Bedrock: удержание ячейки хотбара продолжает выбрасывать предметы (Q), как в Bedrock.</string>
+    <string name="cryo_hud_bedrock_drop_interval">Интервал</string>
+    <string name="cryo_hud_picker_hint">HUD всех систем: выбор HUD другой системы переключает на неё.</string>
 </resources>

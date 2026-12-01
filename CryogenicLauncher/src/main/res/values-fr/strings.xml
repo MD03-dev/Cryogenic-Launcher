@@ -3091,4 +3091,12 @@
     <string name="cryo_login_ely_desc">Connexion et skins via Ely.by</string>
     <string name="cryo_login_server_desc">Ajoutez votre propre serveur de connexion</string>
     <string name="cryo_login_servers">Serveurs d\'authentification</string>
+    <string name="cryo_topbar_time">Heure</string>
+    <string name="cryo_hud_import_bedrock_short">Importer Bedrock</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">Système de HUD Bedrock de PojaRush (par WandersTest3). Les images des boutons ne sont pas incluses : ajoutez-les dans l\'éditeur.</string>
+    <string name="cryo_hud_bedrock_drop">Lâcher façon Bedrock</string>
+    <string name="cryo_hud_bedrock_drop_desc">HUD Bedrock : maintenir une case de la barre d\'action continue de lâcher des objets (Q), comme dans Bedrock.</string>
+    <string name="cryo_hud_bedrock_drop_interval">Intervalle</string>
+    <string name="cryo_hud_picker_hint">HUD de tous les systèmes : en choisir un d\'un autre système bascule vers celui-ci.</string>
 </resources>

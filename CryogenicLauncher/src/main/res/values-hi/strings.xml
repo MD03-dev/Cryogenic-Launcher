@@ -3091,4 +3091,12 @@
     <string name="cryo_login_ely_desc">Ely.by से लॉग इन और स्किन</string>
     <string name="cryo_login_server_desc">अपना लॉग इन सर्वर जोड़ें</string>
     <string name="cryo_login_servers">प्रमाणीकरण सर्वर</string>
+    <string name="cryo_topbar_time">समय</string>
+    <string name="cryo_hud_import_bedrock_short">Bedrock आयात करें</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">PojaRush का Bedrock HUD सिस्टम (WandersTest3 द्वारा)। बटन की तस्वीरें शामिल नहीं हैं: उन्हें एडिटर में जोड़ें।</string>
+    <string name="cryo_hud_bedrock_drop">Bedrock जैसा ड्रॉप</string>
+    <string name="cryo_hud_bedrock_drop_desc">Bedrock HUD: हॉटबार स्लॉट दबाए रखने पर आइटम गिरते रहते हैं (Q), Bedrock की तरह।</string>
+    <string name="cryo_hud_bedrock_drop_interval">अंतराल</string>
+    <string name="cryo_hud_picker_hint">सभी सिस्टम के HUD: दूसरे सिस्टम का HUD चुनने पर वही सिस्टम चालू हो जाता है।</string>
 </resources>

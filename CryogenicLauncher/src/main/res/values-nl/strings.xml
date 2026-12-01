@@ -3091,4 +3091,12 @@
     <string name="cryo_login_ely_desc">Inloggen en skins via Ely.by</string>
     <string name="cryo_login_server_desc">Voeg je eigen inlogserver toe</string>
     <string name="cryo_login_servers">Authenticatieservers</string>
+    <string name="cryo_topbar_time">Tijd</string>
+    <string name="cryo_hud_import_bedrock_short">Bedrock importeren</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">Bedrock-HUD-systeem van PojaRush (door WandersTest3). Knopafbeeldingen zitten er niet bij: voeg ze toe in de editor.</string>
+    <string name="cryo_hud_bedrock_drop">Laten vallen zoals Bedrock</string>
+    <string name="cryo_hud_bedrock_drop_desc">Bedrock-HUD\'s: een hotbarvak ingedrukt houden blijft items laten vallen (Q), zoals in Bedrock.</string>
+    <string name="cryo_hud_bedrock_drop_interval">Interval</string>
+    <string name="cryo_hud_picker_hint">HUD\'s van alle systemen: kies je er een van een ander systeem, dan schakel je daarnaar over.</string>
 </resources>

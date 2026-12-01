@@ -3091,4 +3091,12 @@
     <string name="cryo_login_ely_desc">Inloggning och skins via Ely.by</string>
     <string name="cryo_login_server_desc">Lägg till en egen inloggningsserver</string>
     <string name="cryo_login_servers">Autentiseringsservrar</string>
+    <string name="cryo_topbar_time">Tid</string>
+    <string name="cryo_hud_import_bedrock_short">Importera Bedrock</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">PojaRush Bedrock-HUD-system (av WandersTest3). Knappbilderna ingår inte: lägg till dem i redigeraren.</string>
+    <string name="cryo_hud_bedrock_drop">Släpp som i Bedrock</string>
+    <string name="cryo_hud_bedrock_drop_desc">Bedrock-HUD: håll ett snabbfält för att fortsätta släppa föremål (Q), som i Bedrock.</string>
+    <string name="cryo_hud_bedrock_drop_interval">Intervall</string>
+    <string name="cryo_hud_picker_hint">HUD från alla system: väljer du en från ett annat system byts systemet.</string>
 </resources>

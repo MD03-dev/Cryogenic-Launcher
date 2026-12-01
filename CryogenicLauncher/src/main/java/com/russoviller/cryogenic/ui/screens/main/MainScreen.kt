@@ -676,8 +676,6 @@ private fun <E: TitledNavKey> TopBar(
     idle: Boolean,
     onToggleIdle: () -> Unit,
 ) {
-    val account by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
-
     CompositionLocalProvider(
         LocalContentColor provides contentColor
     ) {
@@ -820,35 +818,61 @@ private fun <E: TitledNavKey> TopBar(
                     maxLines = 1
                 )
             }
-            Row(
-                modifier = Modifier
-                    .height(38.dp)
-                    .cryoGlass(shape = cryoGlassShape(19.dp), glow = false)
-                    .clickable(onClick = toAccountsScreen)
-                    .padding(start = 4.dp, end = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                val current = account
-                if (current != null) {
-                    PlayerFace(account = current, avatarSize = 26.dp)
-                } else {
-                    Icon(
-                        modifier = Modifier.padding(start = 4.dp).size(20.dp),
-                        painter = painterResource(R.drawable.ic_person_outlined),
-                        contentDescription = null
-                    )
-                }
-                Text(
-                    text = current?.username ?: stringResource(R.string.account_add_new_account),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1
-                )
-            }
+            //Hora do aparelho (fuso que o celular segue), no lugar da conta
+            TopBarClock()
             }
             }
         }
+    }
+}
+
+/**
+ * Relógio da barra de cima: hora do aparelho (o mesmo fuso que o celular segue), atualizada a cada
+ * segundo só enquanto a tela está aberta. Só este pedaço recompõe.
+ */
+@Composable
+private fun TopBarClock() {
+    val label = stringResource(R.string.cryo_topbar_time)
+    val formatter = remember { java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss", java.util.Locale.ROOT) }
+    var now by remember { mutableStateOf(java.time.LocalTime.now().format(formatter)) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                now = java.time.LocalTime.now(java.time.ZoneId.systemDefault()).format(formatter)
+                delay(1000L - System.currentTimeMillis() % 1000L)
+            }
+        }
+    }
+    Row(
+        modifier = Modifier
+            .height(38.dp)
+            .cryoGlass(shape = cryoGlassShape(19.dp), glow = false, cornerRadius = 19.dp)
+            .padding(start = 4.dp, end = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .clip(CircleShape)
+                .cryoBackground(cryoGradient()),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                modifier = Modifier.size(17.dp),
+                painter = painterResource(R.drawable.ic_schedule_outlined),
+                contentDescription = null,
+                tint = CryoGlassColors.Deep
+            )
+        }
+        Text(
+            text = "$label: $now",
+            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+            maxLines = 1
+        )
     }
 }
 

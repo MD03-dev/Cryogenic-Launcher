@@ -3090,4 +3090,12 @@
     <string name="cryo_login_ely_desc">Masuk dan skin lewat Ely.by</string>
     <string name="cryo_login_server_desc">Tambahkan server login sendiri</string>
     <string name="cryo_login_servers">Server autentikasi</string>
+    <string name="cryo_topbar_time">Jam</string>
+    <string name="cryo_hud_import_bedrock_short">Impor Bedrock</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">Sistem HUD Bedrock dari PojaRush (oleh WandersTest3). Gambar tombol tidak disertakan: tambahkan di editor.</string>
+    <string name="cryo_hud_bedrock_drop">Jatuhkan gaya Bedrock</string>
+    <string name="cryo_hud_bedrock_drop_desc">HUD Bedrock: menahan slot hotbar terus menjatuhkan item (Q), seperti di Bedrock.</string>
+    <string name="cryo_hud_bedrock_drop_interval">Jeda</string>
+    <string name="cryo_hud_picker_hint">HUD dari semua sistem: memilih HUD dari sistem lain akan beralih ke sistem itu.</string>
 </resources>

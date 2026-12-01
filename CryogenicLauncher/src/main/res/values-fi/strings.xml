@@ -3091,4 +3091,12 @@
     <string name="cryo_login_ely_desc">Kirjautuminen ja skinit Ely.by:n kautta</string>
     <string name="cryo_login_server_desc">Lisää oma kirjautumispalvelin</string>
     <string name="cryo_login_servers">Todennuspalvelimet</string>
+    <string name="cryo_topbar_time">Aika</string>
+    <string name="cryo_hud_import_bedrock_short">Tuo Bedrock</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">PojaRushin Bedrock-HUD-järjestelmä (tekijä WandersTest3). Painikkeiden kuvat eivät sisälly: lisää ne editorissa.</string>
+    <string name="cryo_hud_bedrock_drop">Pudotus kuten Bedrockissa</string>
+    <string name="cryo_hud_bedrock_drop_desc">Bedrock-HUDit: pikapalkin paikan painaminen pohjassa pudottaa esineitä jatkuvasti (Q), kuten Bedrockissa.</string>
+    <string name="cryo_hud_bedrock_drop_interval">Väli</string>
+    <string name="cryo_hud_picker_hint">Kaikkien järjestelmien HUDit: toisen järjestelmän HUDin valinta vaihtaa siihen.</string>
 </resources>

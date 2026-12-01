@@ -5,8 +5,9 @@ import kotlinx.serialization.json.JsonObject
 
 /**
  * Formato de HUD do PojaRush ({"pojarush":1,...}).
- * Implementação própria e independente do formato JSON, só para compatibilidade de arquivos;
- * nenhum código ou layout do PojaRush é incluído no Cryogenic.
+ * Implementação própria e independente do formato JSON, só para compatibilidade de arquivos.
+ * HUDs Bedrock do PojaRush (com permissão do autor, WandersTest3): o mesmo formato com a marca
+ * "bedrock": true; o HUD Bedrock padrão dele vem em assets/hud/pojarush_bedrock_default.json.
  */
 object PojarushCodec : HudCodec {
     override val scheme = HudScheme.POJARUSH
@@ -216,4 +217,15 @@ object PojarushCodec : HudCodec {
         HudLayout(HudScheme.POJARUSH, name, author, "1.0", layers = listOf(HudLayer("main", "main")))
 
     val defaultButtonStyle: HudStyle get() = defaultStyle
+
+    /** HUD Bedrock do PojaRush (marca "bedrock": true no arquivo). */
+    fun isBedrock(layout: HudLayout?): Boolean =
+        layout?.scheme == HudScheme.POJARUSH && layout.raw?.bool("bedrock") == true
+
+    /** Marca o texto de um HUD PojaRush como Bedrock (mantém todo o resto do arquivo). */
+    fun markBedrock(text: String): String {
+        val root = HudJson.parseObject(text)
+        if (root.bool("bedrock")) return text
+        return HudJson.encode(root.with("bedrock" to jp(true)))
+    }
 }

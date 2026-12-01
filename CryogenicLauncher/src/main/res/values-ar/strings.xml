@@ -3091,4 +3091,12 @@
     <string name="cryo_login_ely_desc">تسجيل الدخول والسكنات عبر Ely.by</string>
     <string name="cryo_login_server_desc">أضف خادم تسجيل دخول خاصًا بك</string>
     <string name="cryo_login_servers">خوادم المصادقة</string>
+    <string name="cryo_topbar_time">الوقت</string>
+    <string name="cryo_hud_import_bedrock_short">استيراد Bedrock</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">نظام واجهة Bedrock من PojaRush (بواسطة WandersTest3). صور الأزرار غير مضمنة: أضفها في المحرر.</string>
+    <string name="cryo_hud_bedrock_drop">الإسقاط بأسلوب Bedrock</string>
+    <string name="cryo_hud_bedrock_drop_desc">واجهات Bedrock: الضغط المطول على خانة في الشريط يواصل إسقاط العناصر (Q) كما في Bedrock.</string>
+    <string name="cryo_hud_bedrock_drop_interval">الفاصل</string>
+    <string name="cryo_hud_picker_hint">واجهات جميع الأنظمة: اختيار واجهة من نظام آخر ينقلك إليه.</string>
 </resources>

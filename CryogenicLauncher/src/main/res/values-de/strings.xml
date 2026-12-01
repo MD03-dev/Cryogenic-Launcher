@@ -3090,4 +3090,12 @@
     <string name="cryo_login_ely_desc">Anmeldung und Skins über Ely.by</string>
     <string name="cryo_login_server_desc">Eigenen Anmeldeserver hinzufügen</string>
     <string name="cryo_login_servers">Authentifizierungsserver</string>
+    <string name="cryo_topbar_time">Uhrzeit</string>
+    <string name="cryo_hud_import_bedrock_short">Bedrock importieren</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">Bedrock-HUD-System von PojaRush (von WandersTest3). Die Tastenbilder sind nicht enthalten: Füge sie im Editor hinzu.</string>
+    <string name="cryo_hud_bedrock_drop">Fallenlassen wie Bedrock</string>
+    <string name="cryo_hud_bedrock_drop_desc">Bedrock-HUDs: Hältst du einen Schnellleisten-Platz gedrückt, werden weiter Items fallen gelassen (Q), wie in Bedrock.</string>
+    <string name="cryo_hud_bedrock_drop_interval">Intervall</string>
+    <string name="cryo_hud_picker_hint">HUDs aller Systeme: Wählst du eins aus einem anderen System, wird dorthin gewechselt.</string>
 </resources>

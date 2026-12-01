@@ -271,7 +271,7 @@ class MainActivity : BaseAppCompatActivity() {
                         keepScreen(event.on)
                     }
                     is EventViewModel.Event.ImportControls -> {
-                        importControlFiles(event.uris, event.scheme, event.pojavOnly)
+                        importControlFiles(event.uris, event.scheme, event.pojavOnly, event.bedrock)
                     }
                     is EventViewModel.Event.DownloadPlugins -> {
                         showDownloadPlugins(event.link)
@@ -637,7 +637,8 @@ class MainActivity : BaseAppCompatActivity() {
     private fun importControlFiles(
         uris: List<Uri>,
         scheme: com.russoviller.cryogenic.hud.HudScheme = com.russoviller.cryogenic.hud.HudScheme.CRYOGENIC,
-        pojavOnly: Boolean = false
+        pojavOnly: Boolean = false,
+        bedrock: Boolean = false
     ) {
         fun showError(
             title: AndroidStringText = androidText(R.string.control_manage_import_failed),
@@ -734,7 +735,7 @@ class MainActivity : BaseAppCompatActivity() {
                                 }
                             )
                         } else {
-                            when (val r = com.russoviller.cryogenic.hud.HudStore.import(scheme, text, fileName)) {
+                            when (val r = com.russoviller.cryogenic.hud.HudStore.import(scheme, text, fileName, bedrock)) {
                                 is com.russoviller.cryogenic.hud.HudStore.ImportResult.Ok -> done++
                                 is com.russoviller.cryogenic.hud.HudStore.ImportResult.Mismatch -> mismatch(r.found, r.target)
                                 is com.russoviller.cryogenic.hud.HudStore.ImportResult.Invalid -> showError(

@@ -31,6 +31,9 @@ Updates:
   - New HUD editor (also in game)
   - PNG images on HUD buttons
   - HUDs in Save Settings
+  - Switch the HUD system in game
+  - PojaRush Bedrock HUDs (create and import)
+  - Bedrock drop for PojaRush Bedrock HUDs
 - Live:
   - TikTok live streaming (up to 720p 60 FPS)
   - Microphone and internal audio controls
@@ -69,6 +72,7 @@ Adjustments:
   - New design for option menus
   - Sidebar pages replace the More button
   - Smoother page transitions (standard and Liquid Glass)
+  - Clock replaces the account button in the top bar
 - Downloads:
   - New Favorites screen design
 - Accounts:

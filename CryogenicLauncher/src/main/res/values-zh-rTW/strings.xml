@@ -3090,4 +3090,12 @@
     <string name="cryo_login_ely_desc">透過 Ely.by 登入和使用外觀</string>
     <string name="cryo_login_server_desc">新增你自己的登入伺服器</string>
     <string name="cryo_login_servers">認證伺服器</string>
+    <string name="cryo_topbar_time">時間</string>
+    <string name="cryo_hud_import_bedrock_short">匯入 Bedrock</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">PojaRush 的 Bedrock HUD 系統（作者 WandersTest3）。不含按鈕圖片，請在編輯器中加入。</string>
+    <string name="cryo_hud_bedrock_drop">基岩版式丟棄</string>
+    <string name="cryo_hud_bedrock_drop_desc">Bedrock HUD：按住快捷欄格子會像基岩版一樣持續丟棄物品（Q）。</string>
+    <string name="cryo_hud_bedrock_drop_interval">間隔</string>
+    <string name="cryo_hud_picker_hint">所有系統的 HUD：選擇其他系統的 HUD 會切換到該系統。</string>
 </resources>

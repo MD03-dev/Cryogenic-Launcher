@@ -3117,4 +3117,12 @@
     <string name="cryo_login_ely_desc">Sign in and skins from Ely.by</string>
     <string name="cryo_login_server_desc">Add your own login server</string>
     <string name="cryo_login_servers">Authentication servers</string>
+    <string name="cryo_topbar_time">Time</string>
+    <string name="cryo_hud_import_bedrock_short">Import Bedrock</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">PojaRush Bedrock HUD system (by WandersTest3). Button images are not included: add them in the editor.</string>
+    <string name="cryo_hud_bedrock_drop">Bedrock drop</string>
+    <string name="cryo_hud_bedrock_drop_desc">Bedrock HUDs: holding a hotbar slot keeps dropping items (Q), like Bedrock Edition.</string>
+    <string name="cryo_hud_bedrock_drop_interval">Drop interval</string>
+    <string name="cryo_hud_picker_hint">HUDs of all systems: picking one from another system switches to it.</string>
 </resources>

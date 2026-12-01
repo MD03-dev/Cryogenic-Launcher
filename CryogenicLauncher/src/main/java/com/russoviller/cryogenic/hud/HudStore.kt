@@ -17,6 +17,9 @@ import kotlinx.serialization.json.JsonObject
 import com.russoviller.layer_controller.utils.toJsonString
 import java.io.File
 
+/** Modelo de um HUD novo. BEDROCK só existe no esquema PojaRush. */
+enum class HudTemplate { STARTER, BEDROCK, EMPTY }
+
 /** HUD de outro esquema enviado para o esquema errado. */
 class HudSchemeMismatchException(val found: HudFormat, val target: HudScheme) :
     IllegalArgumentException("This HUD belongs to the ${found.label} system, it does not work in ${target.title}")
@@ -191,8 +194,24 @@ object HudStore {
         }
     }
 
-    fun create(scheme: HudScheme, name: String, author: String, starter: Boolean): File {
+    /** HUD Bedrock padrão do PojaRush (assets/hud/pojarush_bedrock_default.json). */
+    fun bedrockTemplate(name: String, author: String): HudLayout? = runCatching {
+        val text = appContext?.assets?.open(BEDROCK_ASSET)?.use { it.readBytes().decodeToString() } ?: return null
+        val base = PojarushCodec.parse(text, name)
+        base.copy(name = name, author = author.ifBlank { base.author })
+    }.onFailure { Logger.warning(TAG, "Failed to read the Bedrock HUD", it) }.getOrNull()
+
+    private const val BEDROCK_ASSET = "hud/pojarush_bedrock_default.json"
+
+    fun create(scheme: HudScheme, name: String, author: String, template: HudTemplate): File {
         val file = newFile(scheme)
+        if (template == HudTemplate.BEDROCK && scheme == HudScheme.POJARUSH) {
+            val layout = requireNotNull(bedrockTemplate(name, author)) { "Bedrock HUD not available" }
+            save(file, layout)
+            refresh(scheme)
+            return file
+        }
+        val starter = template != HudTemplate.EMPTY
         val cryoDefault = if (starter && scheme == HudScheme.CRYOGENIC) {
             runCatching {
                 appContext?.assets?.open("default_layout.json")?.use { it.readBytes().decodeToString() }
@@ -233,16 +252,20 @@ object HudStore {
         data class Invalid(val message: String) : ImportResult
     }
 
-    /** Importa para FCL ou PojaRush. HUDs de outro esquema são recusados. */
-    fun import(scheme: HudScheme, text: String, fileName: String): ImportResult {
+    /**
+     * Importa para FCL ou PojaRush. HUDs de outro esquema são recusados.
+     * [bedrock]: HUD Bedrock do PojaRush (só no esquema PojaRush): o arquivo recebe a marca Bedrock.
+     */
+    fun import(scheme: HudScheme, text: String, fileName: String, bedrock: Boolean = false): ImportResult {
         val format = HudDetector.detect(text)
         if (format == HudFormat.UNKNOWN) return ImportResult.Invalid("Unknown HUD format")
         if (format.scheme != scheme || format == HudFormat.POJAV) return ImportResult.Mismatch(format, scheme)
         return try {
-            val layout = codec(scheme).parse(text, fileName.substringBeforeLast('.'))
+            val finalText = if (bedrock && scheme == HudScheme.POJARUSH) PojarushCodec.markBedrock(text) else text
+            val layout = codec(scheme).parse(finalText, fileName.substringBeforeLast('.'))
             val file = newFile(scheme)
             // grava o texto original (nada se perde); o editor regrava mantendo os campos extras
-            file.writeText(text)
+            file.writeText(finalText)
             refresh(scheme)
             ImportResult.Ok(layout.name, file)
         } catch (e: Exception) {

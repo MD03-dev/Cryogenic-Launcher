@@ -3091,4 +3091,12 @@
     <string name="cryo_login_ely_desc">Ely.by로 로그인 및 스킨</string>
     <string name="cryo_login_server_desc">나만의 로그인 서버 추가</string>
     <string name="cryo_login_servers">인증 서버</string>
+    <string name="cryo_topbar_time">시간</string>
+    <string name="cryo_hud_import_bedrock_short">Bedrock 가져오기</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">PojaRush의 Bedrock HUD 시스템(제작: WandersTest3). 버튼 이미지는 포함되지 않습니다. 편집기에서 추가하세요.</string>
+    <string name="cryo_hud_bedrock_drop">Bedrock식 버리기</string>
+    <string name="cryo_hud_bedrock_drop_desc">Bedrock HUD: 핫바 칸을 길게 누르면 Bedrock처럼 아이템을 계속 버립니다(Q).</string>
+    <string name="cryo_hud_bedrock_drop_interval">간격</string>
+    <string name="cryo_hud_picker_hint">모든 시스템의 HUD: 다른 시스템의 HUD를 고르면 그 시스템으로 전환됩니다.</string>
 </resources>

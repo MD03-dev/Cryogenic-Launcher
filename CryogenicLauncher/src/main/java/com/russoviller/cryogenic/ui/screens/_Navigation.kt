@@ -87,6 +87,13 @@ fun <E: TitledNavKey> NavBackStack<E>.removeAndNavigateTo(removes: List<KClass<*
  * 清除所有栈，并加入指定的key
  */
 fun <E: TitledNavKey> NavBackStack<E>.clearWith(navKey: E) {
+    //Telas aninhadas são instâncias próprias (ex.: abas Otimização e ModPack usam a mesma classe):
+    //compara pela instância, senão a outra aba da mesma classe ficava presa na pilha
+    if (navKey is BackStackNavKey<*>) {
+        if (none { it === navKey }) add(navKey)
+        removeIf { it !== navKey }
+        return
+    }
     val targetClass = navKey::class.java
     if (none { it::class.java == targetClass }) {
         //提前加入，避免让 Nav3 看到空帧

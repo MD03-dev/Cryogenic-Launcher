@@ -585,6 +585,16 @@ object AllSettings : SettingsRegistry() {
      */
     val hudLayoutPojarush = stringSetting("hudLayoutPojarush", "")
 
+    /**
+     * HUD Bedrock do PojaRush: segurar um espaço da hotbar continua soltando itens (Q), como no Bedrock
+     */
+    val pojarushBedrockDrop = boolSetting("pojarushBedrockDrop", true)
+
+    /**
+     * Intervalo entre cada item solto pelo "soltar estilo Bedrock" (ms)
+     */
+    val pojarushBedrockDropMs = intSetting("pojarushBedrockDropMs", 200, 50..600)
+
     //Other
     /**
      * 当前选择的账号

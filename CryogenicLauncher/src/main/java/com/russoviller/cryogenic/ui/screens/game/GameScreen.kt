@@ -340,8 +340,9 @@ private class GameViewModel(
 
     // ------------------------------------------------------------------ HUD FCL / PojaRush
 
-    /** Esquema de HUD desta partida (lido ao abrir o jogo). */
-    val hudScheme: HudScheme = HudScheme.of(AllSettings.hudScheme.getValue())
+    /** Esquema de HUD desta partida (lido ao abrir o jogo; dá para trocar dentro do jogo). */
+    var hudScheme by mutableStateOf(HudScheme.of(AllSettings.hudScheme.getValue()))
+        private set
     var hudLayout by mutableStateOf<HudLayout?>(null)
         private set
     var hudFile by mutableStateOf<File?>(null)
@@ -354,18 +355,21 @@ private class GameViewModel(
     val isEditingAny: Boolean get() = isEditingLayout || isEditingHud
 
     fun loadHud(file: File? = null) {
-        if (hudScheme == HudScheme.CRYOGENIC) return
+        val scheme = hudScheme
+        if (scheme == HudScheme.CRYOGENIC) return
         viewModelScope.launch(Dispatchers.IO) {
-            val target = file ?: HudStore.selectedFile(hudScheme) ?: run {
-                HudStore.refreshNow(hudScheme)
-                HudStore.selectedFile(hudScheme)
+            val target = file ?: HudStore.selectedFile(scheme) ?: run {
+                HudStore.refreshNow(scheme)
+                HudStore.selectedFile(scheme)
             }
             val layout = target?.let {
-                runCatching { HudStore.load(hudScheme, it) }
+                runCatching { HudStore.load(scheme, it) }
                     .onFailure { e -> Logger.warning(TAG, "Failed to load HUD: $target", e) }
                     .getOrNull()
             }
             withContext(Dispatchers.Main) {
+                //trocou de esquema enquanto carregava: ignora
+                if (hudScheme != scheme) return@withContext
                 hudFile = target
                 hudLayout = layout
             }
@@ -375,6 +379,29 @@ private class GameViewModel(
     fun replaceHud(file: File) {
         HudStore.select(hudScheme, file)
         loadHud(file)
+    }
+
+    /**
+     * Troca o sistema de HUD (Cryogenic / FCL / PojaRush) com o jogo aberto e usa o HUD escolhido
+     * dele (ou [file], quando escolhido na lista). Vale também para as próximas partidas.
+     */
+    fun switchHud(scheme: HudScheme, file: File? = null) {
+        if (isEditingAny) return
+        if (scheme != hudScheme) {
+            clearState()
+            AllSettings.hudScheme.save(scheme.id)
+            hudLayout = null
+            hudFile = null
+            hudScheme = scheme
+        }
+        if (scheme == HudScheme.CRYOGENIC) {
+            viewModelScope.launch(Dispatchers.Main) {
+                loadControlLayout(file ?: currentControlFile ?: version.getControlPath())
+            }
+        } else {
+            file?.let { HudStore.select(scheme, it) }
+            loadHud(file)
+        }
     }
 
     /** HUD aberto no editor novo (vale para os três esquemas). */
@@ -776,8 +803,14 @@ fun GameScreen(
     if (viewModel.hudPickerVisible) {
         HudPickerDialog(
             scheme = viewModel.hudScheme,
-            current = viewModel.hudFile,
-            onPick = { viewModel.replaceHud(it) },
+            current = { s ->
+                when {
+                    s == viewModel.hudScheme && s == HudScheme.CRYOGENIC -> viewModel.currentControlFile
+                    s == viewModel.hudScheme -> viewModel.hudFile
+                    else -> HudStore.selectedName(s).takeIf { it.isNotBlank() }?.let { File(HudStore.dir(s), it) }
+                }
+            },
+            onPick = { s, file -> viewModel.switchHud(s, file) },
             onDismiss = { viewModel.hudPickerVisible = false }
         )
     }
@@ -895,7 +928,12 @@ fun GameScreen(
                 isGrabbing = isGrabbing,
                 displayOffset = gameDisplayLayout.offset,
                 onOccupiedPointer = { viewModel.occupiedPointers.add(it) },
-                onReleasePointer = { viewModel.occupiedPointers.remove(it) }
+                onReleasePointer = { viewModel.occupiedPointers.remove(it) },
+                //HUD Bedrock do PojaRush: segurar o espaço continua soltando itens
+                repeatDropMs = AllSettings.pojarushBedrockDropMs.state.toLong().takeIf {
+                    viewModel.hudScheme == HudScheme.POJARUSH && AllSettings.pojarushBedrockDrop.state &&
+                        com.russoviller.cryogenic.hud.PojarushCodec.isBedrock(viewModel.hudLayout)
+                }
             )
         }
 
@@ -948,8 +986,8 @@ fun GameScreen(
             },
             onSendKeycode = { viewModel.sendKeycodeState = SendKeycodeState.ShowDialog },
             onReplacementControl = {
-                if (viewModel.hudScheme == HudScheme.CRYOGENIC) viewModel.replacementControlState = ReplacementControlState.Show
-                else viewModel.hudPickerVisible = true
+                //lista de HUDs dos três sistemas (troca de sistema dentro do jogo)
+                viewModel.hudPickerVisible = true
             },
             onEditLayout = {
                 viewModel.gameMenuState = MenuState.HIDE

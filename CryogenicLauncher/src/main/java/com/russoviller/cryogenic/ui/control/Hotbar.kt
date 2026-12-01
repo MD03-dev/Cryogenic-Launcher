@@ -143,7 +143,9 @@ fun BoxScope.MinecraftHotbar(
     isGrabbing: Boolean = false,
     displayOffset: IntOffset = IntOffset.Zero,
     onOccupiedPointer: (PointerId) -> Unit,
-    onReleasePointer: (PointerId) -> Unit
+    onReleasePointer: (PointerId) -> Unit,
+    /** HUD Bedrock do PojaRush: segurando o espaço, continua soltando itens a cada N ms (null = solta uma vez). */
+    repeatDropMs: Long? = null
 ) {
     val density = LocalDensity.current
 
@@ -227,7 +229,8 @@ fun BoxScope.MinecraftHotbar(
                             )
                             sendKeycode(swapKeycode)
                         },
-                        enableLongClick = AllSettings.hotbarLongClick.state,
+                        enableLongClick = AllSettings.hotbarLongClick.state || repeatDropMs != null,
+                        repeatLongClickMs = repeatDropMs,
                         onLongClick = {
                             //发送丢弃按键键值
                             val dropKeycode = getKeycode(
@@ -271,9 +274,10 @@ private fun Modifier.mainTouchLogic(
     onDoubleClick: () -> Unit,
     onLongClick: () -> Unit,
     onOccupiedPointer: (PointerId) -> Unit,
-    onReleasePointer: (PointerId) -> Unit
+    onReleasePointer: (PointerId) -> Unit,
+    repeatLongClickMs: Long? = null
 ): Modifier = this.pointerInput(
-    slotCount, hotbarSize, density, longClickDelay, enableDoubleClick, enableLongClick
+    slotCount, hotbarSize, density, longClickDelay, enableDoubleClick, enableLongClick, repeatLongClickMs
 ) {
     val touchSlop = viewConfiguration.touchSlop
     val doubleTapTimeout = viewConfiguration.doubleTapTimeoutMillis
@@ -322,6 +326,13 @@ private fun Modifier.mainTouchLogic(
                                         onLongClick()
                                         if (enableDoubleClick) {
                                             lastSlot = null
+                                        }
+                                        //soltar estilo Bedrock: continua enquanto o dedo estiver no espaço
+                                        if (repeatLongClickMs != null) {
+                                            while (state.isPressed && !state.isMovedBeyondSlop) {
+                                                delay(repeatLongClickMs.milliseconds)
+                                                if (state.isPressed && !state.isMovedBeyondSlop) onLongClick()
+                                            }
                                         }
                                     }
                                 }

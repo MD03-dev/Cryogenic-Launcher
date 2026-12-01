@@ -3090,4 +3090,12 @@
     <string name="cryo_login_ely_desc">เข้าสู่ระบบและสกินผ่าน Ely.by</string>
     <string name="cryo_login_server_desc">เพิ่มเซิร์ฟเวอร์ล็อกอินของคุณเอง</string>
     <string name="cryo_login_servers">เซิร์ฟเวอร์ยืนยันตัวตน</string>
+    <string name="cryo_topbar_time">เวลา</string>
+    <string name="cryo_hud_import_bedrock_short">นำเข้า Bedrock</string>
+    <string name="cryo_hud_template_bedrock">Bedrock</string>
+    <string name="cryo_hud_template_bedrock_desc">ระบบ HUD แบบ Bedrock ของ PojaRush (โดย WandersTest3) ไม่มีรูปปุ่มมาให้ เพิ่มได้ในตัวแก้ไข</string>
+    <string name="cryo_hud_bedrock_drop">ทิ้งของแบบ Bedrock</string>
+    <string name="cryo_hud_bedrock_drop_desc">HUD แบบ Bedrock: กดค้างช่องฮอตบาร์จะทิ้งไอเท็มต่อเนื่อง (Q) เหมือน Bedrock</string>
+    <string name="cryo_hud_bedrock_drop_interval">ช่วงเวลา</string>
+    <string name="cryo_hud_picker_hint">HUD ของทุกระบบ: เลือก HUD จากระบบอื่นจะสลับไปใช้ระบบนั้น</string>
 </resources>
