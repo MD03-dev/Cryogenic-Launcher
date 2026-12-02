@@ -75,9 +75,7 @@ private const val HOLD_MS = 3500
 
 /* Roteiro da cutscene, em segundos (total: 11,4 s). */
 private const val T_DARK = 2.0f      // a tela termina de escurecer (limbo preto)
-private const val T_HERO = 1.4f      // o personagem (skin da conta) aparece no escuro
-private const val T_STAR = 3.0f      // a estrela cadente entra no céu
-private const val T_PASS = 5.2f      // a estrela passa pertinho do personagem (câmera lenta)
+private const val T_STAR = 1.8f      // a estrela cadente cruza o céu (plano 1 da cena 3D)
 private const val T_BOOM = 7.4f      // a estrela bate no chão: explosão, a interface troca aqui
 private const val T_END = 11.4f
 
@@ -332,107 +330,6 @@ fun Interface2Button(modifier: Modifier = Modifier) {
             maxLines = 1
         )
     }
-}
-
-/** Onde a estrela cadente bate no chão do limbo (à frente e à direita do personagem). */
-private fun impactPoint(size: Size): Offset = Offset(size.width * 0.66f, size.height * 0.86f)
-
-private fun bezier(a: Offset, b: Offset, c: Offset, d: Offset, k: Float): Offset {
-    val u = 1f - k
-    return a * (u * u * u) + b * (3f * u * u * k) + c * (3f * u * k * k) + d * (k * k * k)
-}
-
-/**
- * Caminho da estrela cadente no tempo [t]: entra pelo alto à esquerda, desacelera e passa logo
- * acima e à frente da cabeça do personagem (câmera lenta), faz a curva e mergulha até o chão.
- */
-private fun starAt(t: Float, size: Size, hero: androidx.compose.ui.geometry.Rect?): Offset {
-    val w = size.width
-    val h = size.height
-    val head = hero?.let { Offset(it.center.x, it.top + it.height * 0.16f) } ?: Offset(w * 0.38f, h * 0.36f)
-    val p0 = Offset(-w * 0.06f, h * 0.06f)
-    val p1 = Offset(head.x + w * 0.05f, head.y - h * 0.13f)
-    val impact = impactPoint(size)
-    return if (t <= T_PASS) {
-        val k = ((t - T_STAR) / (T_PASS - T_STAR)).coerceIn(0f, 1f)
-        //desacelera chegando perto do personagem
-        val e = 1f - (1f - k) * (1f - k)
-        bezier(p0, Offset(w * 0.12f, h * 0.02f), Offset(p1.x - w * 0.22f, p1.y - h * 0.04f), p1, e)
-    } else {
-        val k = ((t - T_PASS) / (T_BOOM - T_PASS)).coerceIn(0f, 1f)
-        //sai devagar e acelera mergulhando no chão
-        val e = k * k * (1.4f - 0.4f * k)
-        bezier(p1, Offset(p1.x + w * 0.24f, p1.y + h * 0.02f), Offset(w * 0.86f, h * 0.30f), impact, e.coerceIn(0f, 1f))
-    }
-}
-
-/**
- * Personagem da cutscene: a skin da conta em uso (modelo 3D), parado no escuro. A cabeça segue a
- * estrela cadente e o corpo vira um pouco para o lado dela; depois do impacto olha para a explosão.
- */
-@Composable
-private fun CutsceneHero(
-    modifier: Modifier,
-    time: androidx.compose.runtime.MutableFloatState,
-    star: (Float) -> Offset,
-    canvasPos: () -> Offset,
-    impact: () -> Offset
-) {
-    val context = LocalContext.current
-    val account by com.russoviller.cryogenic.game.account.AccountsManager.currentAccountFlow.collectAsState()
-    val skin by androidx.compose.runtime.produceState<ByteArray?>(null, account) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching { account?.getSkinFile()?.takeIf { it.exists() }?.readBytes() }.getOrNull()
-        }
-    }
-    val arm = account?.skinModelType?.toArmModel()
-    val controller = remember {
-        runCatching {
-            val bytes = context.assets.open(if (arm == com.russoviller.petlib.ArmModel.Slim) "skin/alex.png" else "skin/steve.png").use { it.readBytes() }
-            com.russoviller.petlib.PetController(bytes, arm)
-        }.getOrNull()
-    } ?: return
-    DisposableEffect(controller) { onDispose { controller.close() } }
-    LaunchedEffect(controller) {
-        controller.setMaxFps(60)
-        controller.setSuperSample(1f)
-        controller.setThreadCap(3)
-        controller.playAnimation(com.russoviller.petlib.PetAnimation.Idle, 1f, headFollow = true)
-    }
-    LaunchedEffect(controller, skin, arm) {
-        controller.setSkinDefaultable(context, skin, arm)
-    }
-    var bounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
-    //cabeça e corpo seguindo a estrela, quadro a quadro
-    LaunchedEffect(controller) {
-        var lastYaw = Float.NaN
-        while (true) {
-            withFrameNanos { }
-            val b = bounds ?: continue
-            val t = time.floatValue
-            val origin = canvasPos()
-            val target: Offset? = when {
-                t < T_STAR + 0.35f -> null
-                t < T_BOOM -> star(t) + origin
-                else -> impact() + origin
-            }
-            if (target == null) controller.setGaze(null)
-            else controller.setGaze(Pair(target.x - b.left, target.y - b.top))
-            //o corpo acompanha um pouco (vira para o lado da estrela)
-            val yaw = if (target == null) 0f
-            else (((target.x - b.center.x) / b.width) * 0.35f).coerceIn(-0.75f, 0.75f)
-            if (lastYaw.isNaN() || kotlin.math.abs(yaw - lastYaw) > 0.01f) {
-                controller.setModelYaw(yaw)
-                lastYaw = yaw
-            }
-        }
-    }
-    com.russoviller.petlib.PetPreview(
-        controller = controller,
-        modifier = modifier.onGloballyPositioned { bounds = it.boundsInWindow() },
-        tapReaction = com.russoviller.petlib.PetTapReaction.None,
-        dragYaw = false
-    )
 }
 
 private tailrec fun android.content.Context.findActivity(): android.app.Activity? = when (this) {
@@ -693,13 +590,19 @@ fun Interface2Cutscene(modifier: Modifier = Modifier) {
 
     val ice = CryoGlassColors.Ice
     val aurora = CryoGlassColors.Aurora
-    //personagem: onde ele está (janela) e onde o Canvas está (janela)
-    var heroBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
-    var canvasPos by remember { mutableStateOf(Offset.Zero) }
-    var canvasSize by remember { mutableStateOf(Size.Zero) }
-    val heroRect: () -> androidx.compose.ui.geometry.Rect? = {
-        heroBounds?.translate(-canvasPos.x, -canvasPos.y)
+    //cena 3D: personagem com a skin da conta (cubos por pixel) e a câmera de cinema
+    val account by com.russoviller.cryogenic.game.account.AccountsManager.currentAccountFlow.collectAsState()
+    val scene by androidx.compose.runtime.produceState<CutsceneScene?>(null, account) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                val arm = account?.skinModelType?.toArmModel()
+                val skin = account?.getSkinFile()?.takeIf { it.exists() }?.readBytes()
+                val fallback = context.assets.open(if (arm == com.russoviller.petlib.ArmModel.Slim) "skin/alex.png" else "skin/steve.png").use { it.readBytes() }
+                CutsceneScene(PlayerModel.from(skin, fallback, arm?.let { it == com.russoviller.petlib.ArmModel.Slim }))
+            }.getOrElse { CutsceneScene(null) }
+        }
     }
+    var canvasPos by remember { mutableStateOf(Offset.Zero) }
     Box(
         modifier = modifier.pointerInput(Unit) {
             awaitPointerEventScope {
@@ -708,29 +611,10 @@ fun Interface2Cutscene(modifier: Modifier = Modifier) {
         },
         contentAlignment = Alignment.Center
     ) {
-        //o personagem com a skin da conta, em pé no limbo, olhando para a estrela
-        CutsceneHero(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 18.dp)
-                .fillMaxHeight(0.66f)
-                .aspectRatio(0.62f)
-                .graphicsLayer {
-                    translationX = -canvasSize.width * 0.12f
-                    val t = time.floatValue
-                    val p = t - T_BOOM
-                    alpha = (smooth((t - T_HERO) / 1.2f) * (1f - smooth(p / 0.15f))).coerceIn(0f, 1f)
-                }
-                .onGloballyPositioned { heroBounds = it.boundsInWindow() },
-            time = time,
-            star = { tt -> starAt(tt, canvasSize, heroRect()) },
-            canvasPos = { canvasPos },
-            impact = { impactPoint(canvasSize) }
-        )
         Canvas(modifier = Modifier.fillMaxSize().onGloballyPositioned {
             canvasPos = it.positionInWindow()
-            canvasSize = Size(it.size.width.toFloat(), it.size.height.toFloat())
-            CryoInterface2.cutsceneImpact = canvasPos + impactPoint(canvasSize)
+            val sz = Size(it.size.width.toFloat(), it.size.height.toFloat())
+            CryoInterface2.cutsceneImpact = canvasPos + (scene?.impactOnScreen(sz, T_BOOM) ?: Offset(sz.width / 2f, sz.height / 2f))
         }) {
             val t = time.floatValue
             val p = t - T_BOOM                       // tempo desde a explosão
@@ -738,7 +622,7 @@ fun Interface2Cutscene(modifier: Modifier = Modifier) {
             val reach = size.maxDimension * 0.75f
             //tremor da tela na explosão
             val quake = if (p in 0f..0.9f) (1f - p / 0.9f) * unit * 0.018f else 0f
-            val impact = impactPoint(size)
+            val impact = scene?.impactOnScreen(size, T_BOOM) ?: Offset(size.width / 2f, size.height / 2f)
             val center = Offset(impact.x + sin(t * 97f) * quake, impact.y + cos(t * 83f) * quake)
 
             // 1) a tela escurece; depois da explosão a interface nova aparece por um círculo de
@@ -778,7 +662,8 @@ fun Interface2Cutscene(modifier: Modifier = Modifier) {
             }
 
             // 2) poeira de estrelas no fundo; é puxada para a estrela enquanto ela carrega
-            val dustAlpha = smooth((t - 1.4f) / 1.6f) * (1f - smooth(p / 0.3f))
+            //poeira 2D só enquanto escurece; depois a cena 3D tem a própria poeira
+            val dustAlpha = smooth((t - 0.6f) / 1.0f) * (1f - smooth((t - 1.4f) / 0.4f))
             if (dustAlpha > 0f) {
                 val pull = 0f
                 for (d in dots) {
@@ -794,65 +679,10 @@ fun Interface2Cutscene(modifier: Modifier = Modifier) {
                 }
             }
 
-            // 3) chão do limbo: um brilho fraco embaixo do personagem, aceso pela estrela que passa
-            val hero = heroRect()
-            if (hero != null && p < 0.3f) {
-                val heroIn = smooth((t - T_HERO) / 1.2f) * (1f - smooth(p / 0.2f))
-                val sp = if (t >= T_STAR) starAt(t, size, hero) else null
-                val near = if (sp != null) (1f - ((sp - hero.center).getDistance() / (unit * 0.9f))).coerceIn(0f, 1f) else 0f
-                val feet = Offset(hero.center.x, hero.bottom - hero.height * 0.02f)
-                val gw = hero.width * 1.5f
-                drawOval(
-                    brush = Brush.radialGradient(
-                        listOf(aurora.copy(alpha = (0.10f + 0.35f * near) * heroIn), ice.copy(alpha = 0.05f * heroIn), Color.Transparent),
-                        center = feet,
-                        radius = gw / 2f
-                    ),
-                    topLeft = Offset(feet.x - gw / 2f, feet.y - gw * 0.09f),
-                    size = Size(gw, gw * 0.18f)
-                )
-                //luz da estrela por trás do personagem quando ela passa perto
-                if (near > 0f) drawCircle(
-                    brush = Brush.radialGradient(listOf(aurora.copy(alpha = 0.28f * near * heroIn), Color.Transparent), center = hero.center, radius = hero.height * 0.6f),
-                    radius = hero.height * 0.6f,
-                    center = hero.center
-                )
-            }
-
-            // 4) a estrela cadente: cauda longa (posições passadas do caminho) e cabeça brilhante
-            if (t >= T_STAR && p < 0.05f) {
-                val tailSteps = 26
-                val tailTime = 0.55f
-                var prev: Offset? = null
-                for (i in tailSteps downTo 0) {
-                    val tt = t - tailTime * i / tailSteps
-                    if (tt < T_STAR) continue
-                    val q = starAt(tt, size, hero)
-                    val k = 1f - i / tailSteps.toFloat()
-                    if (prev != null) {
-                        drawLine(
-                            color = (if (i % 2 == 0) aurora else ice).copy(alpha = 0.55f * k * k),
-                            start = prev,
-                            end = q,
-                            strokeWidth = (1.5f + 9f * k * k).dp.toPx(),
-                            cap = StrokeCap.Round
-                        )
-                    }
-                    prev = q
-                }
-                val head = starAt(t, size, hero)
-                val born = easeOut((t - T_STAR) / 0.5f)
-                val dive = ((t - T_PASS) / (T_BOOM - T_PASS)).coerceIn(0f, 1f)
-                //faíscas soltas pela estrela no caminho
-                for (i in 0 until 14) {
-                    val age = ((t * 3.1f + i * 0.137f) % 1f)
-                    val tt = t - age * 0.6f
-                    if (tt < T_STAR) continue
-                    val q = starAt(tt, size, hero)
-                    val drift = Offset(sin(i * 2.3f) * 14f, cos(i * 1.7f) * 10f + age * 24f) * (age * density)
-                    drawCircle(color = palette[i % 5].copy(alpha = (1f - age) * 0.8f), radius = (1.6f * (1f - age) + 0.6f).dp.toPx(), center = q + drift)
-                }
-                drawStar(head, unit * (0.016f + 0.012f * dive) * born, t, dive * 0.6f, ice, aurora)
+            // 3) cena 3D: céu com a estrela, close de baixo do personagem olhando para cima, e a
+            //    estrela descendo até bater no chão do limbo (some no clarão da explosão)
+            scene?.draw(this, t, T_BOOM, 1f - smooth(p / 0.12f), ice, aurora) { c, r ->
+                drawStar(c, r, t, 0.4f, ice, aurora)
             }
 
             // 5) explosão: no ponto em que a estrela bateu no chão
