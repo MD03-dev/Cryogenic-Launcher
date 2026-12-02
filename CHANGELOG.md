@@ -1,3 +1,9 @@
+# ❄️ Cryogenic Launcher — r1.8.1
+
+Adjustments:
+- Liquid Glass:
+  - New Liquid Glass cutscene (shooting star and your character)
+
 # ❄️ Cryogenic Launcher — r1.8.0 - HOTFIX
 
 Adjustments:
