@@ -1,6 +1,6 @@
 <div align="center">
 
-# ❄️ Cryogenic Launcher
+# ❄️ Cryogenic Launcher.
 
 ### A modern, futuristic and gamer-focused Minecraft launcher experience for Android.
 
